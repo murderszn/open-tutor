@@ -1,20 +1,20 @@
 # Solar Atlas
 
-Solar Atlas pairs neon lime (`#b2f522`), white (`#ffffff`), cobalt (`#2146e0`), near-black ink (`#090d18`), and warm paper (`#fff9ed`). Lime replaces fuchsia at the user's request. Cobalt is slightly deeper to improve text contrast. The sections retain the existing light/dark alternation and consistent heading, chapter label, spacing, and next-section links.
+Solar Atlas pairs neon lime (`#b2f522`), white (`#ffffff`), cobalt (`#2146e0`), near-black ink (`#090d18`), and cool gray (`#f3f4f6`). Lime replaces fuchsia at the user's request. Cobalt is slightly deeper to improve text contrast. The sections retain the existing light/dark alternation and consistent heading, chapter label, spacing, and next-section links.
 
-The opening preserves the centered three-line Geist question and white underline. Vertical OpenTutor lettering reads top to bottom on the right with the circled OT mark. Three monochrome SVG microdiagrams illustrate thinking, equal pieces, and saved revisions. These graphics are decorative, contain no progress metrics, and stay aligned with the headline. The duplicate navigation below the hero is removed; all nine chapter links remain in the header and footer. The crosshair and play/pause control remain removed.
+The opening preserves the centered three-line Geist question and white underline. Vertical OpenTutor lettering reads top to bottom on the right with the circled OT mark. Three monochrome SVG microdiagrams illustrate thinking, equal pieces, and saved revisions. These graphics are decorative, contain no progress metrics, and stay aligned with the headline. The duplicate navigation below the hero is removed; chapter links appear contextually in the story; the header has one row with the home wordmark and app action. The crosshair and play/pause control remain removed.
 
-A ResizeObserver measures header height, the learning-record graphic, welcome text, and microdiagrams to fit the opening to the viewport. Narrow screens retain horizontally scrolling header links without widening the page. Short screens may scroll to preserve readable text.
+A ResizeObserver measures header height, welcome text, and microdiagrams to fit the opening to the viewport. Narrow screens retain horizontally scrolling header links without widening the page. Short screens may scroll to preserve readable text.
 
 ## Print and illustration system
 
-The quality-88 WebP academy panorama sits inside the centered hero width at 12% opacity (8% on phones). A soft radial mask clears the headline area while keeping sharp detail toward the outer edges and lower hero. CSS crops do not modify the source image; black ink uses multiply blending on light fills and inverted ink uses screen blending in dark chapters. The 4.5 MB original PNG is retained; the visually compared WebP delivery copy is about 743 KB. Backgrounds stay sharp without blur, synthetic dot overlays, or parallax.
+The quality-88 WebP academy panorama sits inside the centered hero width at 12% opacity (8% on phones). CSS crops do not modify the source image; black ink uses multiply blending on light fills and inverted ink uses screen blending in dark chapters. The 4.5 MB original PNG is retained; the visually compared WebP delivery copy is about 743 KB. Backgrounds stay sharp without blur, synthetic dot overlays, or parallax.
 
-The tutor and day sections use foreground subject crops without repeating the panorama behind the copy. Curriculum leads with text-first grade paths. Setup has a single anchored academy detail; Parent Oversight uses a different stippled atlas crop. Neither expands to the full height of long sections. Curriculum's K–2, grades 3–5, and grades 6–8 groupings link to all nine independent grade hubs. Grades K–3 and 6 are labeled “Starter lessons / draft”; Grades 4, 5, 7, and 8 are expanded draft libraries. Adults are directed to coverage notes. The Record folder map links the canonical `curriculum/` tree and presents only an adult-selected grade track for each learner. Subject figures inherit the section color and have no surrounding frames.
+The tutor and day sections use foreground subject crops. Parent Oversight uses a stippled atlas crop. The Record folder map links the canonical `curriculum/` tree and highlights the folders relevant to each example.
 
 Other chapters retain their distinct compositions: Manifesto and In the Open end with the transparent campus panorama, Difference has an enlarged antique-map fragment, and Record uses the abstract atlas's contours. Decorative backgrounds stay anchored to the centered 1,440px content area. On desktop introductory columns balance left-side art by moving right; mobile headings return to the left. Cobalt ink remains at 8% opacity to preserve body-text contrast, and comparison points sit directly on the blue chapter. The footer map uses 8% inverted ink.
 
-Chapter and hero backgrounds remain fixed while scrolling so the engraving stays sharp. The native WebGL hero shader draws black ink with at most 16% alpha onto the lime chapter, replacing the opaque dark rectangle. Its context uses transparency without premultiplied alpha. It renders at no more than 1,400 pixels across and updates during scrolling instead of running continuously. It settles when scrolling stops, respects reduced motion (including changes while the page is open), and skips offscreen/hidden content. Static CSS artwork remains if WebGL or JavaScript is unavailable. No animation control or external shader library is required.
+The hero panorama stays still. The line graph traces a thought, the fraction bar fills three cells, and the branch endpoints pulse in sequence. Each motion plays twice and settles within four seconds. The diagrams stay still when reduced motion is enabled.
 
 ## Classroom showcase
 
@@ -24,11 +24,11 @@ Phone layouts stack the conversation and its work illustration, stack the compar
 
 ## Readability and shorter sections
 
-Body copy uses 17–18px type; navigation and actions use 16px, and small labels and notes have a 14px minimum. The layout uses open columns, spacing, short line lengths, and thin rules instead of cream or white containers. Reading copy inherits the chapter's ink: dark on lime and white, light on cobalt and near-black. The original large type and shorter first read remain. Paper-colored text over cobalt retains at least 5.66:1 even beneath the brightest 8% white artwork; ink over lime retains at least 9.78:1 beneath 18% black artwork. The hero's layered academy, static atlas, and shader retain at least 5.84:1 under their combined maximum ink opacity.
+Body copy uses 17–18px type; navigation and actions use 16px, and small labels and notes have a 14px minimum. The layout uses open columns, spacing, short line lengths, and thin rules instead of cream or white containers. Reading copy inherits the chapter's ink: dark on lime and white, light on cobalt and near-black. The original large type and shorter first read remain. White text over cobalt retains at least 5.66:1 even beneath the brightest 8% white artwork; ink over lime retains at least 9.78:1 beneath 18% black artwork.
 
-Section 02 replaces the long comparison table and audience rows with three benefits: owning the record, inspecting the tutor, and choosing the pace. A short tradeoff row links directly to setup and costs. Section 05 links all nine grade hubs, groups them visually by K–2, grades 3–5, and grades 6–8, and identifies current starter-lesson and expanded-draft states. Coverage varies; no complete-year or standards-coverage guarantee is made. Three selected existing guides and tools remain in view, with other sample files and planning links in a native disclosure. Section 06 starts with download or print and leaves online accounts, classroom chat, and Vibe as adult-managed options. It now states that GitHub forks are public and directs families to keep identifiable learner work in a separate private workspace. Costs and ongoing review remain visible in its introduction. Setup, itinerary, donation addresses, and expanded collections share the section background without filled boxes.
+Evolution places a single convergence diagram beside three short comparisons. The library matches four illustrated stages to four groups of grade links. Three featured resources stay visible, with the larger collection in a native disclosure. Getting Started uses a desk illustration beside an ordered list and Open app action. The image and text stack on smaller screens. The story, tutor, record, and school-day chapters use shorter introductions and transitions.
 
-Checked the containerless layouts at 320px, 360px, 768px, and 1440px. No page overflow or reading text below the 14px floor was found. Native disclosures work by keyboard, all source-file links resolve to existing repository paths, and the automated WCAG scan reported no violations. The scan cannot fully assess artwork-backed contrast, so the palette and maximum artwork opacity were checked separately. The transparent hero shader links successfully, reports no WebGL errors, updates its scroll position, and stays at time zero with reduced motion.
+Checked the containerless layouts at 320px, 360px, 768px, and 1440px. No page overflow or reading text below the 14px floor was found. Native disclosures work by keyboard, all source-file links resolve to existing repository paths, and the automated WCAG scan reported no violations. The scan cannot fully assess artwork-backed contrast, so the palette and maximum artwork opacity were checked separately.
 
 ## Repository showcase
 
@@ -38,7 +38,7 @@ The showcase reuses section 03's open columns, rules, typography, and accessible
 
 ## Parent oversight showcase
 
-Section 08 pairs an open review example with a FAQ column on the dark chapter. Lime headings, numbers, and a quote rule establish the review's hierarchy without a filled card. The learner's fractions explanation connects to section 03, followed by three parent prompts: hear the reasoning, try another problem, and choose the next step. Native disclosures cover classroom responsibility, account age, inspection, tool access, privacy, understanding, and curriculum scope. The first answer is open by default; disclosures work with the keyboard and without JavaScript. A source link gives parents a concrete way to inspect Vibe. The closing line encourages one assignment and one check-in.
+The [Parent FAQ](faq.html) pairs a learner review example with expandable questions. The homepage footer and school-day section link to it. Lime headings, numbers, and a quote rule establish the review's hierarchy without a filled card. The learner's fractions explanation connects to section 03, followed by three parent prompts: hear the reasoning, try another problem, and choose the next step. Native disclosures cover classroom responsibility, account age, inspection, tool access, privacy, understanding, and curriculum scope. The first answer is open by default; disclosures work with the keyboard and without JavaScript. A source link gives parents a concrete way to inspect Vibe. The closing line encourages one assignment and one check-in.
 
 The example shares the showcase headings, fine rules, and lime accents used in sections 03 and 04. It stacks at the existing tablet breakpoint and retains the chapter's current artwork and heading alignment. No new animation or JavaScript is needed for the disclosures.
 
@@ -48,16 +48,38 @@ Checked the ten setup destinations on 2026-10-01. The existing links resolved, b
 
 ## Artwork provenance
 
+The three night illustrations use pale stippled ink, lime accents, and a midnight background. They were generated with the built-in image generation tool and saved as quality-88 WebP files. The page loads them lazily and keeps essential labels, directions, and links in HTML.
+
+### Evolution at night
+
+[Evolution illustration](assets/evolution-night.webp)
+
+> Use case: infographic-diagram. Wide 3:2 editorial night illustration for OpenTutor, a visual explanation of three disconnected homeschool tools becoming one local classroom studio. Exact composition: Three separate, well-spaced objects vertically stacked on the left side: a stack of file folders with a branching line mark; a small weekly calendar paired with a notification bubble; two disconnected chat balloons. Three thin precise luminous lime routes, one emerging from each left object, unmistakably converge at a single junction and feed a single open laptop on the right. Inside the large laptop screen a minimal integrated workspace with three easily understood tiny graphical panels showing a notebook page, a weekly grid and two speech bubbles, all glyphs only. The three sources and one shared endpoint must be instantly legible even at thumbnail size. Art direction: dark midnight blue-black (#090d18) paper, white / pale sky-blue hand-engraved stipple and halftone like an antique scientific atlas remade as modern screenprint, vivid lime (#b2f522) reserved for the three routes and a few tiny accents. Clean generous negative space, believable objects, quiet editorial sophistication, high contrast. Full bleed background, generous outer margin around objects, complete left-to-right graphic fully in frame. Make a single composed illustration with no words, letters, numerals, watermark, caption, or decorative frame. Avoid glowing neon tubes, gradients behind objects, generic glassmorphism and busy wallpaper.
+
+### Curriculum at night
+
+[Curriculum illustration](assets/curriculum-night.webp)
+
+> Use case: scientific-educational illustration. A wide 3:2 landscape illustration for the OpenTutor curriculum section, designed to be used as a wide horizontal crop through its middle. A night-time engraved atlas of four stages of growing independence in one continuous strip, four equally spaced vignettes across its width, all important objects and activity inside the middle 40 percent vertically. At far left an alphabet-free picture book, counting blocks and a young seedling. At left-center a magnifying glass, leaf specimen and a fraction drawing formed only of shapes. At right-center a compass, ruler, evidence notebook and small model of orbital rings. At far right a telescope beside neatly stacked notebooks and a geometric solids model. Use a thin lime landscape contour / subtle linear route to link the four stages from left to right. Distinct large silhouettes, tactile engraved white and pale blue stipple on flat midnight navy paper (#090d18), with selective acid lime (#b2f522) accents. Midnight academy printmaking meets modern editorial design, in the style of a finely stippled but legible scientific textbook. Background mostly dark with just a few finely placed stars. Keep equally weighted vignettes within the middle horizontal band and clear of the edges, the upper and lower fifths mostly quiet midnight space. No typography, labels, letters, numbers, watermark, or outer border.
+
+### Setup at night
+
+[Setup illustration](assets/setup-night.webp)
+
+> Use case: productivity-visual. A wide 3:2 OpenTutor night illustration, midnight study desk seen from directly overhead, a visual guide to starting a family classroom. Three specific objects are the composition: an open laptop in the upper left with a simple schematic school portal and a tiny checkmark, two small portrait profile cards at mid-right with a simple face silhouette and a single row of exactly four plain round PIN dots on the main card, and a paper weekly planner with a few checkboxes and a pencil in the foreground. Let the objects form an easy diagonal from the laptop to learner cards to planner. Clean sparse composition, distinct recognizable objects, physically realistic arrangement. White and pale periwinkle stippled ink like a contemporary scientific atlas on uniform dark midnight navy paper (#090d18), touches of acid lime (#b2f522) on the checkmarks, a very subtle contrast of cobalt (#2146e0) thin lines. Generous margins and negative space, focus on objects, quiet midnight workbench, absolutely no text, letters, digits, watermark, frame, or invented logo. No thick gradients, no energy effects.
+
+### Earlier artwork
+
 The [academy of knowledge stipple panorama](assets/academy-of-knowledge-stipple.png) was generated on 2026-10-01 with the built-in image generation tool as a standalone black-on-white illustration. The site uses a quality-88 WebP delivery copy at [academy-of-knowledge-stipple.webp](assets/academy-of-knowledge-stipple.webp), reducing its size from 2.7 MB lossless to about 743 KB. Full-frame and detailed-crop comparisons found no obvious loss of stipple or line detail at normal display size. It connects chemistry, botany, biology, medicine, stocks, economics, calculus, astronomy, and art in one detailed scene. Its [final generation prompt](assets/academy-of-knowledge-stipple-prompt.md) is preserved alongside the source asset.
 
 Generated and recolored with the built-in image generation tool, then encoded as WebP for the static site. The final artwork is stored in this repository:
 
 - [Solar stipple atlas](assets/solar-stipple-atlas.webp): the primary illustration, with genuine transparency.
 - [Solar learning atlas](assets/solar-learning-atlas.webp): the earlier color illustration, retained for social sharing.
-- [Footer world map](assets/footer-world-map.webp): the user-supplied antique map, cleaned with the built-in image tool and encoded as WebP with its alpha preserved. CSS inversion and screen blending bring the engraving into the footer's light-ink palette.
+- [Archived world map](assets/footer-world-map.webp): the user-supplied antique map, cleaned with the built-in image tool and encoded as WebP with its alpha preserved. It is no longer displayed in the splash or app.
 - [Solar learning city](assets/solar-learning-city.webp): transparent campus panorama reused along chapter bottoms to connect the full page visually.
 
-### Final footer map cleanup prompt
+### Historical footer map cleanup prompt
 
 > Use case: background-extraction.
 > Input image: edit target, the supplied oval antique world map. Asset type: transparent website footer illustration.
@@ -80,6 +102,18 @@ Generated and recolored with the built-in image generation tool, then encoded as
 
 > Use case: style-transfer. Edit target: the supplied abstract learning atlas artwork. Change ONLY its color palette to the Solar Atlas palette: replace all fuchsia/pink with vivid orange #ff8a3d; replace turquoise/teal with saturated cornflower blue #7597ef and pale periwinkle #b4c8ff; replace the dark plum sea/background with deep blue navy #172653; keep yellow fields bright solar yellow #ffe353; make cream warm paper #fff8ea. Preserve exactly the organic islands, fine topographic contours, cartography micrographics, geometry, grid lines, tiny dotted paths, risograph texture, composition, crop and dimensions. No other changes, no words, no labels, no watermark. Return the actual recolored artwork.
 
+## October 2026 responsive polish
+
+The header now has one row containing the home wordmark and Open app action. The splash has no separate informational pages, so its chapter menu and repeated footer chapter list are removed. The footer keeps project destinations and app access. Contextual next-section links remain in the story.
+
+The existing palette, Geist typography, illustrations, and chapter order remain. Section headings and introductions share a left edge; the tutor, workspace, and oversight examples use equal columns on desktop. Example selectors have equal tap areas and explicit selected states, without sequence numbers. Comparison callouts and grade links align across columns. Body-sized comparison text replaces small callout text, and the setup sequence no longer repeats its numbers in headings.
+
+On phones, the atlas headline uses the whole width, its story link moves below it, and headings wrap naturally. Grade links become full-width rows, selectors stack, and the footer fits its content. Responsive checks cover widths from 320px to 1920px, including tablet and short laptop viewports.
+
 ## Maintenance
 
-`manifesto.css` owns the palette, typography, artwork placement, and responsive sizing. The original icon files are in `assets/micro/`. `manifesto.js` handles opening-height measurement, illustrative example selection, and address copying. `hero-atlas.js` owns only the decorative scroll-responsive shader. The static exchange and hero artwork remain visible with JavaScript disabled. Reduced motion and keyboard focus are supported. Earlier generated color artwork and its original prompts are retained below as historical provenance, not as the current UI palette.
+`manifesto.css` owns the palette, typography, artwork placement, and responsive sizing. The original icon files are in `assets/micro/`. `manifesto.js` handles opening-height measurement, illustrative example selection, and address copying. The static exchange and hero artwork remain visible with JavaScript disabled. Reduced motion and keyboard focus are supported. Earlier generated color artwork and its original prompts are retained below as historical provenance, not as the current UI palette.
+
+## K–12 scope
+
+The four groups link to all thirteen grade hubs. On desktop each group sits under its corresponding part of the panorama. At smaller widths the groups wrap to two columns and then one. High school course plans and teaching materials are in development. See the [K–12 curriculum index](../curriculum/README.md).
