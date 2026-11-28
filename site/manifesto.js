@@ -4,7 +4,6 @@
   var hero = document.querySelector('.hero');
   var specimens = document.querySelector('.hero-specimens');
   var composition = document.querySelector('.hero-composition');
-  var atlas = document.querySelector('.hero-atlas');
   var welcome = document.querySelector('.hero-welcome');
   function verticalPadding(element) {
     var style = window.getComputedStyle(element);
@@ -13,7 +12,7 @@
   function fitHero() {
     var chromeHeight = header.getBoundingClientRect().height;
     hero.style.setProperty('--opening-chrome-height', chromeHeight + 'px');
-    var contentHeight = verticalPadding(hero) + verticalPadding(composition) + atlas.getBoundingClientRect().height + welcome.getBoundingClientRect().height + specimens.getBoundingClientRect().height + 24;
+    var contentHeight = verticalPadding(hero) + verticalPadding(composition) + welcome.getBoundingClientRect().height + specimens.getBoundingClientRect().height + 24;
     hero.style.setProperty('--opening-content-height', contentHeight + 'px');
   }
   fitHero();
@@ -21,7 +20,6 @@
     var openingObserver = new ResizeObserver(fitHero);
     openingObserver.observe(header);
     openingObserver.observe(specimens);
-    openingObserver.observe(atlas);
     openingObserver.observe(welcome);
   } else {
     window.addEventListener('resize', fitHero);
@@ -37,10 +35,7 @@
     examples.forEach(function (example, index) {
       var button = document.createElement('button');
       button.type = 'button';
-      var number = document.createElement('span');
-      number.textContent = '0' + (index + 1);
-      number.setAttribute('aria-hidden', 'true');
-      button.append(number, document.createTextNode(example.getAttribute(attribute)));
+      button.textContent = example.getAttribute(attribute);
       button.setAttribute('aria-pressed', String(index === 0));
       button.setAttribute('aria-controls', example.id);
       button.addEventListener('click', function () {
