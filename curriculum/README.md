@@ -22,6 +22,8 @@ Kindergarten through Grade 12 have draft audits, scope-and-sequences, and instru
 
 The [expansion plan](../docs/curriculum-expansion/README.md) tracks remaining units. The [K–8 planning guidance](../resources/k-8/README.md) supports adult planning; each grade folder remains the canonical source of instruction.
 
+Find [learner concept guides](../resources/learner-concept-guides.md) by subject and grade when a student needs a worked example or a short practice check.
+
 ## Using a Track
 
 1. Choose exactly one grade folder.

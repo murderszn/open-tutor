@@ -2,6 +2,11 @@
 
 Reusable reference guides, datasets, and links for instructor-selected lessons. External resources are linked, not redistributed; their licenses and terms remain with their owners. Preview videos and confirm current financial or scientific claims before teaching.
 
+## Learner concept guides
+
+- [Browse guides by subject and grade](learner-concept-guides.md) for offline explanations, worked examples, and short practice checks.
+- [Curriculum resource gap review](../docs/curriculum-expansion/resource-gap-review.md) documents the inventory, existing resources, and areas for further work.
+
 ## Reference guides
 
 - [Astronomy Fundamentals](astronomy_fundamentals.md) — reference for Earth/space units (see review #59 reuse map)

@@ -403,5 +403,221 @@
     "type": "guide",
     "path": "resources/world_facts.md",
     "summary": "A compact, easy\u2011reference guide to geography, countries, economies, and history. Snapshot lists provide quick context; see Data & Practice for authoritative sources. Note: Country counts vary by recognition and how trans\u2011continental states are grouped. Populations are 2025 estimates, rounded."
+  },
+  {
+    "id": "r046",
+    "title": "Counting, tens, and trading",
+    "subject": "Math",
+    "grades": "K-2",
+    "type": "guide",
+    "path": "resources/math-k-2-counting-and-place-value.md",
+    "summary": "Model one-to-one counting, group ones into tens, and trade a ten to subtract."
+  },
+  {
+    "id": "r047",
+    "title": "Groups, arrays, and decimal place value",
+    "subject": "Math",
+    "grades": "3-5",
+    "type": "guide",
+    "path": "resources/math-3-5-groups-arrays-and-decimals.md",
+    "summary": "Connect equal groups to multiplication and division, then use place-value models for decimals."
+  },
+  {
+    "id": "r048",
+    "title": "Ratios, rates, and percent",
+    "subject": "Math",
+    "grades": "6-8",
+    "type": "guide",
+    "path": "resources/math-6-8-ratios-rates-and-percent.md",
+    "summary": "Use ratios, unit rates, and percent change to compare quantities."
+  },
+  {
+    "id": "r049",
+    "title": "Functions, transformations, and domain",
+    "subject": "Math",
+    "grades": "9-12",
+    "type": "guide",
+    "path": "resources/math-9-12-functions-and-domain.md",
+    "summary": "Read function notation, graph transformations, and check inputs when composing functions."
+  },
+  {
+    "id": "r050",
+    "title": "Construct and prove a perpendicular bisector",
+    "subject": "Math",
+    "grades": "10",
+    "type": "guide",
+    "path": "resources/math-geometry-construction-and-proof.md",
+    "summary": "Use a compass and straightedge, then justify the construction with triangle congruence."
+  },
+  {
+    "id": "r051",
+    "title": "Probability models and evidence",
+    "subject": "Math",
+    "grades": "11-12",
+    "type": "guide",
+    "path": "resources/math-probability-models-and-inference.md",
+    "summary": "Build a probability distribution, calculate an expected value, and evaluate evidence against a model."
+  },
+  {
+    "id": "r052",
+    "title": "Notice, measure, and make a fair comparison",
+    "subject": "Science",
+    "grades": "K-2",
+    "type": "guide",
+    "path": "resources/observe-compare-and-test.md",
+    "summary": "Compare paper bridges, record observations, and choose what to keep the same."
+  },
+  {
+    "id": "r053",
+    "title": "Where did the matter go?",
+    "subject": "Science",
+    "grades": "3-5",
+    "type": "guide",
+    "path": "resources/particles-and-conservation-of-mass.md",
+    "summary": "Use particle models and scale readings to explain melting, dissolving, and conservation of mass."
+  },
+  {
+    "id": "r054",
+    "title": "Read a science graph and explain a change",
+    "subject": "Science",
+    "grades": "6-8",
+    "type": "guide",
+    "path": "resources/science-graphs-and-rates-of-change.md",
+    "summary": "Plot measured quantities and explain the sign and units of a rate of change."
+  },
+  {
+    "id": "r055",
+    "title": "Measurement uncertainty and claims from evidence",
+    "subject": "Science",
+    "grades": "9-12",
+    "type": "guide",
+    "path": "resources/science-measurement-and-uncertainty.md",
+    "summary": "Compare repeated measurements and distinguish observed spread from a possible measurement bias."
+  },
+  {
+    "id": "r056",
+    "title": "Which forces act on this object?",
+    "subject": "Science",
+    "grades": "8-11",
+    "type": "guide",
+    "path": "resources/forces-and-free-body-diagrams.md",
+    "summary": "Draw the forces acting on one object and predict how its velocity will change."
+  },
+  {
+    "id": "r057",
+    "title": "Where does rainwater go after it lands?",
+    "subject": "Science",
+    "grades": "6-12",
+    "type": "guide",
+    "path": "resources/water-pathways-and-runoff.md",
+    "summary": "Follow water through runoff, infiltration, and storage using a simple paper model."
+  },
+  {
+    "id": "r058",
+    "title": "Hear sounds, read words",
+    "subject": "Language Arts",
+    "grades": "K-2",
+    "type": "guide",
+    "path": "resources/reading-sounds-and-words-k-2.md",
+    "summary": "Use spoken sound practice and taught spelling patterns to read new words."
+  },
+  {
+    "id": "r059",
+    "title": "From decoding to fluent reading",
+    "subject": "Language Arts",
+    "grades": "1-2",
+    "type": "guide",
+    "path": "resources/early-reading-fluency-and-phrasing.md",
+    "summary": "Reread an original short passage for accurate words, natural phrasing, and meaning."
+  },
+  {
+    "id": "r060",
+    "title": "From reading evidence to a paragraph",
+    "subject": "Language Arts",
+    "grades": "3-5",
+    "type": "guide",
+    "path": "resources/reading-evidence-to-paragraph-grades-3-5.md",
+    "summary": "Answer a reading question with a claim, a passage detail, and a reason that connects them."
+  },
+  {
+    "id": "r061",
+    "title": "Build an argument and check its sources",
+    "subject": "Language Arts",
+    "grades": "6-8",
+    "type": "guide",
+    "path": "resources/argument-and-source-checking-grades-6-8.md",
+    "summary": "Choose evidence for a claim and examine what each source can support."
+  },
+  {
+    "id": "r062",
+    "title": "Revise a narrative between drafts",
+    "subject": "Language Arts",
+    "grades": "8-9",
+    "type": "guide",
+    "path": "resources/revising-narrative-drafts-grades-8-9.md",
+    "summary": "Compare two versions of a short scene and revise for a reader’s understanding."
+  },
+  {
+    "id": "r063",
+    "title": "Rhetoric and source synthesis",
+    "subject": "Language Arts",
+    "grades": "9-12",
+    "type": "guide",
+    "path": "resources/rhetoric-and-source-synthesis-grades-9-12.md",
+    "summary": "Explain a writer’s choices for an audience and synthesize sources that differ."
+  },
+  {
+    "id": "r064",
+    "title": "Community maps and choices",
+    "subject": "Social Studies",
+    "grades": "K-2",
+    "type": "guide",
+    "path": "resources/community-maps-and-choices-k-2.md",
+    "summary": "Read a neighborhood map and reason about how people share its public places."
+  },
+  {
+    "id": "r065",
+    "title": "Place, settlement, and evidence",
+    "subject": "Social Studies",
+    "grades": "3-5",
+    "type": "guide",
+    "path": "resources/place-settlement-and-evidence-3-5.md",
+    "summary": "Compare a map with an account to explain how place and evidence shape historical claims."
+  },
+  {
+    "id": "r066",
+    "title": "Reading Cherokee Nation governance sources",
+    "subject": "Social Studies",
+    "grades": "4-8",
+    "type": "guide",
+    "path": "resources/cherokee-nation-governance-sources-4-8.md",
+    "summary": "Compare two constitutions and ask what government texts can tell us about the Nation at different times."
+  },
+  {
+    "id": "r067",
+    "title": "Historical sources and claims",
+    "subject": "Social Studies",
+    "grades": "6-8",
+    "type": "guide",
+    "path": "resources/historical-sources-and-claims-6-8.md",
+    "summary": "Check a source’s purpose and evidence before making a historical claim."
+  },
+  {
+    "id": "r068",
+    "title": "Reading a constitutional rights case",
+    "subject": "Social Studies",
+    "grades": "8-12",
+    "type": "guide",
+    "path": "resources/constitutional-rights-case-reading-8-12.md",
+    "summary": "Read Brown v. Board of Education to distinguish the issue, reasoning, holding, and remedy."
+  },
+  {
+    "id": "r069",
+    "title": "Economic choices and indicators",
+    "subject": "Social Studies",
+    "grades": "9-12",
+    "type": "guide",
+    "path": "resources/economic-choices-and-indicators-9-12.md",
+    "summary": "Compare trade-offs and interpret what changes in economic indicators can show."
   }
 ]

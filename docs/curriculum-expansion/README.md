@@ -9,6 +9,7 @@ The structured backlog contains **56 GitHub issues: one roadmap, 52 grade/subjec
 - [Unit delivery requirements and worked-example models](unit-requirements.md)
 - [Internal resource reuse and authoritative source shelf](resource-map.md)
 - [Initial inventory and known gaps](audit-baseline.md)
+- [Published-unit resource gap review and learner guides](resource-gap-review.md)
 - [Machine-readable tracks, unit titles, and issue URLs](backlog.json)
 - [Prepared scheduler configuration and saved entry prompt](schedule.json)
 
