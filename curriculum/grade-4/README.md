@@ -1,13 +1,14 @@
 # Grade 4 Curriculum
 
-Reusable Grade 4 learning materials. Quizzes and assignments remain blank; completed responses belong in private learning records. Review readiness and accommodations before assigning.
+Reusable grade-specific learning materials. Keep completed responses in private learning records. Available units remain drafts awaiting educator review; no subject track is complete. Review readiness and accommodations before assigning.
 
 ## Core Subjects
-- [Math](math/README.md) — draft audit and scope-and-sequence delivered (2026-10-03); legacy assignment/quiz library re-audited, units planned; no complete subject tracks
-- [Stem](stem/README.md)
-- [Language Arts](language-arts/README.md) — draft audit and scope-and-sequence delivered (2026-10-04); legacy assignment/quiz library re-audited, units planned; no complete subject tracks
-- [Social Studies](social-studies/README.md) — draft audit and scope-and-sequence delivered (2026-10-04); legacy assignment/quiz library re-audited, units planned; no complete subject tracks
-- [Science](science/README.md) — draft audit and scope-and-sequence delivered (2026-10-04); legacy stem library reviewed for reuse, units planned; no complete subject tracks
+
+- [Mathematics](math/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.
+- [Science](science/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.
+- [Language arts](language-arts/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.
+- [Social studies](social-studies/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.
+- [STEM enrichment](stem/README.md) — legacy activities.
 
 ## Optional Enrichment
 - [Optional Christian Bible study](bible/README.md) — faith-based, not part of core secular instruction.

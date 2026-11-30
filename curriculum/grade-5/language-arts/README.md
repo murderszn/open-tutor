@@ -1,8 +1,10 @@
 # Grade 5 Language Arts
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-5 learner at a time; a guiding adult adapts pacing, materials, and
@@ -10,6 +12,20 @@ supports. Keep completed learner work, names, photos, schedules, and grades in
 private storage — never in this public repository.
 
 See also: [Grade 5 track](../README.md), [curriculum index](../../README.md).
+
+## Other materials
+
+- [Legacy assignments](assignments/) — review before assigning.
+- [Legacy quizzes](quizzes/) — review before assigning.
+- [Blank templates](templates/) — review before assigning.
+
+## Available units
+
+- [Unit 01 — Reading Fluency, Morphology, and Precise Vocabulary](units/unit-01-reading-fluency-morphology-vocabulary/README.md) — available draft; educator review pending.
+- [Unit 02 — Literary Theme, Perspective, and Character Development](units/unit-02-literary-theme-perspective-character/README.md) — available draft; educator review pending.
+- [Unit 03 — Informational Text Synthesis: Structure and Evidence](units/unit-03-informational-text-synthesis-structure-evidence/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## What this track covers
 
@@ -43,8 +59,12 @@ By the end of the year the learner will be able to:
 
 ## Current library status (2026-10-04 audit)
 
-The folder holds 22 Markdown files: this README, 4 assignments, 15 quizzes, and
-2 templates. Audit decisions from
+The folder holds 37 Markdown files plus 1 generated illustration: the audit's 22
+(this README, 4 assignments, 15 quizzes, 2 templates) plus Unit 01's 15
+(unit README, 5 lessons, practice, project, resource pack, quiz, assessment,
+teacher guide, answer key, and 2 asset records) under
+`units/unit-01-reading-fluency-morphology-vocabulary/`, with the generated
+`assets/word-part-blocks.png` teaching illustration used in Lesson 02. Audit decisions from
 [scope-and-sequence.md](scope-and-sequence.md): the Opinion Writing Lab and the
 three blank assignments are **kept** as practice seeds for U03/U05/U06/U08; all
 15 quizzes are **revise-before-use** (content is grade-appropriate and

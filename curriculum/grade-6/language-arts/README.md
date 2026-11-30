@@ -1,8 +1,10 @@
 # Grade 6 Language Arts
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-6 learner at a time; a guiding adult adapts pacing, materials, and
@@ -61,16 +63,23 @@ README is **revised** — replaced by this file. Nothing inaccurate or
 inappropriate was found. Pronoun mechanics, sentence-pattern variety,
 Greek/Latin root study, and poetry have no legacy coverage and are built new.
 
+## Other materials
+
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
+
+## Available units
+
+- [Unit 01 — Close Reading: Inference and Textual Evidence](units/unit-01-close-reading-inference-evidence/README.md) — available draft; educator review pending.
+- [Unit 02 — Literature: Theme, Plot, and Narrator](units/unit-02-literature-theme-plot-narrator/README.md) — available draft; educator review pending.
+- [Unit 03 — Informational Reading: Argument, Structure, and Author Purpose](units/unit-03-informational-argument-structure-purpose/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
+
 ## Starter lesson (kept; feeds U06)
 
 - [Evaluate a claim and support an argument](starter-lesson.md) — claim/evidence/reasoning analysis on an original fictional passage, counterclaim practice, and a qualified argument paragraph with a 2-1-0 review rubric. Core U06 seed: the unit adds taught lessons on claim organization, formal style, and transitions plus a separated teacher guide/answer key.
 
-Planned units are described in prose only in [scope-and-sequence.md](scope-and-sequence.md); no unit links exist yet.
-
-## Continuing lesson — October 2026
-
-[Paraphrase two informational sources](lessons/paraphrase-and-synthesize.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
-
-- [Review quiz](quizzes/2026-10-04_quiz.md)
-- [Teacher key and feedback guidance](answers/paraphrase-and-synthesize.md)
-- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)
+Unit 01 is delivered as a validated draft and Unit 03 is delivered as a validated
+draft in this draft PR (see [Units](#units) above); Unit 02 exists only as a
+separate open draft PR, and Units 04–08 and R00 are described in prose only in
+[scope-and-sequence.md](scope-and-sequence.md).

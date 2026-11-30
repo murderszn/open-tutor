@@ -2,8 +2,9 @@
 
 Audit section A00 of [issue #56](https://github.com/murderszn/open-tutor/issues/56).
 Status: **validated draft** (this document, the track README, and the grade-12
-hub page); the eight units and the R00 review package are planned, not yet
-written.
+hub page). Units 01, 02, 03, 04 are available as instructional drafts. Educator review is pending.
+
+Unit 03 — Rhetorical analysis, argument, and media criticism — was delivered as a validated draft 2026-10-28 (issue #56, PR #280, commit `dc5a4445`), merged 2026-11-08, and restored 2026-11-11 after its files vanished from `main` in the 2026-11-08 batch-merge loss.
 
 ## 1. Audit: existing-file inventory
 

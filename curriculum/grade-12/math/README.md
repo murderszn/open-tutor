@@ -1,9 +1,10 @@
 # Grade 12 Mathematics
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units are planned, not yet written. See
-[scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03, 04, 05 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-12 learner at a time; a guiding adult adapts pacing, materials,
@@ -116,19 +117,15 @@ accreditation). Full crosswalk in
   honestly: parametric equations, infinite geometric series, mathematical
   induction; limits and continuity (U07, explicitly optional)
 
-## Structure
+## Available units
 
-- [Scope and sequence](scope-and-sequence.md) — audit, standards crosswalk,
-  36-week pacing with weekly goals, session model, materials, accessibility.
-- `units/` — eight units, planned (not yet written):
-  1. Advanced function analysis and mathematical modeling
-  2. Trigonometric identities, equations, and applications
-  3. Vectors, parametric equations, and polar representations
-  4. Sequences, series, and discrete models
-  5. Probability distributions and statistical inference
-  6. Optimization and modeling with algebraic methods
-  7. Limits and rates of change as optional calculus bridge
-  8. Capstone comparing models and defending conclusions
+- [Unit 01 — Advanced Function Analysis and Mathematical Modeling](units/unit-01-advanced-function-analysis/README.md) — available draft; educator review pending.
+- [Unit 02 — Trigonometric Identities, Equations, and Applications](units/unit-02-trigonometric-identities-equations/README.md) — available draft; educator review pending.
+- [Unit 03 — Vectors, Parametric Equations, and Polar Representations](units/unit-03-vectors-parametric-polar/README.md) — available draft; educator review pending.
+- [Unit 04 — Sequences, Series, and Discrete Models](units/unit-04-sequences-series-discrete-models/README.md) — available draft; educator review pending.
+- [Unit 05 — Probability Distributions and Statistical Inference](units/unit-05-probability-distributions-inference/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## Existing material (audit baseline)
 

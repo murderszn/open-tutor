@@ -1,9 +1,10 @@
 # Grade 11 Social Studies
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units are planned, not yet written. See
-[scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03, 05 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-11 learner at a time; a guiding adult adapts pacing, materials, and
@@ -118,14 +119,11 @@ elsewhere in the repository (full table in
   quizzes, assessments, diagnostics, resource packs, generated images, and
   the R00 review package — authored in U01–U08 and R00.
 
-## Units (planned, not yet written)
+## Available units
 
-- U01 — Foundations of constitutional government and political ideas
-- U02 — The Constitution, federalism, and institutional powers
-- U03 — Civil liberties, civil rights, and equal protection
-- U04 — Elections, representation, participation, and political parties
-- U05 — Congress, presidency, courts, and policy making
-- U06 — State, local, tribal governments and civic institutions
-- U07 — Media, public opinion, comparative government, and civic evidence
-- U08 — Public-policy inquiry and nonpartisan civic capstone
-- R00 — Diagnostic, midyear/final review, cumulative assessment and keys
+- [Unit 01 — Foundations of Constitutional Government and Political Ideas](units/unit-01-foundations-of-constitutional-government/README.md) — available draft; educator review pending.
+- [Unit 02 — The Constitution, Federalism, and Institutional Powers](units/unit-02-constitution-federalism-institutional-powers/README.md) — available draft; educator review pending.
+- [Unit 03 — Civil Liberties, Civil Rights, and Equal Protection](units/unit-03-civil-liberties-civil-rights-equal-protection/README.md) — available draft; educator review pending.
+- [Unit 05 — Congress, Presidency, Courts, and Policy Making](units/unit-05-congress-presidency-courts-policy/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).

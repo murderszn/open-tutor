@@ -1,17 +1,14 @@
 # Grade 8 Curriculum
 
-Reusable Grade 8 learning materials. Quizzes and assignments remain blank; completed responses belong in private learning records. Review readiness and accommodations before assigning.
-
-**Contents:** The [math track](math/README.md) audit and scope-and-sequence is
-delivered as a validated draft (units not yet written); other subjects still
-unaudited. Materials still require educator review.
+Reusable grade-specific learning materials. Keep completed responses in private learning records. Available units remain drafts awaiting educator review; no subject track is complete. Review readiness and accommodations before assigning.
 
 ## Core Subjects
-- [Math](math/README.md)
-- [Stem](stem/README.md) — legacy STEM/coding enrichment
-- [Language Arts](language-arts/README.md) — draft audit and scope-and-sequence delivered (eight units planned, not yet written)
-- [Social Studies](social-studies/README.md) — draft audit and scope-and-sequence delivered (eight units planned, not yet written)
-- [Science](science/README.md) — draft audit and scope-and-sequence delivered (eight units planned, not yet written)
+
+- [Mathematics](math/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.
+- [Science](science/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.
+- [Language arts](language-arts/README.md) — Units 01, 02, 05 available as drafts. See the subject index for planned units.
+- [Social studies](social-studies/README.md) — Units 01, 02, 04, 05 available as drafts. See the subject index for planned units.
+- [STEM enrichment](stem/README.md) — legacy activities.
 
 ## Optional Enrichment
 - [Optional Christian Bible study](bible/README.md) — faith-based, not part of core secular instruction.

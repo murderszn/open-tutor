@@ -1,8 +1,10 @@
 # Grade 4 Social Studies
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-4 learner at a time; a guiding adult adapts pacing, materials, and
@@ -10,6 +12,20 @@ supports. Keep completed learner work, names, photos, schedules, and grades in
 private storage — never in this public repository.
 
 See also: [Grade 4 track](../README.md), [curriculum index](../../README.md).
+
+## Other materials
+
+- [Legacy assignments](assignments/) — review before assigning.
+- [Legacy quizzes](quizzes/) — review before assigning.
+- [Blank templates](templates/) — review before assigning.
+
+## Available units
+
+- [Unit 01 — Geographic Tools, U.S. Regions, and Map Evidence](units/unit-01-geographic-tools-us-regions/README.md) — available draft; educator review pending.
+- [Unit 02 — Indigenous Nations: Geography and Historical Perspectives](units/unit-02-indigenous-nations-geography-perspectives/README.md) — available draft; educator review pending.
+- [Unit 03 — Exploration, Encounters, Exchange, and Consequences](units/unit-03-exploration-encounters-exchange-consequences/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## What this track covers
 
@@ -125,7 +141,7 @@ D2.His.15, 6–8) are not taught here.
 | 32–35 | U08 | Regional history and community inquiry capstone |
 | 36 | — | Final review and portfolio |
 
-Units are planned in prose until written; no unit files exist yet. Each unit is
+Delivered units have unit files; remaining units are planned in prose until written. Each unit is
 designed as four weeks of four ~35-minute sessions: concept launch,
 skills practice, investigation/application, and review with a unit check.
 Full weekly goals are in the scope-and-sequence.

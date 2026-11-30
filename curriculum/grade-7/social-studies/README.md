@@ -1,9 +1,10 @@
 # Grade 7 Social Studies
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units are planned, not yet written. See
-[scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-7 learner at a time; a guiding adult adapts pacing, materials, and
@@ -11,6 +12,20 @@ supports. Keep completed learner work, names, photos, schedules, and grades in
 private storage — never in this public repository.
 
 See also: [Grade 7 track](../README.md), [curriculum index](../../README.md).
+
+## Other materials
+
+- [Legacy assignments](assignments/) — review before assigning.
+- [Legacy quizzes](quizzes/) — review before assigning.
+- [Blank templates](templates/) — review before assigning.
+
+## Available units
+
+- [Unit 01 — Medieval Geography: Sources and Historical Inquiry](units/unit-01-medieval-geography-and-historical-inquiry/README.md) — available draft; educator review pending.
+- [Unit 02 — Byzantine, Islamic, and Mediterranean Societies](units/unit-02-byzantine-islamic-and-mediterranean-societies/README.md) — available draft; educator review pending.
+- [Unit 03 — African Kingdoms: Trade, Knowledge, and Cultural Exchange](units/unit-03-african-kingdoms-trade-knowledge-exchange/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## What this track covers
 
@@ -70,22 +85,29 @@ assignments, five-states report, and measurement quizzes are **enrichment**
 (optional, off the medieval world-history track). Two files must not be
 assigned as-is: `quizzes/weight-distance-quiz.md` (broken title, answers
 embedded inline) and `quizzes/global-energy-precious-metals-quiz.md` (cites
-guide sections that do not exist). **No answer key exists for any quiz; no
-taught lessons and no diagnostic exist** — the eight planned units build
-instruction new. The old subject README is **revised** — replaced by this
-file. The eight planned units are described in prose only; no unit links
-exist yet.
+guide sections that do not exist). **No answer key exists for any legacy
+quiz; no diagnostic exists** — Unit 01 (delivered 2026-10-13 as a
+validated draft) builds instruction new and supplies its own keys; Units
+02–08 remain planned. The old subject README is **revised** — replaced by
+this file. Units 02–08 are described in prose only; no unit links exist
+for them yet.
 
 ## Kept and revised materials (rebuilt in the units)
 
 - [assignments/](assignments/) — city-planning design lab → U01
-  (map-construction frame and rubric); history-of-war → U08
+  (map-construction frame and rubric; **rebuilt** 2026-10-13 as Practice
+  Set C in
+  [units/unit-01-medieval-geography-and-historical-inquiry/practice.md](units/unit-01-medieval-geography-and-historical-inquiry/practice.md),
+  original file unchanged); history-of-war → U08
   (medieval/early-modern turning points, working timeline routine). Credit
   costs, five-states report, and landmark court case stay optional
   enrichment.
 - [quizzes/](quizzes/) — capitals, oceans/seas, chokepoints → U01 formative
-  review; agriculture → U03 review seed. All get answer keys in unit teacher
-  guides and corrected section references. The energy/metals quiz and the
+  review (**delivered** 2026-10-13: revised as Practice Set E and
+  [assessments/week-04_quiz.md](units/unit-01-medieval-geography-and-historical-inquiry/assessments/week-04_quiz.md)
+  with corrected guide-section references and answer keys in
+  [answer-key.md](units/unit-01-medieval-geography-and-historical-inquiry/answer-key.md));
+  agriculture → U03 review seed (planned). The energy/metals quiz and the
   weight/distance quiz are repaired before any use; both remain enrichment.
   U.S.-civics quizzes stay optional enrichment.
 - [templates/](templates/) — the civil-rights source-analysis frame is

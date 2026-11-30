@@ -2,7 +2,7 @@
 
 Audit section A00 of [issue #54](https://github.com/murderszn/open-tutor/issues/54).
 Status: **validated draft** (this document, the track README, and the grade-12
-hub page); the eight units are planned, not yet written.
+hub page). Units 01, 02, 03, 04, 05 are available as instructional drafts. Educator review is pending.
 
 ## 1. Audit: existing-file inventory
 

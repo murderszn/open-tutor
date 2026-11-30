@@ -1,8 +1,10 @@
 # Grade 6 Social Studies
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-6 learner at a time; a guiding adult adapts pacing, materials, and
@@ -50,16 +52,19 @@ or alignment certification is claimed. D2.His.7.6-8 and D2.His.8.6-8 (begin
 in grades 9–12), D2.Eco.10–12.6-8 (modern national economy), and
 D2.Civ.8.6-8 (U.S. founding documents) are deferred to later grades.
 
-## Current library status (2026-10-05 audit)
+## Current library status (2026-10-05 audit, updated 2026-10-25)
 
-The folder holds **3 Markdown files**: this README, one starter lesson
+The folder holds the track README, one starter lesson
 ([starter-lesson.md](starter-lesson.md) — "Ask what a map and source can show,"
 three 35-minute sessions on observation vs. inference, source limits, and
-evidence needs with a 2-1-0 review rubric), and
-[scope-and-sequence.md](scope-and-sequence.md). Audit decisions: the starter
+evidence needs with a 2-1-0 review rubric),
+[scope-and-sequence.md](scope-and-sequence.md), and the first unit build
+([units/unit-01-historical-inquiry-maps-and-chronology/](units/unit-01-historical-inquiry-maps-and-chronology/)) and the Unit 03 build
+([units/unit-03-river-valley-civilizations/](units/unit-03-river-valley-civilizations/)).
+Audit decisions: the starter
 lesson is **kept** and feeds U01 (historical inquiry) — it is direct
-D1.5/D3.2/D2.Geo.1–3 practice, and its "Answer checks" will be moved into the
-unit's teacher guide when U01 is built; the old subject README is
+D1.5/D3.2/D2.Geo.1–3 practice, and its "Answer checks" have been moved into the
+unit's teacher guide and answer key; the old subject README is
 **revised** — replaced by this file. Nothing inaccurate or inappropriate was
 found. Chronology, river-valley civilizations, Asian societies, Greece, Rome,
 African and American civilizations, and the capstone inquiry have no legacy
@@ -69,12 +74,14 @@ coverage and are built new.
 
 - [Ask what a map and source can show](starter-lesson.md) — source observation/inference analysis on a fictional town sketch and source note, map limits, evidence needs, and a one-page recommendation product with a 2-1-0 review rubric. Core U01 seed: the unit adds world-scale map tools, archaeology/chronology investigations, source classification, and a separated teacher guide/answer key.
 
-Planned units are described in prose only in [scope-and-sequence.md](scope-and-sequence.md); no unit links exist yet.
+## Other materials
 
-## Continuing lesson — October 2026
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
 
-[Investigate a water-allocation decision](lessons/irrigation-and-source-limits.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+## Available units
 
-- [Review quiz](quizzes/2026-10-04_quiz.md)
-- [Teacher key and feedback guidance](answers/irrigation-and-source-limits.md)
-- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)
+- [Unit 01 — Historical Inquiry: Archaeology, Maps, and Chronology](units/unit-01-historical-inquiry-maps-and-chronology/README.md) — available draft; educator review pending.
+- [Unit 02 — Early Humans: Agriculture and Settlements](units/unit-02-early-humans-agriculture-and-settlements/README.md) — available draft; educator review pending.
+- [Unit 03 — Mesopotamia, Egypt, and River-Valley Civilizations](units/unit-03-river-valley-civilizations/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).

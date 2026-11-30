@@ -1,8 +1,10 @@
 # Grade 4 Mathematics
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-4 learner at a time; a guiding adult adapts pacing, materials, and
@@ -118,23 +120,18 @@ adoption or accreditation). Full crosswalk in
 - Measurement and Data: 4.MD.A.1–3, 4.MD.B.4, 4.MD.C.5.a–b, 4.MD.C.6–7
 - Geometry: 4.G.A.1–3
 
-## Structure
+## Other materials
 
-- [Scope and sequence](scope-and-sequence.md) — audit, standards crosswalk,
-  36-week pacing with weekly goals, session model, materials, accessibility.
-- `units/` — eight units, planned (not yet written):
-  1. Multi-digit place value, rounding, and operations
-  2. Factors, multiples, and multiplication strategies
-  3. Multi-digit multiplication and division
-  4. Fraction equivalence and comparison
-  5. Fraction addition, subtraction, and whole-number products
-  6. Decimals, fractions, and measurement conversions
-  7. Lines, angles, shapes, and symmetry
-  8. Area, perimeter, line plots, and applications
-- `assignments/` — existing draft practice library (re-audited; keep/revise
-  decisions in the scope-and-sequence)
-- `quizzes/` — existing draft quiz library (re-audited; answer keys missing —
-  keys will be built with each unit)
+- [Legacy assignments](assignments/) — review before assigning.
+- [Legacy quizzes](quizzes/) — review before assigning.
+
+## Available units
+
+- [Unit 01 — Multi-Digit Place Value, Rounding, and Operations](units/unit-01-multi-digit-place-value-rounding-operations/README.md) — available draft; educator review pending.
+- [Unit 02 — Factors, Multiples, and Multiplication Strategies](units/unit-02-factors-multiples-multiplication-strategies/README.md) — available draft; educator review pending.
+- [Unit 03 — Multi-Digit Multiplication and Division](units/unit-03-multi-digit-multiplication-and-division/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## For the guiding adult
 

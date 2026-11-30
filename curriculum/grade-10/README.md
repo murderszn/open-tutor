@@ -13,13 +13,7 @@ See also: [curriculum index](../README.md).
 
 ## Subject tracks
 
-- [Mathematics](math/README.md) — Geometry pathway; audit and
-  scope-and-sequence are a validated draft (issue #46); units planned.
-- [Science](science/README.md) — Chemistry pathway; audit and
-  scope-and-sequence are a validated draft (issue #47); units planned.
-- [Language arts](language-arts/README.md) — World literature and composition
-  pathway; audit and scope-and-sequence are a validated draft (issue #48);
-  units planned.
-- [Social studies](social-studies/README.md) — U.S. history after
-  Reconstruction, circa 1865 to the present; audit and scope-and-sequence are
-  a validated draft (issue #49); units planned.
+- [Mathematics](math/README.md) — Units 01, 02, 03, 04, 05 available as drafts. See the subject index for planned units.
+- [Science](science/README.md) — Units 01, 02, 03, 04, 05 available as drafts. See the subject index for planned units.
+- [Language arts](language-arts/README.md) — Units 01, 02, 03, 04, 05 available as drafts. See the subject index for planned units.
+- [Social studies](social-studies/README.md) — Units 01, 02, 03, 04, 05 available as drafts. See the subject index for planned units.

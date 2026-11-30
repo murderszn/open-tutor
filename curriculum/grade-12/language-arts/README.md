@@ -1,9 +1,10 @@
 # Grade 12 Language Arts
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units and the review package are planned, not yet written.
-See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03, 04 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-12 learner at a time; a guiding adult adapts pacing, materials,
@@ -110,24 +111,14 @@ a reference alignment for planning — it is not a claim of state adoption,
 accreditation, or standards certification, and no state or district
 requirements were specified.
 
-## Planned units
+## Available units
 
-- **U01** — Advanced close reading: critical lenses and interpretation
-- **U02** — Comparative world literature and historical context
-- **U03** — Rhetorical analysis: argument and media criticism
-- **U04** — Precision style: grammar and vocabulary refinement
-- **U05** — Advanced analytical, argumentative, and creative writing
-- **U06** — Research synthesis: methodology and source evaluation
-- **U07** — Professional, civic, and postsecondary communication
-- **U08** — Independent reading seminar and revised capstone portfolio
-- **R00** — Diagnostic, midyear and final review, cumulative assessment, and
-  keys (delivered last)
+- [Unit 01 — Advanced Close Reading: Critical Lenses and Interpretation](units/unit-01-critical-lenses-and-interpretation/README.md) — available draft; educator review pending.
+- [Unit 02 — Comparative World Literature and Historical Context](units/unit-02-comparative-world-literature/README.md) — available draft; educator review pending.
+- [Unit 03 — Rhetorical Analysis: Argument and Media Criticism](units/unit-03-rhetorical-analysis-media-criticism/README.md) — available draft; restored 2026-11-11 after the 2026-11-08 merge loss (see issue #56); educator review pending.
+- [Unit 04 — Precision Style: Grammar and Vocabulary Refinement](units/unit-04-precision-style-grammar-vocabulary/README.md) — available draft; restored 2026-11-12 after the 2026-11-08 merge loss (see issue #56); educator review pending.
 
-Units are planned in prerequisite order: close reading with lenses before
-comparative literature; comparative reading before rhetorical analysis;
-rhetoric before precision style; style before advanced writing; writing before
-sustained research; research before professional and civic communication;
-everything before the independent seminar and capstone portfolio.
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## For the guiding adult
 

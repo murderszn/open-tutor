@@ -1,8 +1,10 @@
 # Grade 3 Mathematics
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-3 learner at a time; a guiding adult adapts pacing, materials, and
@@ -97,19 +99,17 @@ adoption or accreditation). Full crosswalk in
 - Measurement and Data: 3.MD.A.1–2, 3.MD.B.3–4, 3.MD.C.5–7, 3.MD.D.8
 - Geometry: 3.G.A.1–2
 
-## Structure
+## Other materials
 
-- [Scope and sequence](scope-and-sequence.md) — audit, standards crosswalk,
-  36-week pacing with weekly goals, session model, materials, accessibility.
-- `units/` — eight units, planned (not yet written):
-  1. Place value, rounding, and multi-digit operations
-  2. Multiplication concepts and facts
-  3. Division concepts and facts
-  4. Multiplication, division, and two-step problems
-  5. Fractions on models and number lines
-  6. Measurement, time, and liquid volume
-  7. Area, perimeter, and rectilinear shapes
-  8. Geometry and scaled data displays
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
+
+## Available units
+
+- [Unit 01 — Place Value, Rounding, and Multi-Digit Operations](units/unit-01-place-value-rounding-and-operations/README.md) — available draft; educator review pending.
+- [Unit 02 — Multiplication Concepts and Facts](units/unit-02-multiplication-concepts-and-facts/README.md) — available draft; educator review pending.
+- [Unit 03 — Division Concepts and Facts](units/unit-03-division-concepts-and-facts/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## For the guiding adult
 

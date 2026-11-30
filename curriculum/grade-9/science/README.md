@@ -1,9 +1,10 @@
 # Grade 9 Science
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units are planned, not yet written. See
-[scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03, 04, 05 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-9 learner at a time; a guiding adult adapts pacing, materials, and
@@ -100,19 +101,15 @@ alignment certification). Full crosswalk in
 - Secondary engineering-design connections — HS-LS2-7, HS-LS4-6 (design and
   simulation of biodiversity-impact solutions)
 
-## Structure
+## Available units
 
-- [Scope and sequence](scope-and-sequence.md) — audit, standards crosswalk,
-  36-week pacing with weekly goals, session model, materials, accessibility.
-- `units/` — eight units, planned (not yet written):
-  1. Biological investigation: evidence and biomolecules
-  2. Cells: membranes and transport
-  3. Photosynthesis: respiration and energy transformations
-  4. Cell cycle: mitosis and meiosis
-  5. Inheritance: molecular genetics and gene expression
-  6. Evolution: population genetics and evidence
-  7. Ecology: ecosystems and matter cycling
-  8. Human systems: homeostasis and biology capstone
+- [Unit 01 — Biological Investigation: Evidence and Biomolecules](units/unit-01-biological-investigation-biomolecules/README.md) — available draft; educator review pending.
+- [Unit 02 — Cells: Membranes and Transport](units/unit-02-cells-membranes-transport/README.md) — available draft; educator review pending.
+- [Unit 03 — Photosynthesis: Respiration and Energy Transformations](units/unit-03-photosynthesis-respiration-energy/README.md) — available draft; educator review pending.
+- [Unit 04 — Cell Cycle: Mitosis and Meiosis](units/unit-04-cell-cycle-mitosis-meiosis/README.md) — available draft; educator review pending.
+- [Unit 05 — Inheritance: Molecular Genetics and Gene Expression](units/unit-05-inheritance-molecular-genetics-gene-expression/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## Existing material (audit baseline)
 

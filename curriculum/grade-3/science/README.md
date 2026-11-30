@@ -1,8 +1,10 @@
 # Grade 3 Science
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-3 learner at a time; a guiding adult adapts pacing, materials, and
@@ -61,10 +63,14 @@ By the end of the year the learner will be able to:
 
 The [starter lesson](starter-lesson.md) is one supplemental adult-led activity, not a complete unit or subject course.
 
-## Continuing lesson — October 2026
+## Other materials
 
-[Compare life-cycle patterns](lessons/life-cycle-patterns.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
 
-- [Review quiz](quizzes/2026-10-04_quiz.md)
-- [Teacher key and feedback guidance](answers/life-cycle-patterns.md)
-- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)
+## Available units
+
+- [Unit 01 — Fair Tests, Measurement, Data, and Explanations](units/unit-01-fair-tests-measurement-data/README.md) — available draft; educator review pending.
+- [Unit 02 — Balanced and Unbalanced Forces and Motion](units/unit-02-balanced-and-unbalanced-forces-motion/README.md) — available draft; educator review pending.
+- [Unit 03 — Magnetic and Electric Interactions](units/unit-03-magnetic-and-electric-interactions/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).

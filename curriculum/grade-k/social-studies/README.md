@@ -1,9 +1,10 @@
 # Kindergarten Social Studies
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-Unit 01 is delivered as a draft; the remaining seven units are planned, not yet
-written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one kindergarten learner at a time; a guiding adult adapts pacing, materials, and
@@ -71,20 +72,17 @@ not a state adoption or accreditation claim. Full crosswalk in
 - **Inquiry (Dimensions 1, 3, 4):** D1.1, D1.5, D3.1–2, D4.1–8.K-2 (compelling
   questions, gathering information, communicating and acting — adapted for K)
 
-## Structure
+## Other materials
 
-- [Scope and sequence](scope-and-sequence.md) — audit, standards crosswalk,
-  36-week pacing with weekly goals, session model, materials, accessibility.
-- `units/` — eight units (Unit 01 delivered as a draft; units 02–08 planned, not
-  yet written):
-  1. [Identity, belonging, and classroom community](units/unit-01-identity-belonging-and-classroom-community/README.md) — **draft delivered**
-  2. Rules, fairness, and cooperative choices
-  3. Community helpers: roles and responsibilities
-  4. Maps, symbols, and nearby places
-  5. Needs, wants, and simple exchanges
-  6. Time, sequence, and change
-  7. Cultures, traditions, and respectful curiosity
-  8. Caring for shared places and community inquiry
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
+
+## Available units
+
+- [Unit 01 — Identity, Belonging, and Classroom Community](units/unit-01-identity-belonging-and-classroom-community/README.md) — available draft; educator review pending.
+- [Unit 02 — Rules, Fairness, and Cooperative Choices](units/unit-02-rules-fairness-and-cooperative-choices/README.md) — available draft; educator review pending.
+- [Unit 03 — Community Helpers: Roles and Responsibilities](units/unit-03-community-helpers-roles-and-responsibilities/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## For the guiding adult
 

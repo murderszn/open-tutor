@@ -1,9 +1,10 @@
 # Grade 11 Science
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units are planned, not yet written. See
-[scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03, 04, 05 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-11 learner at a time; a guiding adult adapts pacing, materials,
@@ -99,6 +100,12 @@ rules, heat handling, and simulation alternatives — are in the scope-and-seque
 concentrated chemicals, or toxic materials; anything more hazardous is replaced
 by a PhET simulation or a structured observation.
 
-## Electricity and circuits — optional beginner supplement
+## Available units
 
-[Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Apply** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.
+- [Unit 01 — Measurement, Vectors, Motion, and Uncertainty](units/unit-01-measurement-vectors-motion-and-uncertainty/README.md) — available draft; educator review pending.
+- [Unit 02 — Forces, Free-Body Diagrams, and Dynamics](units/unit-02-forces-free-body-diagrams-dynamics/README.md) — available draft; educator review pending.
+- [Unit 03 — Energy, Work, Power, and Conservation](units/unit-03-energy-work-power-conservation/README.md) — available draft; educator review pending.
+- [Unit 04 — Momentum, Collisions, and Impulse](units/unit-04-momentum-collisions-impulse/README.md) — available draft; educator review pending.
+- [Unit 05 — Circular Motion, Gravitation, and Orbital Models](units/unit-05-circular-motion-gravitation-and-orbital-models/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).

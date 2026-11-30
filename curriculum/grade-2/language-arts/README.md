@@ -1,8 +1,10 @@
 # Grade 2 Language Arts
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-2 learner at a time; a guiding adult adapts pacing, materials, and
@@ -107,19 +109,17 @@ of state adoption or accreditation). Full crosswalk in
 - Speaking and Listening: SL.2.1a–c, SL.2.2–6
 - Language: L.2.1a–f, L.2.2a–e, L.2.3a, L.2.4a–e, L.2.5a–b, L.2.6
 
-## Structure
+## Other materials
 
-- [Scope and sequence](scope-and-sequence.md) — audit, standards crosswalk,
-  36-week pacing with weekly goals, session model, materials, accessibility.
-- `units/` — eight units, planned (not yet written):
-  1. Phonics: vowel teams, syllables, and word parts
-  2. Fluency, vocabulary, and comprehension monitoring
-  3. Story structure, characters, and multiple perspectives
-  4. Informational reading: main topics, details, and text features
-  5. Grammar, sentence expansion, and conventions
-  6. Narrative writing: description and sequence
-  7. Opinion and explanatory writing with evidence
-  8. Research, poetry, speaking, and portfolio revision
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
+
+## Available units
+
+- [Unit 01 — Phonics: Vowel Teams, Syllables, and Word Parts](units/unit-01-vowel-teams-syllables-and-word-parts/README.md) — available draft; educator review pending.
+- [Unit 02 — Fluency, Vocabulary, and Comprehension Monitoring](units/unit-02-fluency-vocabulary-comprehension-monitoring/README.md) — available draft; educator review pending.
+- [Unit 03 — Story Structure, Characters, and Multiple Perspectives](units/unit-03-story-structure-characters-perspectives/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## For the guiding adult
 

@@ -2,16 +2,15 @@
 
 This folder is an anonymous, grade-specific track in the public OpenTutor curriculum library.
 
-**Contents:** Four subject starter lessons and four continuing lesson packs with separate quizzes and teacher keys are available. The mathematics, language arts, science and social studies tracks have draft audits and scope-and-sequences (2026-10-05). Their eight-unit sequences are planned, not yet written. No subject track is complete. Materials still require educator review.
+**Contents:** Each core subject has draft audits, a scope and sequence, and the units listed below. Educator review is pending; no subject track is complete.
 
 **Do not refer learners to other grade tracks.** Each track is self-contained.
 
 See also: [curriculum/README.md](../README.md)
 
-## Subject starters
+## Subject tracks
 
-- [Mathematics](math/README.md) · [Language arts](language-arts/README.md) · [Science](science/README.md) · [Social studies](social-studies/README.md)
-
-## Continue learning — October 2026
-
-[Four new subject lesson packs and suggested pacing](continuing-learning.md) · [Resource Pack](resource-pack.md). These materials extend this grade’s draft library; no complete course is claimed.
+- [Mathematics](math/README.md) — Units 01, 02, 03, 05 available as drafts (Unit 04 delivered as draft PR #306); remaining units planned.
+- [Science](science/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.
+- [Language arts](language-arts/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.
+- [Social studies](social-studies/README.md) — Units 01, 02, 03 available as drafts; remaining units planned.

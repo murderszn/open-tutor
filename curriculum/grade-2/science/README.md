@@ -1,8 +1,10 @@
 # Grade 2 Science
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-2 learner at a time; a guiding adult adapts pacing, materials, and
@@ -91,6 +93,18 @@ learner's short written practice (6–8 tasks) the same day. Investigations use
 household or dollar-store materials; the adult previews every procedure for
 safety and substitutes an observation or simulation alternative whenever the
 real thing is unsafe, unavailable, or inaccessible.
+
+## Other materials
+
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
+
+## Available units
+
+- [Unit 01 — Measurement, Fair Comparisons, and Recording Evidence](units/unit-01-measurement-fair-comparisons/README.md) — available draft; educator review pending.
+- [Unit 02 — Material Properties and Uses](units/unit-02-material-properties-and-uses/README.md) — available draft; educator review pending.
+- [Unit 03 — Heating, Cooling, and Reversible Changes](units/unit-03-heating-cooling-reversible-changes/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## Starter lesson
 

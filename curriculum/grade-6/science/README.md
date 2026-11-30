@@ -1,8 +1,10 @@
 # Grade 6 Science
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-6 learner at a time; a guiding adult adapts pacing, materials, and
@@ -108,22 +110,17 @@ a claim of state adoption or accreditation). Full crosswalk in
 - Investigation practices (U01) build the Appendix F practices the
   performance expectations above depend on
 
-## Structure
+## Other materials
 
-- [Scope and sequence](scope-and-sequence.md) — audit, standards crosswalk,
-  36-week pacing with weekly goals, session model, materials, accessibility.
-- `units/` — eight units, planned (not yet written):
-  1. Measurement, graphing, models, and investigation design
-  2. Earth–Sun–Moon systems and seasons
-  3. Solar system, gravity, and scale
-  4. Earth materials, rocks, minerals, and cycles
-  5. Plate tectonics, Earth history, and geologic evidence
-  6. Water, atmosphere, and weather systems
-  7. Climate, resources, and human impacts
-  8. Natural hazards, engineering, and Earth-data capstone
-- [Starter lesson](starter-lesson.md) — existing draft on modeling water
-  movement in a closed system (re-audited; keep → U06; its answer checks
-  move to the teacher guide in the unit build)
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
+
+## Available units
+
+- [Unit 01 — Measurement, Graphing, Models, and Investigation Design](units/unit-01-measurement-graphing-models-investigations/README.md) — available draft; educator review pending.
+- [Unit 02 — Earth–Sun–Moon Systems and Seasons](units/unit-02-earth-sun-moon-systems-seasons/README.md) — available draft; educator review pending.
+- [Unit 03 — Solar System, Gravity, and Scale](units/unit-03-solar-system-gravity-scale/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## For the guiding adult
 

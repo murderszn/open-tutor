@@ -1,9 +1,10 @@
 # Grade 11 Language Arts
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units and the review package are planned, not yet written.
-See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03, 04, 05 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-11 learner at a time; a guiding adult adapts pacing, materials,
@@ -99,23 +100,15 @@ a reference alignment for planning — it is not a claim of state adoption,
 accreditation, or standards certification, and no state or district
 requirements were specified.
 
-## Planned units
+## Available units
 
-- **U01** — American literature contexts, themes, and close reading
-- **U02** — Founding rhetoric: speeches and primary texts
-- **U03** — Literary movements, diverse voices, and interpretation
-- **U04** — Language, rhetoric, syntax, and stylistic analysis
-- **U05** — Literary criticism and analytical writing
-- **U06** — Argument, evidence, synthesis, and public reasoning
-- **U07** — Independent research, documentation, and ethical source use
-- **U08** — Poetry, drama, seminar, and capstone portfolio
-- **R00** — Diagnostic, midyear and final review, cumulative assessment, and
-  keys (delivered last)
+- [Unit 01 — American Literature Contexts, Themes, and Close Reading](units/unit-01-american-literature-contexts-and-close-reading/README.md) — available draft; educator review pending.
+- [Unit 02 — Founding Rhetoric: Speeches and Primary Texts](units/unit-02-founding-rhetoric-speeches-and-primary-texts/README.md) — available draft; educator review pending.
+- [Unit 03 — Literary Movements, Diverse Voices, and Interpretation](units/unit-03-literary-movements-diverse-voices-interpretation/README.md) — available draft; educator review pending.
+- [Unit 04 — Language, Rhetoric, Syntax, and Stylistic Analysis](units/unit-04-language-rhetoric-syntax-stylistic-analysis/README.md) — available draft; educator review pending.
+- [Unit 05 — Literary Criticism and Analytical Writing](units/unit-05-literary-criticism-and-analytical-writing/README.md) — available draft; educator review pending. (Units 03–04 are restored as validated drafts in unmerged draft PRs #391 and #399.)
 
-Units are planned in prerequisite order: close reading and historical context
-before founding rhetoric; movements and interpretation before criticism;
-analytical writing before public argument; argument before independent
-research; everything before the capstone seminar and portfolio.
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## For the guiding adult
 

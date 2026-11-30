@@ -1,9 +1,10 @@
 # Grade 12 Science
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units are planned, not yet written. See
-[scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03, 04, 05 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-12 learner at a time; a guiding adult adapts pacing, materials,
@@ -11,6 +12,16 @@ and supports. Keep completed learner work, names, photos, schedules, and grades
 in private storage — never in this public repository.
 
 See also: [Grade 12 track](../README.md), [curriculum index](../../README.md).
+
+## Available units
+
+- [Unit 01 — Earth-System Evidence, Geologic Time, and Quantitative Models](units/unit-01-earth-time-evidence/README.md) — available draft; educator review pending.
+- [Unit 02 — Plate Tectonics, Resources, and Landscape Processes](units/unit-02-plate-tectonics-resources-landscapes/README.md) — available draft; educator review pending.
+- [Unit 03 — Atmosphere, Ocean Circulation, and Weather](units/unit-03-atmosphere-ocean-weather/README.md) — available draft; educator review pending.
+- [Unit 04 — Climate Evidence, Feedbacks, and Uncertainty](units/unit-04-climate-evidence-feedbacks-uncertainty/README.md) — available draft; educator review pending.
+- [Unit 05 — Biodiversity, Ecosystem Services, and Conservation](units/unit-05-biodiversity-ecosystem-services-conservation/README.md) — available draft; educator review pending. (Units 03–04 are restored in open draft PRs #393/#394, not yet merged.)
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## What this track covers
 

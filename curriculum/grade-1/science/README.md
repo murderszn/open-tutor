@@ -1,8 +1,10 @@
 # Grade 1 Science
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-1 learner at a time; a guiding adult adapts pacing, materials, and
@@ -76,20 +78,17 @@ adoption, accreditation, or alignment certification). Full crosswalk in
 - Earth's Place in the Universe: 1-ESS1-1, 1-ESS1-2
 - Engineering Design (K–2 band): K-2-ETS1-1, K-2-ETS1-2, K-2-ETS1-3
 
-## Structure
+## Other materials
 
-- [Scope and sequence](scope-and-sequence.md) — audit, standards crosswalk,
-  36-week pacing with weekly goals, session model, materials, safety,
-  accessibility.
-- `units/` — eight units, planned (not yet written):
-  1. Questions, observations, and safe investigations
-  2. Sound, vibration, and communication
-  3. Light, visibility, shadows, and materials
-  4. External structures of plants and animals
-  5. Parent–offspring similarities and behavior
-  6. Sun, moon, and observable sky patterns
-  7. Seasonal daylight and weather observations
-  8. Engineering solutions inspired by living things
+- [Starter lesson](starter-lesson.md) — supplemental introduction.
+
+## Available units
+
+- [Unit 01 — Questions, Observations, and Safe Investigations](units/unit-01-questions-observations-safe-investigations/README.md) — available draft; educator review pending.
+- [Unit 02 — Sound, Vibration, and Communication](units/unit-02-sound-vibration-communication/README.md) — available draft; educator review pending.
+- [Unit 03 — Light, Visibility, Shadows, and Materials](units/unit-03-light-visibility-shadows-materials/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## For the guiding adult
 

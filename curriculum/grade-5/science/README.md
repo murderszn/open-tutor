@@ -1,8 +1,10 @@
 # Grade 5 Science
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are delivered;
-the eight units are planned, not yet written. See [scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained for
 one grade-5 learner at a time; a guiding adult adapts pacing, materials, and
@@ -27,6 +29,14 @@ Sessions are about 40 minutes, four per week, and rotate across an
 investigation lesson, data-and-modeling practice, science reading-and-talk,
 and review — with short written responses, drawings, and hands-on tasks, and
 explicit adult directions for every investigation.
+
+## Available units
+
+- [Unit 01 — Models, Measurement, and Controlled Investigations](units/unit-01-measurement-investigations/README.md) — available draft; educator review pending.
+- [Unit 02 — Particle Models, Properties, and Mixtures](units/unit-02-particle-models-properties-mixtures/README.md) — available draft; educator review pending.
+- [Unit 03 — Matter Conservation and Chemical-Change Evidence](units/unit-03-matter-conservation-chemical-change/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## Track objectives (measurable, adult-assessed)
 

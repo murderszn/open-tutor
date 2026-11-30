@@ -1,9 +1,10 @@
 # Grade 9 Social Studies
 
 Independent, grade-specific materials in the public OpenTutor curriculum library.
-This track is a **draft in progress**: the audit and scope-and-sequence are
-delivered; the eight units are planned, not yet written. See
-[scope-and-sequence.md](scope-and-sequence.md).
+
+Units 01, 02, 03, 04, 05 are available as drafts in the repository. Educator review is pending.
+The remaining units and R00 review package are planned; this is not a complete course.
+See the [scope and sequence](scope-and-sequence.md) for the full-year plan.
 
 **Do not refer a learner to another grade track.** This folder is self-contained
 for one grade-9 learner at a time; a guiding adult adapts pacing, materials, and
@@ -105,14 +106,12 @@ elsewhere in the repository (full table in
   quizzes, assessments, diagnostics, resource packs, generated images, and the
   R00 review package — authored in U01–U08 and R00.
 
-## Units (planned, not yet written)
+## Available units
 
-- U01 — World-history inquiry: geography and global connections circa 1450
-- U02 — Empires, exchange, colonization, and resistance
-- U03 — Enlightenment, revolutions, rights, and consequences
-- U04 — Industrialization, capitalism, imperialism, and social change
-- U05 — World wars, ideologies, genocide, and historical evidence
-- U06 — Decolonization, Cold War, and new nations
-- U07 — Globalization, migration, development, and environmental pressures
-- U08 — Contemporary world inquiry: comparative sources and civic reasoning
-- R00 — Diagnostic, midyear/final review, cumulative assessment and keys
+- [Unit 01 — World-History Inquiry: Geography and Global Connections circa 1450](units/unit-01-world-history-inquiry/README.md) — available draft; educator review pending.
+- [Unit 02 — Empires, Exchange, Colonization, and Resistance](units/unit-02-empires-exchange-colonization/README.md) — available draft; educator review pending.
+- [Unit 03 — Enlightenment, Revolutions, Rights, and Consequences](units/unit-03-enlightenment-revolutions-rights/README.md) — available draft; educator review pending.
+- [Unit 04 — Industrialization, Capitalism, Imperialism, and Social Change](units/unit-04-industrialization-capitalism-imperialism/README.md) — available draft; educator review pending.
+- [Unit 05 — World Wars, Ideologies, Genocide, and Historical Evidence](units/unit-05-world-wars-ideologies-genocide/README.md) — available draft; educator review pending.
+
+For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
