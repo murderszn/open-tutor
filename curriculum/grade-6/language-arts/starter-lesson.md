@@ -44,3 +44,7 @@ Learner labels claim/evidence/reasoning in their paragraph. Product: revised arg
 | Reasoning | Explains connection and limitation | Gives evidence without link | Use “This matters because…” |
 
 Offer chunked read-aloud, vocabulary definitions, speech-to-text, outline frames, or extra planning time. The passage is fictional and does not describe a real center. Do not collect visitor names or health information. Keep student writing private. The lesson provides a small argument sample, not a complete ELA scope.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Paraphrase two informational sources](lessons/paraphrase-and-synthesize.md). This is a separate supplement; its prerequisite check determines placement.

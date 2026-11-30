@@ -46,3 +46,7 @@ Ask learner to decode *map* and orally retell two events. Expected: *map*; Pam t
 | Comprehension | Retells events in order | Retells with sequence prompts | Reread one line at a time |
 
 Use counters, sound boxes, large type, adult read-aloud, and home-language discussion. Student may point, dictate, or use letter tiles instead of handwriting. Follow a systematic phonics sequence; do not generalize this small word set to all blends or vowel patterns. No internet is required; keep learner names and work private.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Explain a character’s action and feeling](lessons/character-actions-and-feelings.md). This is a separate supplement; its prerequisite check determines placement.

@@ -171,3 +171,11 @@ topic (fraction-operation drills titled as proportional relationships and as
 volume/surface area); three files reference a "Shared spec" that does not
 exist in this repository. The U01–U08 builds will consolidate, rewrite, and
 key these materials rather than duplicating them blindly.
+
+## Continuing lesson — October 2026
+
+[Compare successive percent changes](lessons/successive-percent-changes.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/successive-percent-changes.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

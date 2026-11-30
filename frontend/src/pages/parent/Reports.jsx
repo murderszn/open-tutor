@@ -1,140 +1,273 @@
-import { useMemo, useState } from 'react';
-import { STATUSES } from '../../lib/csv.js';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { useClassroom } from '../../state/Classroom.jsx';
+import { downloadFile, EmptyState, LearnerSelect, NeedsLearner, PageHeader, Stat, Status, Card, Button } from '../../components/AppUI.jsx';
+import { currentReviewMetrics } from '../../lib/reportMetrics.js';
+import { bandForLevel, defaultLevelForGrade } from '../../lib/primerEngine.js';
+import { runAgents } from '../../lib/agentRunner.js';
 
-/** Completion rate per student: Completed / total. */
-export function completionRate(rows) {
-  if (!rows.length) return 0;
-  return rows.filter((r) => r.status === 'Completed').length / rows.length;
-}
-
-/** Engagement index 0-100: weights Completed=1, In Progress=0.5, Blocked=-0.25, Pending=0. */
-export function engagementIndex(rows) {
-  if (!rows.length) return 0;
-  const w = { Completed: 1, 'In Progress': 0.5, Blocked: -0.25, Pending: 0 };
-  const raw = rows.reduce((a, r) => a + (w[r.status] ?? 0), 0) / rows.length;
-  return Math.max(0, Math.round(raw * 100));
-}
-
-/** Build a Markdown report card for one student. */
-export function reportCardMarkdown(student, rows) {
-  const rate = Math.round(completionRate(rows) * 100);
-  const eng = engagementIndex(rows);
-  const lines = [
-    `# Report Card — ${student}`,
+export function completionRate(rows) { return rows.length ? rows.filter(r => r.status === 'Completed').length / rows.length : 0; }
+export function reportCardMarkdown(student, rows, submissions = {}, readingProfile = null) {
+  const cell = x => String(x || '').replaceAll('|', '\\|').replaceAll('\n', ' ');
+  const primerLines = readingProfile
+    ? [
+        '',
+        '## Reading Level & Primer Trajectory',
+        `- Current Level: Grade ${readingProfile.level} (${readingProfile.bandLabel} · ${readingProfile.lexileBand})`,
+        `- Sessions Recorded: ${readingProfile.sessions?.length || 0}`,
+        `- Mastered Skills: ${(readingProfile.masteredSkills || []).join(', ') || 'None yet'}`,
+        `- Focus Skills: ${(readingProfile.focusSkills || []).join(', ') || 'None yet'}`,
+      ]
+    : [];
+  return [
+    `# Learning report — ${student}`,
     '',
-    `- Completion rate: ${rate}%`,
-    `- Engagement index: ${eng}/100`,
-    `- Tasks: ${rows.length}`,
+    `Generated: ${new Date().toLocaleDateString()}`,
+    `Tasks: ${rows.length}`,
+    `Completed: ${Math.round(completionRate(rows) * 100)}%`,
+    ...primerLines,
     '',
-    '| Week | Study Area | Task | Status |',
-    '| --- | --- | --- | --- |',
-    ...rows.map((r) => `| ${r.week} | ${r.area} | ${r.task} | ${r.status} |`),
-  ];
-  return lines.join('\n') + '\n';
+    '| Week | Subject | Task | Status | Score | Feedback |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...rows.map(t => {
+      const r = submissions[t.id]?.review;
+      return `| ${cell(t.week)} | ${cell(t.subject)} | ${cell(t.title)} | ${t.status} | ${r ? `${r.score}/${r.max}` : '—'} | ${cell(r?.feedback)} |`;
+    }),
+  ].join('\n');
 }
 
-/**
- * Reports: completion rates, engagement index, report-card Markdown export.
- * Props: schedules = { studentName: rows[] }.
- */
-export default function Reports({ schedules = {} }) {
-  const [student, setStudent] = useState(Object.keys(schedules)[0] || '');
-  const rows = schedules[student] || [];
+function PrimerTrajectoryChart({ sessions = [], currentLevel }) {
+  const points = sessions.length
+    ? [
+        { label: 'Start', level: sessions[0].band },
+        ...sessions.map((s, idx) => ({
+          label: `S${idx + 1}`,
+          level: Math.round((s.band + (s.levelDelta || 0)) * 10) / 10,
+        })),
+      ]
+    : [{ label: 'Baseline', level: currentLevel }];
 
-  const summary = useMemo(
-    () =>
-      Object.entries(schedules).map(([s, r]) => ({
-        student: s,
-        total: r.length,
-        rate: Math.round(completionRate(r) * 100),
-        engagement: engagementIndex(r),
-      })),
-    [schedules]
-  );
+  const width = 360;
+  const height = 110;
+  const padX = 28;
+  const padY = 18;
+  const levels = points.map(p => p.level);
+  const minLv = Math.max(0, Math.floor((Math.min(...levels) - 0.3) * 10) / 10);
+  const maxLv = Math.max(minLv + 0.6, Math.ceil((Math.max(...levels) + 0.3) * 10) / 10);
 
-  const download = () => {
-    const md = reportCardMarkdown(student, rows);
-    const blob = new Blob([md], { type: 'text/markdown' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${student}-report-card.md`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
+  const coords = points.map((p, i) => {
+    const x = points.length === 1 ? width / 2 : padX + (i / (points.length - 1)) * (width - padX * 2);
+    const y = height - padY - ((p.level - minLv) / (maxLv - minLv)) * (height - padY * 2);
+    return { ...p, x, y };
+  });
+
+  const polyline = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="card p-6 md:p-8">
-        <div className="section-kicker">
-          <img src="/assets/micro/m20-num-04.png" alt="" className="w-4 h-4 filter brightness-0" />
-          PARENT GOVERNANCE / ACADEMIC AUDITS
-        </div>
-        <h1 className="heading-serif text-3xl font-bold text-ink">Academic Reports</h1>
-        <p className="mt-1 text-sm text-ink/70">
-          Completion rates, engagement scoring, and Markdown report card generator.
-        </p>
-      </div>
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="w-full max-w-md border border-[#d6dce5] bg-[#f8fafc]"
+      role="img"
+      aria-label={`Reading level trajectory ending at Grade ${currentLevel}`}
+    >
+      <line x1={padX} y1={height - padY} x2={width - padX} y2={height - padY} stroke="#cbd2dc" strokeWidth="1" />
+      {coords.length > 1 && (
+        <polyline fill="none" stroke="#2146e0" strokeWidth="2.5" points={polyline} />
+      )}
+      {coords.map((c, idx) => (
+        <g key={`${c.label}-${idx}`}>
+          <circle cx={c.x} cy={c.y} r="4.5" fill={idx === coords.length - 1 ? '#b2f522' : '#2146e0'} stroke="#090d18" strokeWidth="1.5" />
+          <text x={c.x} y={c.y - 9} textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#090d18">
+            {c.level}
+          </text>
+          <text x={c.x} y={height - 4} textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#596273">
+            {c.label}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
 
-      <div className="card p-0 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70">
-                <th className="p-4 font-mono text-xs uppercase tracking-wider text-ink/60 font-semibold">
-                  Student
-                </th>
-                <th className="p-4 font-mono text-xs uppercase tracking-wider text-ink/60 font-semibold">
-                  Total Tasks
-                </th>
-                <th className="p-4 font-mono text-xs uppercase tracking-wider text-ink/60 font-semibold">
-                  Completion %
-                </th>
-                <th className="p-4 font-mono text-xs uppercase tracking-wider text-ink/60 font-semibold">
-                  Engagement /100
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {summary.map((s) => (
-                <tr
-                  key={s.student}
-                  className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/40 transition-colors"
+export default function Reports() {
+  const { data, student, dispatch } = useClassroom();
+  const [narrativeLoading, setNarrativeLoading] = useState(false);
+  const [narrative, setNarrative] = useState(null);
+
+  const tasks = data.tasks.filter(t => t.studentId === student?.id);
+  const reviewMetrics = currentReviewMetrics(tasks, data.submissions);
+  const subjects = [...new Set(tasks.map(t => t.subject))];
+
+  const readingProfile = student
+    ? (data.readingProfiles?.[student.id] || {
+        ...bandForLevel(defaultLevelForGrade(student.grade)),
+        masteredSkills: [],
+        focusSkills: [],
+        sessions: [],
+      })
+    : null;
+
+  const sessions = readingProfile?.sessions || [];
+  const startLevel = sessions.length ? sessions[0].band : readingProfile?.level;
+  const totalGrowth = readingProfile && startLevel !== undefined
+    ? Math.round((readingProfile.level - startLevel) * 10) / 10
+    : 0;
+  const recentStruggled = [...new Set(sessions.flatMap(s => s.struggledWords || []))].slice(0, 8);
+
+  async function generateNarrative() {
+    if (!student) return;
+    setNarrativeLoading(true);
+    try {
+      const reviewedList = tasks
+        .map(t => {
+          const r = data.submissions[t.id]?.review;
+          return `${t.subject}: ${t.title} [${t.status}]${r ? ` (${r.score}/${r.max}: ${r.feedback})` : ''}`;
+        })
+        .join('\n');
+      const res = await runAgents({
+        mode: 'single',
+        agentId: 'report-card',
+        grade: student.grade,
+        subject: 'All Subjects',
+        learnerContext: {
+          nickname: student.nickname,
+          grade: student.grade,
+          pacing: student.pacing,
+          readingProfile,
+        },
+        prompt: `Prepare an educator-ready progress narrative for ${student.nickname} (Grade ${student.grade}).\nPrimer Reading Level: ${readingProfile.level} (${readingProfile.bandLabel}, ${readingProfile.lexileBand}), Growth: ${totalGrowth >= 0 ? `+${totalGrowth}` : totalGrowth} across ${sessions.length} sessions.\nMastered skills: ${(readingProfile.masteredSkills || []).join(', ') || 'none'}.\nFocus skills: ${(readingProfile.focusSkills || []).join(', ') || 'none'}.\n\nAssigned Tasks (${tasks.length}, ${tasks.filter(t => t.status === 'Completed').length} completed):\n${reviewedList || 'No tasks assigned yet.'}`,
+        joinCode: data?.settings?.school?.joinCode,
+      });
+      setNarrative(res);
+    } finally {
+      setNarrativeLoading(false);
+    }
+  }
+
+  return (
+    <div className="page-stack">
+      <PageHeader
+        eyebrow="Teaching / Progress"
+        title="See how far they’ve come."
+        description="A clear view of reading growth, saved work, and educator feedback. Every number comes from this learner’s actual records."
+        actions={<LearnerSelect />}
+      />
+      {!student ? <NeedsLearner /> : <>
+        {data.students?.length > 1 && (
+          <div className="button-row" style={{ borderBottom: '1px solid var(--border-panel, #d6dce5)', paddingBottom: '12px' }}>
+            {data.students.map(s => {
+              const isSelected = s.id === student?.id;
+              return (
+                <Button
+                  key={s.id}
+                  type="button"
+                  variant={isSelected ? 'dark' : 'ghost'}
+                  onClick={() => dispatch({ type: 'select', id: s.id })}
                 >
-                  <td className="p-4 font-bold text-ink">{s.student}</td>
-                  <td className="p-4 font-mono text-ink">{s.total}</td>
-                  <td className="p-4 font-mono font-semibold text-cobalt">{s.rate}%</td>
-                  <td className="p-4 font-mono font-semibold text-ink">{s.engagement}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                  <span>{s.avatar || '🦊'}</span>
+                  <span>{s.nickname}</span>
+                  <small style={{ opacity: 0.8 }}>· Gr {s.grade}</small>
+                </Button>
+              );
+            })}
+          </div>
+        )}
 
-      <div className="card border border-slate-200/80 bg-slate-50/50 p-6 md:p-8">
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="text-sm font-semibold text-ink flex items-center gap-2">
-            Student report:
-            <select
-              value={student}
-              onChange={(e) => setStudent(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-semibold text-ink focus:border-cobalt focus:outline-none"
-            >
-              {Object.keys(schedules).map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
-          <button
-            onClick={download}
-            disabled={!student}
-            className="btn-brand flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Export report card (.md)
-          </button>
+        <div className="stats-grid">
+          <Stat label="Reading level" value={`Gr ${readingProfile.level}`} detail={`${readingProfile.bandLabel} · ${readingProfile.lexileBand}`} />
+          <Stat label="Reading growth" value={totalGrowth > 0 ? `+${totalGrowth}` : `${totalGrowth}`} detail={`${sessions.length} Primer session${sessions.length === 1 ? '' : 's'}`} />
+          <Stat label="Assigned tasks" value={tasks.length} detail={`${Math.round(completionRate(tasks) * 100)}% completed`} />
+          <Stat label="Average score" value={reviewMetrics.averagePercentage === null ? '—' : `${reviewMetrics.averagePercentage}%`} detail={`${reviewMetrics.reviewed} reviewed task${reviewMetrics.reviewed === 1 ? '' : 's'}`} />
         </div>
-        <p className="mt-3 text-xs text-ink/70">Statuses tracked: {STATUSES.join(", ")}.</p>
-      </div>
+
+        {/* Reading Level & Primer Mastery Card */}
+        <Card as="section" className="page-stack">
+          <div className="panel-heading">
+            <div>
+              <h2>Reading Level &amp; Primer Mastery</h2>
+              <p className="muted">Track reading-level trajectory, mastered phonics skills, and words to revisit.</p>
+            </div>
+            <div className="button-row">
+              <Button type="button" variant="secondary" onClick={generateNarrative} disabled={narrativeLoading}>
+                {narrativeLoading ? 'Summarizing…' : '✨ Generate AI Progress Narrative'}
+              </Button>
+              <Link className="ui-button btn-dark" to="/primer">Open The Primer →</Link>
+            </div>
+          </div>
+
+          <div className="form-grid">
+            <div>
+              <PrimerTrajectoryChart sessions={sessions} currentLevel={readingProfile.level} />
+            </div>
+            <div className="space-y-2 text-sm">
+              <p><strong>Mastered Skills:</strong> {(readingProfile.masteredSkills || []).length ? readingProfile.masteredSkills.join(' · ') : 'Complete a Primer passage with ≥85% accuracy to unlock'}</p>
+              <p><strong>Current Focus:</strong> {(readingProfile.focusSkills || []).length ? readingProfile.focusSkills.join(' · ') : 'All recent bands secure'}</p>
+              <p><strong>Practice Words:</strong> {recentStruggled.length ? recentStruggled.join(', ') : 'No struggled words logged yet'}</p>
+            </div>
+          </div>
+
+          {narrative && (
+            <div className="notice page-stack">
+              <div className="panel-heading">
+                <strong>AI Evidence Narrative</strong>
+                <span className="text-xs font-mono">{narrative.isSimulated ? 'Sandbox Preview' : narrative.model}</span>
+              </div>
+              <div className="document-content prose prose-sm max-w-none">
+                <Markdown remarkPlugins={[remarkGfm]}>{narrative.finalOutput}</Markdown>
+              </div>
+            </div>
+          )}
+        </Card>
+
+        <Card as="section">
+          <div className="panel-heading">
+            <h2>Progress by subject</h2>
+            <div className="button-row">
+              <Button variant="secondary" onClick={() => downloadFile(`${student.nickname}-report.md`, reportCardMarkdown(student.nickname, tasks, data.submissions, readingProfile), 'text/markdown')}>
+                Export report
+              </Button>
+              <Button variant="ghost" onClick={() => window.print()}>Print</Button>
+            </div>
+          </div>
+          <div className="subject-progress-grid">
+            {subjects.map(subject => {
+              const rows = tasks.filter(t => t.subject === subject);
+              const n = rows.filter(t => t.status === 'Completed').length;
+              return (
+                <div key={subject}>
+                  <div className="toolbar"><h3>{subject}</h3><span>{n}/{rows.length}</span></div>
+                  <progress value={n} max={rows.length} aria-label={`${subject} completion`} />
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card as="section">
+          <h2 className="mb-5">Learning record</h2>
+          <div className="table-scroll">
+            <table className="app-table">
+              <thead><tr><th>Task</th><th>Week</th><th>Status</th><th>Score</th></tr></thead>
+              <tbody>
+                {tasks.map(t => (
+                  <tr key={t.id}>
+                    <td>
+                      <strong>{t.title}</strong>
+                      <small>{t.subject}</small>
+                      {data.submissions[t.id]?.review && <p>{data.submissions[t.id].review.feedback}</p>}
+                    </td>
+                    <td>{t.week}</td>
+                    <td><Status value={t.status} /></td>
+                    <td>{data.submissions[t.id]?.review ? `${data.submissions[t.id].review.score}/${data.submissions[t.id].review.max}` : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </>}
     </div>
   );
 }

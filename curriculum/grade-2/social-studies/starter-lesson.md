@@ -50,3 +50,7 @@ Learner explains one key symbol and one relationship between places. Product: an
 | Community | Links one place to a plausible need | Chooses from examples | Discuss familiar services |
 
 Use large/tactile symbols, a finger route, read-aloud, and dictation. A fictional map avoids disclosure and works offline. Do not treat a schematic as to scale or as safe real-world directions.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Use a timeline and a source to make a claim](lessons/timelines-and-sources.md). This is a separate supplement; its prerequisite check determines placement.

@@ -40,3 +40,7 @@ Ask learner to solve 9 + 6, show a model, and describe one step. Expected: 9 + 1
 | Explanation | Describes making a ten or another valid strategy | States steps with prompting | Oral modeling needed |
 
 **Adult guidance:** Watch for counting a moved counter twice or treating an equation as a symbol puzzle without quantities. Use two colors and a ten-frame. Offer large counters, tactile marks, short sets, movement breaks, and oral/pointing responses. Household manipulatives are enough; supervise small pieces and do not use food if allergies are unknown. This is a selective practice lesson, not the grade's scope-and-sequence.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Find a missing part and check with subtraction](lessons/missing-parts-and-fact-families.md). This is a separate supplement; its prerequisite check determines placement.

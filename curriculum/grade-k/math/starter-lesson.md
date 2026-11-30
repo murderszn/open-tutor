@@ -40,3 +40,7 @@ Ask the learner to show 16 using objects or drawing and finish “16 is 10 and _
 | Explains | Uses “same total,” “more,” or a matching/counting reason | Gives answer without reason | No response yet |
 
 **Adult note:** If counting objects and number words do not stay matched, return to smaller arranged sets and model moving counted objects aside. Offer a floor or table setup, large high-contrast counters, extra wait time, home-language number words, and oral/pointing answers. Never require fine-motor drawing as proof of math understanding. Household materials only; supervise all manipulatives. This aligns with the K math track’s counting/cardinality and teen-number objectives; it is not a full unit or placement test.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Put together and take apart numbers to five](lessons/put-together-take-apart.md). This is a separate supplement; its prerequisite check determines placement.

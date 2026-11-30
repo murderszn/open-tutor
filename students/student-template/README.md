@@ -50,3 +50,7 @@ See the **[schedule.csv](./schedule.csv)** file for the complete list of weekly 
 <sub>OpenTutor — Keep learning, keep building.</sub>
 
 </div>
+
+## Optional electricity unit — grade 5 and above
+
+[Science assignment starter](grade-N/science/assignments/electricity-and-circuits.md) · [Science starters index](grade-N/science/README.md). The schedule contains three optional relative-week rows; remove them for learners below grade 5 or when the unit is not selected. Choose actual dates and keep the personalized schedule privately.

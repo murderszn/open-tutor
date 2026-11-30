@@ -86,3 +86,11 @@ links exist yet.
 
 Planned units are described in prose only in
 [scope-and-sequence.md](scope-and-sequence.md); no unit links exist yet.
+
+## Continuing lesson — October 2026
+
+[Compare claims and test evidence relevance](lessons/compare-claims-and-evidence.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/compare-claims-and-evidence.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

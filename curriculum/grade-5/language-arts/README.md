@@ -85,3 +85,11 @@ source verification before any use.
 
 - [Book Trailer Script](templates/audiobook-trailers.md) — 30–45-second spoiler-free trailer routine; feeds U08
 - [Video Review](templates/video-reviews.md) — informational response template; feeds U03
+
+## Continuing lesson — October 2026
+
+[Compare how narrators shape an event](lessons/compare-narrator-perspectives.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/compare-narrator-perspectives.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

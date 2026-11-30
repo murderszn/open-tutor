@@ -38,3 +38,7 @@ Ask learner to show one symbol and explain it. Product: titled room/place map, t
 | Route | Names landmarks in order | Names start/end only | Use a toy/finger route |
 
 Use a toy on a paper map, dictate instead of drawing, or make a tactile map with large safe shapes. Map a fictional room if privacy or mobility makes home mapping unsuitable. Never share a home address, routine, or map publicly.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Explain a rule that supports fair turns](lessons/rules-and-fair-turns.md). This is a separate supplement; its prerequisite check determines placement.

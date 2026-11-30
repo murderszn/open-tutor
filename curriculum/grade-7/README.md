@@ -16,3 +16,7 @@ Reusable Grade 7 learning materials. Quizzes and assignments remain blank; compl
 Directory grade is authoritative for this pack. Some prompt titles were retitled to a later grade or described accelerated science tracks; evaluate difficulty, not just the heading.
 
 [All grades](../README.md)
+
+## Continue learning — October 2026
+
+[Four new subject lesson packs and suggested pacing](continuing-learning.md) · [Resource Pack](resource-pack.md). These materials extend this grade’s draft library; no complete course is claimed.

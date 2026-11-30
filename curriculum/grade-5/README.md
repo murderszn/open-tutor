@@ -14,3 +14,7 @@ Reusable Grade 5 learning materials. Quizzes and assignments remain blank; compl
 - [Flexible weekly learning rhythm](weekly-rhythm.md)
 
 [All grades](../README.md)
+
+## Continue learning — October 2026
+
+[Four new subject lesson packs and suggested pacing](continuing-learning.md) · [Resource Pack](resource-pack.md). These materials extend this grade’s draft library; no complete course is claimed.

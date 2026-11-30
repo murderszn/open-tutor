@@ -147,3 +147,11 @@ spot-checked this run and are correct; the decimals-addition quiz has a "7.39"
 editing error in its instructions that the U03 build fixes; measurement
 conversions, line plots, numerical expressions, and figure classification have
 no legacy coverage and are built new.
+
+## Continuing lesson — October 2026
+
+[Divide whole numbers and unit fractions with models](lessons/divide-with-unit-fractions.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/divide-with-unit-fractions.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

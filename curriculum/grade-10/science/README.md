@@ -95,3 +95,7 @@ disposal, forbidden procedures, and simulation alternatives — are in the
 scope-and-sequence (§6). No investigation in this track requires an open
 flame, concentrated acids or bases, or toxic materials; anything more
 hazardous is replaced by a PhET simulation or a structured observation.
+
+## Electricity and circuits — optional beginner supplement
+
+[Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Apply** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.

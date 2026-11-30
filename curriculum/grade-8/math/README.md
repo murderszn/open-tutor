@@ -150,3 +150,11 @@ questions selectively — do not treat a quiz file as a lesson. Every unit will
 add fully written lessons with worked examples, a real investigation, separate
 teacher guides and keys, a verified Resource Pack, and a generated teaching
 image.
+
+## Continuing lesson — October 2026
+
+[Track rigid motions on a coordinate plane](lessons/coordinate-transformations.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/coordinate-transformations.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

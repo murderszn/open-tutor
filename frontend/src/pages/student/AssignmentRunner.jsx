@@ -1,285 +1,113 @@
-import { useMemo, useState } from "react";
-import SocraticBuddy from "../../components/student/SocraticBuddy.jsx";
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { catalog } from '../../data/content.js';
+import { useClassroom } from '../../state/Classroom.jsx';
+import { reconcileEditorValue } from '../../state/editorSync.js';
+import Document from '../../components/Document.jsx';
+import TaskInstructions from '../../components/TaskInstructions.jsx';
+import AssignmentFiles, { AttachmentList } from '../../components/AssignmentFiles.jsx';
+import { EmptyState, PageHeader, Status, Button, Card } from '../../components/AppUI.jsx';
+import { Pomodoro } from '../../components/student/FocusToolBelt.jsx';
 
-/**
- * AssignmentRunner: renders an assignment with progressive enhancement.
- * - Markdown/Q&A text rendered as sections (no md dep required).
- * - Math ($...$) passed through a KaTeX stub slot: renders with real
- *   KaTeX when window.katex exists, else readable fallback text.
- * - Code blocks get a lightweight highlight stub (no dep required).
- * - HTML/JS mini-apps run inside a sandboxed iframe (no allow-same-origin).
- * - Submission drawer: text, code, or file/photo note.
- */
+export default function AssignmentRunner() {
+  const { id } = useParams();
+  const { data, student, dispatch, markUnsaved } = useClassroom();
+  const nickSlug = student?.nickname ? `learning-center-${student.nickname.toLowerCase()}` : '';
+  const task = data.tasks.find(item => item.id === id && (item.studentId === student?.id || (nickSlug && item.studentId === nickSlug)));
+  const assignment = catalog.find(item => item.id === task?.assignmentId);
+  const submission = data.submissions[id];
+  const attachedFiles = data.attachments?.[id] || [];
+  const persistedText = data.drafts[id] ?? submission?.text ?? '';
+  const [text, setText] = useState(persistedText);
+  const [message, setMessage] = useState('');
+  const [saveState, setSaveState] = useState('saved');
+  const [conflict, setConflict] = useState(false);
+  const [tools, setTools] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const previousSavedText = useRef(persistedText);
 
-const DEMO_ASSIGNMENT = {
-  id: "demo",
-  title: "Demo assignment",
-  body: "# Explore\n\nRead the prompt, try the sandbox, then submit.\n\nMath: $E = mc^2$\n\n```js\nconsole.log('hello');\n```",
-  sandboxHtml: "<!doctype html><p>Hello sandbox</p>",
-};
-
-function renderInline(text, keyPrefix) {
-  // KaTeX stub: split on $...$; use window.katex when present.
-  const parts = text.split(/(\$[^$]+\$)/g);
-  return parts.map((part, i) => {
-    const m = /^\$(.+)\$$/.exec(part);
-    if (!m) return <span key={`${keyPrefix}-${i}`}>{part}</span>;
-    const expr = m[1];
-    if (typeof window !== "undefined" && window.katex) {
-      return (
-        <span
-          key={`${keyPrefix}-${i}`}
-          dangerouslySetInnerHTML={{
-            __html: window.katex.renderToString(expr, { throwOnError: false }),
-          }}
-        />
-      );
-    }
-    return (
-      <code key={`${keyPrefix}-${i}`} className="rounded border border-ink/20 bg-white px-1.5 py-0.5 font-mono text-sm text-ink">
-        {expr}
-      </code>
-    );
-  });
-}
-
-function CodeStub({ language, code }) {
-  // Highlight stub: escape + plain render; a real highlighter can
-  // hydrate [data-ot-code] blocks when loaded later.
-  return (
-    <pre
-      className="my-3 overflow-x-auto rounded-lg border border-ink/20 bg-ink p-4 font-mono text-sm text-white"
-      data-ot-code={language || "text"}
-      tabIndex={0}
-    >
-      <code>{code}</code>
-    </pre>
-  );
-}
-
-function MarkdownLite({ source }) {
-  const blocks = useMemo(() => {
-    const out = [];
-    const lines = source.split("\n");
-    let i = 0;
-    while (i < lines.length) {
-      const fence = /^```(\w*)\s*$/.exec(lines[i]);
-      if (fence) {
-        const lang = fence[1] || "text";
-        const buf = [];
-        i += 1;
-        while (i < lines.length && !/^```\s*$/.test(lines[i])) {
-          buf.push(lines[i]);
-          i += 1;
-        }
-        i += 1; // skip closing fence
-        out.push({ type: "code", lang, code: buf.join("\n") });
-        continue;
+  useEffect(() => {
+    const result = reconcileEditorValue({
+      localValue: text,
+      previousSavedValue: previousSavedText.current,
+      incomingSavedValue: persistedText,
+      hasFailedSave: saveState === 'failed',
+    });
+    previousSavedText.current = result.previousSavedValue;
+    if (!result.changed) return;
+    setConflict(result.conflict);
+    if (!result.conflict) {
+      if (result.localValue !== text) {
+        setText(result.localValue);
+        setMessage('A newer saved draft was loaded from another tab.');
       }
-      const h = /^(#{1,3})\s+(.*)$/.exec(lines[i]);
-      if (h) {
-        out.push({ type: `h${h[1].length}`, text: h[2] });
-        i += 1;
-        continue;
-      }
-      if (lines[i].trim() === "") {
-        i += 1;
-        continue;
-      }
-      const buf = [];
-      while (
-        i < lines.length &&
-        lines[i].trim() !== "" &&
-        !/^```/.test(lines[i]) &&
-        !/^#{1,3}\s/.test(lines[i])
-      ) {
-        buf.push(lines[i]);
-        i += 1;
-      }
-      out.push({ type: "p", text: buf.join(" ") });
+      setSaveState('saved');
+      markUnsaved(`draft:${id}`, false);
     }
-    return out;
-  }, [source]);
+  }, [id, markUnsaved, persistedText, saveState, text]);
 
-  return (
-    <article className="flex flex-col gap-3 text-ink leading-relaxed" aria-label="Assignment content">
-      {blocks.map((b, idx) => {
-        if (b.type === "code") return <CodeStub key={idx} language={b.lang} code={b.code} />;
-        if (b.type === "h1") return <h2 key={idx} className="heading-serif text-3xl font-bold text-ink mt-4 mb-2">{renderInline(b.text, idx)}</h2>;
-        if (b.type === "h2") return <h3 key={idx} className="heading-serif text-2xl font-bold text-ink mt-3 mb-1">{renderInline(b.text, idx)}</h3>;
-        if (b.type === "h3") return <h4 key={idx} className="heading-serif text-xl font-bold text-ink mt-2 mb-1">{renderInline(b.text, idx)}</h4>;
-        return <p key={idx} className="text-base text-ink/90 my-1">{renderInline(b.text, idx)}</p>;
-      })}
-    </article>
-  );
-}
+  if (!task) return <EmptyState title="This task isn’t in your plan" description="Select the learner this task belongs to, or return to your learning plan." to="/student/today" action="Back to my plan" />;
+  if (data.session?.role !== 'student') return <Navigate to={`/parent/tasks/${id}`} replace />;
 
-const SUBMIT_KINDS = ["text", "code", "file"];
-
-export default function AssignmentRunner({ assignment = DEMO_ASSIGNMENT }) {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [kind, setKind] = useState("text");
-  const [text, setText] = useState("");
-  const [code, setCode] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [status, setStatus] = useState("");
-  const [buddyOpen, setBuddyOpen] = useState(false);
-
-  function submit(event) {
-    event.preventDefault();
-    if (kind === "text" && text.trim() === "") {
-      setStatus("Write a sentence or two first, then submit.");
-      return;
+  const dirty = text !== persistedText;
+  function saveDraft() {
+    const saved = dispatch({ type: 'draft', id, text });
+    setSaveState(saved ? 'saved' : 'failed');
+    markUnsaved(`draft:${id}`, !saved, { kind: 'draft', taskId: id, studentId: task.studentId, text });
+    if (saved) { setConflict(false); setMessage('Draft saved in this browser.'); }
+  }
+  function useLatestDraft() {
+    setText(persistedText);
+    setSaveState('saved');
+    setConflict(false);
+    markUnsaved(`draft:${id}`, false);
+    setMessage('Using the latest saved draft.');
+  }
+  function turnIn() {
+    const submitted = dispatch({ type: 'submit', id, text, at: new Date().toISOString() });
+    setSaveState(submitted ? 'saved' : 'failed');
+    markUnsaved(`draft:${id}`, !submitted, { kind: 'draft', taskId: id, studentId: task.studentId, text });
+    if (submitted) {
+      setConfirm(false);
+      setMessage('Work turned in. It is now in the educator’s review queue.');
     }
-    if (kind === "code" && code.trim() === "") {
-      setStatus("Paste your code first, then submit.");
-      return;
-    }
-    if (kind === "file" && fileName.trim() === "") {
-      setStatus("Choose a file or photo first, then submit.");
-      return;
-    }
-    // No backend wired here: record locally and confirm.
-    setStatus("Submitted! Your teacher will review it soon.");
   }
 
-  return (
-    <main className="flex flex-col gap-6" aria-labelledby="assignment-heading">
-      <div className="card">
-        <h1 id="assignment-heading" className="heading-serif text-3xl sm:text-4xl font-bold text-ink mb-4">
-          {assignment.title}
-        </h1>
-        <MarkdownLite source={assignment.body} />
-      </div>
-
-      {assignment.sandboxHtml && (
-        <section aria-label="Try it yourself (sandbox)" className="card">
-          <h2 className="heading-serif text-2xl font-bold text-ink">Try it yourself</h2>
-          <p className="mt-1 text-sm text-ink/70">This practice sandbox is safe to explore and click around in.</p>
-          <iframe
-            title="Assignment sandbox"
-            className="mt-4 w-full h-80 rounded-lg border border-ink/20 bg-white"
-            sandbox="allow-scripts"
-            srcDoc={assignment.sandboxHtml}
-          />
-        </section>
-      )}
-
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          className="btn-brand flex min-h-[44px] cursor-pointer items-center justify-center text-base font-bold shadow-sm"
-          onClick={() => setDrawerOpen(true)}
-        >
-          Submit work
-        </button>
-        <button
-          type="button"
-          className="btn-outline flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg px-5 py-2.5 font-bold text-ink shadow-xs"
-          onClick={() => setBuddyOpen(true)}
-        >
-          Ask for a hint
-        </button>
-      </div>
-
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Submit your work"
-        >
-          <div className="card w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
-            <h2 className="heading-serif text-2xl font-bold text-ink mb-1">Submit your work</h2>
-            <p className="text-sm text-ink/70 mb-4">Choose how you want to share your answers.</p>
-
-            <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Submission type">
-              {SUBMIT_KINDS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={kind === k}
-                  className={`flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg text-sm font-bold transition-colors ${
-                    kind === k
-                      ? "bg-ink !text-white shadow-xs"
-                      : "border border-slate-300 bg-slate-100 text-ink hover:bg-slate-200"
-                  }`}
-                  onClick={() => {
-                    setKind(k);
-                    setStatus("");
-                  }}
-                >
-                  {k === "text" ? "Writing" : k === "code" ? "Code" : "File / photo"}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
-              {kind === "text" && (
-                <label className="block text-sm font-semibold text-ink">
-                  Your answer
-                  <textarea
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    rows={6}
-                    placeholder="Explain in your own words…"
-                    className="mt-1 block min-h-[140px] w-full rounded-lg border border-ink/20 bg-white p-3 text-ink focus:border-cobalt focus:outline-none"
-                  />
-                </label>
-              )}
-              {kind === "code" && (
-                <label className="block text-sm font-semibold text-ink">
-                  Your code
-                  <textarea
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    rows={8}
-                    spellCheck={false}
-                    placeholder="Paste your code here…"
-                    className="mt-1 block min-h-[160px] w-full rounded-lg border border-ink/20 bg-white p-3 font-mono text-sm text-ink focus:border-cobalt focus:outline-none"
-                  />
-                </label>
-              )}
-              {kind === "file" && (
-                <label className="block text-sm font-semibold text-ink">
-                  File or photo
-                  <input
-                    type="file"
-                    onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
-                    className="mt-1 block min-h-[44px] w-full rounded-lg border border-ink/20 bg-white p-2 text-ink file:mr-4 file:rounded-md file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
-                  />
-                  {fileName && <small className="mt-1 block text-ink/70">Selected: {fileName}</small>}
-                </label>
-              )}
-
-              {status && (
-                <p role="status" className="rounded-lg border border-cobalt/40 bg-slate-50 p-3 text-sm font-semibold text-ink">
-                  {status}
-                </p>
-              )}
-
-              <div className="mt-2 flex gap-3">
-                <button
-                  type="submit"
-                  className="btn-brand flex-1 flex min-h-[44px] cursor-pointer items-center justify-center font-bold shadow-sm"
-                >
-                  Turn in
-                </button>
-                <button
-                  type="button"
-                  className="btn-outline min-h-[44px] px-5 font-bold shadow-xs"
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  Keep working
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      <SocraticBuddy open={buddyOpen} onClose={() => setBuddyOpen(false)} />
-    </main>
-  );
+  return <div className="page-stack">
+    <Link className="back-link" to="/student/today">← My learning plan</Link>
+    <PageHeader eyebrow={`${task.subject} / ${task.week}`} title={task.title} description={`About ${task.minutes || 25} minutes${task.due ? ` · Due ${task.due}` : ''}`} actions={<Status value={task.status} />} />
+    <div className="button-row"><Button variant="secondary" onClick={() => setTools(value => !value)} aria-expanded={tools}>Focus timer</Button><Button variant="secondary" onClick={() => setHint(value => !value)} aria-expanded={hint}>Help me get started</Button></div>
+    {tools && <div className="focus-panel"><Pomodoro /></div>}
+    {hint && <div className="notice"><strong>Try these three steps</strong><ol className="list-decimal pl-5 mt-2"><li>Read the instructions and say the goal in your own words.</li><li>Write down what you already know and try one small example.</li><li>Show your educator the exact step where you got stuck.</li></ol></div>}
+    <Card as="section">{assignment ? <Document path={assignment.path} /> : <><h2>Your task</h2><TaskInstructions task={task} /></>}</Card>
+    {assignment && task.instructions && <Card as="section"><h2>From your educator</h2><TaskInstructions task={task} assignment={assignment} /></Card>}
+    {submission?.review && <section className="feedback-card"><span className="section-kicker">Feedback from your educator</span><h2>{submission.review.score} / {submission.review.max}</h2><p className="whitespace-pre-wrap">{submission.review.feedback}</p>{task.status === 'In Progress' && <p>Make your changes below, then turn in your revised work.</p>}</section>}
+    {submission?.history?.length > 0 && <Card as="section" className="page-stack"><h2>Earlier turns</h2>{submission.history.map((entry, index) => <details key={`${entry.submittedAt}-${index}`}><summary>Turn {index + 1} · {new Date(entry.submittedAt).toLocaleDateString()}{entry.review ? ` · ${entry.review.score}/${entry.review.max}` : ''}</summary><pre className="document-data mt-4">{entry.text}</pre><AttachmentList files={entry.files} />{entry.review && <div className="feedback-card mt-4"><span className="section-kicker">Feedback on this turn</span><p>{entry.review.feedback}</p></div>}</details>)}</Card>}
+    <AssignmentFiles task={task} />
+    <Card as="section" className="page-stack">
+      <div className="panel-heading"><div><h2>Your work</h2><p className="muted">Write an answer, paste code, or describe the work you completed.</p></div><span className="muted">{saveState === 'failed' ? 'Could not save · your text is still here' : dirty ? 'Saving draft…' : 'Draft saved on this device'}</span></div>
+      <label>Your answer<textarea rows="10" value={text} onChange={event => {
+        const value = event.target.value;
+        setText(value);
+        if (conflict) {
+          markUnsaved(`draft:${id}`, true, { kind: 'draft', taskId: id, studentId: task.studentId, text: value });
+          setSaveState('failed');
+        } else {
+          const saved = dispatch({ type: 'draft', id, text: value });
+          setSaveState(saved ? 'saved' : 'failed');
+          markUnsaved(`draft:${id}`, !saved, { kind: 'draft', taskId: id, studentId: task.studentId, text: value });
+        }
+        setMessage('');
+        setConfirm(false);
+      }} placeholder="Show your thinking here…" /></label>
+      {saveState === 'failed' && <p className="notice" role="alert">Your answer is still on screen, but this browser could not save it. Use “Save draft” to retry before leaving.</p>}
+      {conflict && <div className="notice" role="alert"><p>A newer draft was saved elsewhere while this copy could not be saved. Choose which version to keep.</p><div className="button-row mt-3"><Button variant="secondary" onClick={useLatestDraft}>Use latest saved draft</Button><Button variant="primary" onClick={saveDraft}>Keep mine and retry save</Button></div></div>}
+      <p className="muted">Turn in a written answer, attached files, or both. Your educator can download the files when reviewing your work.</p>
+          <div className="button-row"><Button variant="secondary" onClick={saveDraft}>Save draft</Button><Button variant="primary" disabled={!text.trim() && !attachedFiles.length || conflict} onClick={() => setConfirm(true)}>{submission ? 'Turn in updated work' : 'Turn in work'}</Button></div>
+      {confirm && <div className="notice"><p>{submission ? 'Your previous turn, including educator feedback, will stay in the revision history. This sends your updated work for a new review.' : 'Ready for your educator to review this work?'}</p><div className="button-row mt-3"><Button variant="primary" disabled={conflict} onClick={turnIn}>Confirm turn in</Button><Button variant="ghost" onClick={() => setConfirm(false)}>Keep working</Button></div></div>}
+      {message && <p role="status" className="notice success">{message}</p>}
+    </Card>
+    {submission && <details className="card panel"><summary>Current submitted work · {new Date(submission.submittedAt).toLocaleDateString()}</summary><pre className="document-data mt-4">{submission.text}</pre><AttachmentList files={submission.files} /></details>}
+  </div>;
 }

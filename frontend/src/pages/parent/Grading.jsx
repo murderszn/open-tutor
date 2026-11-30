@@ -1,116 +1,191 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useClassroom } from '../../state/Classroom.jsx';
+import { runAgents } from '../../lib/agentRunner.js';
+import { EmptyState, LearnerSelect, NeedsLearner, PageHeader, Status, Card, Button, Select } from '../../components/AppUI.jsx';
+import { AttachmentList } from '../../components/AssignmentFiles.jsx';
 
-/**
- * Grading: submission vs rubric side-by-side.
- * Assessment Grader hook: gradeSubmission(submission, rubric) -> {score, max, feedback[]}.
- * Plain function so tests / AI grader can call it without rendering.
- */
-export function gradeSubmission(submission, rubric) {
-  const text = String(submission ?? '').toLowerCase();
-  let score = 0;
-  const feedback = [];
-  for (const criterion of rubric) {
-    const hits = (criterion.keywords || []).filter((k) => text.includes(String(k).toLowerCase()));
-    const earned = criterion.points * (hits.length / Math.max(1, (criterion.keywords || []).length));
-    const rounded = Math.round(earned * 10) / 10;
-    score += rounded;
-    feedback.push({
-      criterion: criterion.label,
-      earned: rounded,
-      max: criterion.points,
-      matched: hits,
-      suggestion: hits.length ? 'Good evidence.' : `Add: ${(criterion.keywords || []).join(', ')}`,
-    });
+function Review({ task, submission, student, joinCode }) {
+  const { dispatch } = useClassroom();
+  const [score, setScore] = useState(submission.review?.score ?? '');
+  const [max, setMax] = useState(submission.review?.max ?? 10);
+  const [feedback, setFeedback] = useState(submission.review?.feedback || '');
+  const [revise, setRevise] = useState(false);
+  const [message, setMessage] = useState('');
+  const [aiDrafting, setAiDrafting] = useState(false);
+  const [aiSuggestion, setAiSuggestion] = useState(null);
+  const [aiError, setAiError] = useState('');
+
+  function save(e) {
+    e.preventDefault();
+    if (dispatch({
+      type: 'review',
+      id: task.id,
+      revise,
+      review: {
+        score: Number(score),
+        max: Number(max),
+        feedback: feedback.trim(),
+        reviewedAt: new Date().toISOString(),
+      },
+    })) {
+      setMessage(revise ? 'Feedback saved. This task is back in the learner’s plan for revision.' : 'Review saved. This task is complete.');
+    }
   }
-  const max = rubric.reduce((a, c) => a + c.points, 0);
-  return { score: Math.round(score * 10) / 10, max, feedback };
-}
 
-const DEFAULT_RUBRIC = [
-  { label: 'Correctness', points: 5, keywords: ['answer', 'result', 'correct'] },
-  { label: 'Reasoning shown', points: 3, keywords: ['because', 'step', 'therefore'] },
-  { label: 'Sources cited', points: 2, keywords: ['source', 'cite', 'reference'] },
-];
+  async function draftAiReview() {
+    setAiDrafting(true);
+    setAiError('');
+    try {
+      const res = await runAgents({
+        mode: 'single',
+        agentId: 'assessment-grader',
+        grade: student?.grade,
+        subject: task.subject,
+        taskTitle: task.title,
+        rubric: task.instructions || `Score out of ${max || 10} for conceptual clarity, evidence, and effort.`,
+        submissionText: submission.text || '(Attachments only)',
+        learnerContext: student ? { nickname: student.nickname, grade: student.grade, pacing: student.pacing } : null,
+        prompt: `Evaluate ${student?.nickname || 'the learner'}'s submission for "${task.title}" against the criteria and suggest a score out of ${max || 10}.`,
+        joinCode,
+      });
+      setAiSuggestion(res);
+    } catch (err) {
+      setAiError(err?.message || 'Could not draft AI rubric review.');
+    } finally {
+      setAiDrafting(false);
+    }
+  }
 
-export default function Grading() {
-  const [submission, setSubmission] = useState('');
-  const [rubric, setRubric] = useState(DEFAULT_RUBRIC);
-  const [result, setResult] = useState(null);
+  function applyAiSuggestion() {
+    if (!aiSuggestion) return;
+    const parsed = aiSuggestion.suggestedReview;
+    if (parsed?.score !== null && parsed?.score !== undefined) setScore(String(parsed.score));
+    if (parsed?.max) setMax(parsed.max);
+    if (typeof parsed?.recommendRevision === 'boolean') setRevise(parsed.recommendRevision);
+    const cleanFeedback = parsed?.feedback
+      ? `${parsed.feedback}${parsed.nextStep ? `\n\nNext step: ${parsed.nextStep}` : ''}`
+      : aiSuggestion.finalOutput;
+    setFeedback(cleanFeedback);
+    setMessage('AI draft applied to the review form. Edit as needed and click Save review.');
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="card p-6 md:p-8">
-        <div className="section-kicker">
-          <img src="/assets/micro/m19-num-03.png" alt="" className="w-4 h-4 filter brightness-0" />
-          PARENT GOVERNANCE / ASSESSMENT GRADER
+    <div className="review-grid">
+      <Card as="section">
+        <div className="panel-heading"><h2>Submitted work</h2><Status value={task.status} /></div>
+        <h3>{task.title}</h3>
+        <p className="muted mb-4">Submitted {new Date(submission.submittedAt).toLocaleString()}</p>
+        <pre className="document-data">{submission.text}</pre>
+        <AttachmentList files={submission.files} />
+        <Link className="back-link mt-5 inline-block" to={`/parent/tasks/${task.id}`}>View task and revision history →</Link>
+      </Card>
+      <Card as="form" className="page-stack" onSubmit={save}>
+        <div className="panel-heading">
+          <div>
+            <h2>Your review</h2>
+            <p className="muted">Use the assignment’s criteria and your judgment. Give one clear next step.</p>
+          </div>
+          <Button type="button" variant="secondary" onClick={draftAiReview} disabled={aiDrafting}>
+            {aiDrafting ? 'Drafting…' : '✨ Draft AI Rubric Review'}
+          </Button>
         </div>
-        <h1 className="heading-serif text-3xl font-bold text-ink">Assessment Grader</h1>
-        <p className="mt-1 text-sm text-ink/70">
-          Submission vs. rubric evaluation with automated criterion evidence analysis.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="card p-6 md:p-8 flex flex-col">
-          <h2 className="heading-serif text-2xl font-bold text-ink mb-1">Student Submission</h2>
-          <p className="text-xs text-ink/60 mb-3">Paste text or code answers to run keyword evidence matching.</p>
-          <textarea
-            value={submission}
-            onChange={(e) => setSubmission(e.target.value)}
-            rows={12}
-            className="w-full flex-1 min-h-[260px] rounded-lg border border-slate-200 bg-white p-3.5 text-ink font-sans focus:border-cobalt focus:outline-none"
-            placeholder="Paste student submission here…"
-          />
-        </div>
-
-        <div className="card p-6 md:p-8 flex flex-col gap-4">
-          <h2 className="heading-serif text-2xl font-bold text-ink">Rubric Criteria</h2>
-          <ul className="flex flex-col gap-2.5">
-            {rubric.map((c, i) => (
-              <li
-                key={i}
-                className="flex items-start justify-between gap-3 rounded-lg border border-slate-200/80 bg-white p-3.5 text-sm"
-              >
-                <div>
-                  <span className="font-bold text-ink">{c.label}</span>
-                  <p className="mt-1 text-xs text-ink/70">
-                    Keywords: {(c.keywords || []).join(", ")}
-                  </p>
-                </div>
-                <span className="rounded-md bg-ink px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
-                  {c.points} pts
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <button
-            onClick={() => setResult(gradeSubmission(submission, rubric))}
-            className="btn-brand flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg"
-          >
-            Run Assessment Grader
-          </button>
-
-          {result && (
-            <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
-              <h3 className="heading-serif text-2xl font-bold text-ink">
-                Score: <span className="font-mono text-cobalt">{result.score}</span> / {result.max}
-              </h3>
-              <ul className="mt-3 flex flex-col gap-2">
-                {result.feedback.map((f, i) => (
-                  <li key={i} className="rounded-md border border-slate-200 bg-white p-3 text-sm">
-                    <div className="flex justify-between font-semibold text-ink">
-                      <span>{f.criterion}</span>
-                      <span className="font-mono">{f.earned}/{f.max}</span>
-                    </div>
-                    <p className="mt-1 text-xs text-ink/70">{f.suggestion}</p>
-                  </li>
-                ))}
-              </ul>
+        {aiError && <p className="notice" role="alert">{aiError}</p>}
+        {aiSuggestion && (
+          <div className="notice page-stack">
+            <div className="panel-heading">
+              <strong>AI Rubric Draft {aiSuggestion.isSimulated ? '(Sandbox Preview)' : `(${aiSuggestion.model})`}</strong>
+              <Button type="button" variant="primary" onClick={applyAiSuggestion}>Apply to Review Form</Button>
             </div>
-          )}
+            <pre className="document-data">{aiSuggestion.finalOutput}</pre>
+          </div>
+        )}
+        <div className="form-grid">
+          <label>Score<input type="number" min="0" max={max} step="0.1" required value={score} onChange={e => setScore(e.target.value)} /></label>
+          <label>Out of<input type="number" min="1" step="0.1" required value={max} onChange={e => setMax(e.target.value)} /></label>
         </div>
-      </div>
+        <label>Feedback<textarea required rows="7" value={feedback} onChange={e => setFeedback(e.target.value)} placeholder="What worked well? What could they try next?" /></label>
+        <label className="checkbox-label"><input type="checkbox" checked={revise} onChange={e => setRevise(e.target.checked)} />Ask for a revision before completing this task</label>
+        <Button variant="primary" type="submit">Save review</Button>
+        {message && <p className="notice success" role="status">{message}</p>}
+      </Card>
+    </div>
+  );
+}
+
+export default function Grading() {
+  const { data, student, dispatch } = useClassroom();
+  const [selected, setSelected] = useState('');
+  const [filter, setFilter] = useState('All submissions');
+  const tasks = data.tasks.filter(t => t.studentId === student?.id && data.submissions[t.id]);
+  const shown = tasks.filter(t => filter === 'All submissions' || !data.submissions[t.id].review);
+  const task = shown.find(t => t.id === selected) || shown[0];
+
+  const otherStudentsWithPending = data.students.filter(
+    s => s.id !== student?.id && data.tasks.some(t => t.studentId === s.id && data.submissions[t.id] && !data.submissions[t.id].review)
+  );
+
+  return (
+    <div className="page-stack">
+      <PageHeader eyebrow="Teaching / Feedback" title="Work worth a closer look." description="Read a submission, draft evidence-based feedback with the Rubric Grader, and help your learner take the next step." actions={<LearnerSelect />} />
+      {!student ? <NeedsLearner /> : <>
+        {data.students?.length > 1 && (
+          <div className="button-row" style={{ borderBottom: '1px solid var(--border-panel, #d6dce5)', paddingBottom: '12px' }}>
+            {data.students.map(s => {
+              const isSelected = s.id === student?.id;
+              const pendingCount = data.tasks.filter(t => t.studentId === s.id && data.submissions[t.id] && !data.submissions[t.id].review).length;
+              return (
+                <Button
+                  key={s.id}
+                  type="button"
+                  variant={isSelected ? 'dark' : 'ghost'}
+                  onClick={() => dispatch({ type: 'select', id: s.id })}
+                >
+                  <span>{s.avatar || '🦊'}</span>
+                  <span>{s.nickname}</span>
+                  {pendingCount > 0 ? (
+                    <span style={{ background: '#fef08a', color: '#854d0e', padding: '1px 6px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700 }}>
+                      {pendingCount} review{pendingCount === 1 ? '' : 's'}
+                    </span>
+                  ) : (
+                    <small style={{ opacity: 0.7 }}>· Gr {s.grade}</small>
+                  )}
+                </Button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="toolbar">
+          <label className="inline-field">Review queue<Select value={filter} onChange={e => setFilter(e.target.value)}><option>All submissions</option><option>Awaiting review</option></Select></label>
+          <p className="muted">{shown.length} submission{shown.length === 1 ? '' : 's'}</p>
+        </div>
+
+        {!shown.length ? (
+          <div className="page-stack">
+            <EmptyState
+              title={`Caught up with ${student.nickname}`}
+              description={otherStudentsWithPending.length > 0 ? `${otherStudentsWithPending.map(s => s.nickname).join(', ')} has submissions waiting for review.` : 'When your learner turns in work, it will appear here for review.'}
+              to="/parent/schedule"
+              action="View schedule"
+            />
+            {otherStudentsWithPending.length > 0 && (
+              <div className="button-row justify-center">
+                {otherStudentsWithPending.map(s => (
+                  <Button key={s.id} variant="brand" onClick={() => dispatch({ type: 'select', id: s.id })}>
+                    Review {s.nickname}’s submissions →
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <label className="card panel">Choose a submission<Select value={task.id} onChange={e => setSelected(e.target.value)}>{shown.map(t => <option key={t.id} value={t.id}>{t.title} · {data.submissions[t.id].review ? 'Reviewed' : 'Awaiting review'}</option>)}</Select></label>
+            <Review key={task.id} task={task} submission={data.submissions[task.id]} student={student} joinCode={data?.settings?.school?.joinCode} />
+          </>
+        )}
+      </>}
     </div>
   );
 }

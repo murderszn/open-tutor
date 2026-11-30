@@ -4,6 +4,8 @@ Reusable reference guides, datasets, and links for instructor-selected lessons. 
 
 ## Reference guides
 
+- [Electricity Crash Course — Circuits, Volts, Amps, Watts, and Battery mAh](electricity-and-circuits.md) — grades 5 and up, with linked lessons and an adult teaching guide.
+
 - [Astronomy Fundamentals](astronomy_fundamentals.md)
 - [Automotive Basics: History & Mechanics of Cars](automotive-basics.md)
 - [Bible Fundamentals — Overview, Study Habits, and Core Themes](bible_fundamentals.md)
@@ -60,7 +62,9 @@ Guides and datasets are searchable in the [OpenTutor frontend](../frontend/READM
 
 - [Grade-based curriculum and blank assessments](../curriculum/README.md)
 - [Assignments catalog](../assignments/README.md)
+- [K–12 planning hub](./k-12/README.md): Kindergarten through Grade 12 tracks, current coverage, and high-school planning.
 - [K–8 planning, coverage, and assessment guidance](./k-8/README.md): supplementary adult planning notes; the matching independent grade track in `curriculum/` is the instructional source.
+- [K–8 continuing lessons and grade Resource Packs](../docs/k-8-content-expansion-2026-10-04.md) — 36 new lesson/quiz/key packs; each grade's continuation plan links its seven-reference source pack.
 - [K–12 expansion resource reuse map](../docs/curriculum-expansion/resource-map.md)
 
 Religious-study guides are optional modules; they do not replace evidence-based science instruction.

@@ -1,5 +1,7 @@
 # Coverage and Limits
 
+This inventory covers the K–8 subset of OpenTutor. The [K–12 planning hub](../k-12/README.md) includes Grades 9–12 and explains their current development status.
+
 ## What this hub provides
 
 - One supplemental planning profile for each grade, K–8, with example outcomes in math, language arts, science, and social studies.
@@ -16,10 +18,12 @@ Families should review each track, select or supply full-year instructional mate
 
 ## Snapshot of repository coverage
 
+Updated 2026-10-04: [36 continuing lesson packs](../../docs/k-8-content-expansion-2026-10-04.md) add one lesson per core subject to every K–8 grade. Each has worked examples, practice, an application, exit check, quiz, and separate adult key; every grade has a continuation plan and Resource Pack. Grades 4, 5, 7, and 8 now have dedicated core-science folders. This delivery does not complete backlog units or full-year courses.
+
 | Area | Present now | Important gap |
 |---|---|---|
 | Grades 4, 5, 7, and 8 | Expanded draft assignment and quiz libraries, including some short project prompts | Not complete teachable lesson sequences. Some briefs lack worked examples, answer keys, explicit prerequisites, or materials/data needed to complete them; see the [eight-item spot review](../../docs/curriculum-spot-review.md). Full instructional, grade-placement, source, accessibility, and local standards review remains |
-| Grades K, 1, 2, 3, and 6 | One draft starter lesson per subject (math, science, language arts, social studies) in each track. Grade K math and Grade 1 language arts also have draft scope-and-sequence documents | Starter lessons are bounded examples, not complete units/courses or validated programs. Full scope, pacing, materials, assessment keys, and review remain |
+| Grades K, 1, 2, 3, and 6 | One original starter and one continuing lesson/quiz/key pack per core subject. K–3 have draft audit/scope-and-sequence documents; Kindergarten math also has a draft Unit 01 | Supplemental coverage remains selective. Full sequences, cumulative assessments, and educator review remain; Grade 6 still lacks subject audits |
 | K–2 literacy | Planning profiles explicitly call for adult-led oral language, phonemic awareness, systematic phonics, cumulative decodable text, handwriting, and composition | No full decodable library, screening system, intervention sequence, or complete phonics core |
 | Math | Existing draft assignment/quiz libraries in the four expanded grades; one starter lesson in each developing grade | No validated, complete K–8 course or comprehensive cumulative practice sequence |
 | Science | Existing biology/physics/chemistry topic guides, legacy STEM assignments, and one starter lesson in each developing grade | Coverage is selective; no complete K–8 science course, safety manual, or equipment plan |

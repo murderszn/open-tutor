@@ -40,3 +40,7 @@ Learner shares one observation and one wonder. Product: a labeled drawing or adu
 | Compare | Identifies one accurate change/similarity | Accurate with adult pointing | Revisit two clear images |
 
 Use large images, tactile plant-safe alternatives, oral dictation, or pointing. No outdoor access is necessary. Avoid allergens or unsafe plants and supervise all handling. Results vary; one observation cannot establish why a plant changed.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Observe pushes and pulls](lessons/pushes-and-pulls.md). This is a separate supplement; its prerequisite check determines placement.

@@ -44,3 +44,7 @@ Learner gives a topic and two details. Product: a 3–4 sentence explanatory par
 | Explanation | Connects topic and details in organized language | Gives oral list | Use sentence frame |
 
 Use read-aloud, large print, chunking, bilingual vocabulary, drawing, or dictation. This passage is original, so the activity works offline. Do not infer a learner's reading level from one task; seek systematic instruction for decoding needs.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Connect a story problem to a character’s response](lessons/story-problem-and-response.md). This is a separate supplement; its prerequisite check determines placement.

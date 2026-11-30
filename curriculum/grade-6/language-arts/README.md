@@ -66,3 +66,11 @@ Greek/Latin root study, and poetry have no legacy coverage and are built new.
 - [Evaluate a claim and support an argument](starter-lesson.md) — claim/evidence/reasoning analysis on an original fictional passage, counterclaim practice, and a qualified argument paragraph with a 2-1-0 review rubric. Core U06 seed: the unit adds taught lessons on claim organization, formal style, and transitions plus a separated teacher guide/answer key.
 
 Planned units are described in prose only in [scope-and-sequence.md](scope-and-sequence.md); no unit links exist yet.
+
+## Continuing lesson — October 2026
+
+[Paraphrase two informational sources](lessons/paraphrase-and-synthesize.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/paraphrase-and-synthesize.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

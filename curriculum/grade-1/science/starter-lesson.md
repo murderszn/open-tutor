@@ -44,3 +44,7 @@ Learner labels source, object, and shadow and tells one comparison. Product: two
 | Claim | Uses a recorded difference as evidence | Describes difference without evidence | Compare drawings side by side |
 
 Offer flashlight indoors, high contrast paper, verbal description/touch-safe outlined shape, seated observation, or adult scribing. Avoid hot bulbs and never direct light at eyes. Sample data must be identified as sample. This one investigation is not a full explanation of daily/yearly Sun patterns.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Use evidence to connect sound and vibration](lessons/sound-and-vibration.md). This is a separate supplement; its prerequisite check determines placement.

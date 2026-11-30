@@ -119,3 +119,19 @@ physical-science topics (not usable as science assessments as-is; no answer
 keys). See the inventory table in the scope-and-sequence for the item-by-item
 keep/revise/enrichment decisions. Existing `stem/` links are preserved; new
 core science uses `science/`.
+
+Core science draft supplements, usable without coding. The first written core-science lesson is available below; the eight-unit sequence remains unbuilt. [Legacy STEM](../stem/README.md) remains available for reviewed enrichment. No full science course is claimed.
+
+[Grade hub](../README.md)
+
+## Continuing lesson — October 2026
+
+[Conserve atoms in a chemical reaction model](lessons/atoms-in-reaction-models.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/atoms-in-reaction-models.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)
+
+## Electricity and circuits — optional beginner supplement
+
+[Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Explain** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.

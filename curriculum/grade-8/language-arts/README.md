@@ -101,3 +101,11 @@ units** — the eight units will be authored from scratch, re-verifying and
 re-separating legacy content at build time. Full details, source checks, and
 the 36-week pacing plan are in
 [scope-and-sequence.md](scope-and-sequence.md).
+
+## Continuing lesson — October 2026
+
+[Evaluate a causal argument and revise its claim](lessons/evaluate-causal-arguments.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/evaluate-causal-arguments.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

@@ -50,3 +50,7 @@ Learner states one observation, one question, and one next step. Product: annota
 | Inquiry | Proposes a relevant question/evidence step | Names a concern only | Offer question stems |
 
 Use tactile map pieces, large print, dictated answers, or adult read-aloud. The map and note are fictional; offline work is complete. Avoid treating a map as to scale or inferring residents' identities, accessibility status, or views beyond the source.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Compare two records about a community decision](lessons/compare-community-records.md). This is a separate supplement; its prerequisite check determines placement.

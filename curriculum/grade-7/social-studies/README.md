@@ -109,3 +109,11 @@ exist yet.
 - **Volatile data:** any quiz or task citing current statistics (trade
   figures, commodity producers, exchange rates) carries a check date —
   re-verify before assigning.
+
+## Continuing lesson — October 2026
+
+[Compare policy options under a budget constraint](lessons/budget-policy-tradeoffs.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/budget-policy-tradeoffs.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

@@ -29,3 +29,9 @@ Help the student overcome roadblocks, debug their code, or understand complex ma
   - World Facts (geography context): ../../resources/world_facts.md
   - Financial Tools & Principles (money math): ../../resources/financial_tools_and_principles.md
   - Government Basics (civics context): ../../resources/government_basics.md
+
+## Core References
+
+- [K–12 planning and grade tracks](../../resources/k-12/README.md) — Kindergarten through Grade 12; review the selected track’s coverage before planning or assessing. K–8 profiles cover that subset only.
+- [Anonymous student hub](../../students/student-template/README.md)
+- [Resources index](../../resources/README.md)

@@ -40,3 +40,7 @@ Solve 36 + 28 and explain regrouping. Expected: 36 has 3 tens and 6 ones; 28 has
 | Explanation | Describes why ten ones are regrouped | Names regrouping after prompt | Model with physical bundles |
 
 **Adult guidance:** A frequent error is adding digits without attending to place (e.g., 28+17 as 315). Keep tens visually grouped and label columns. Accept oral/pointing answers, large-print cards, and adult scribing. Use non-food, safe large counters; supervise sticks and bundles. Fully offline; this one lesson does not cover the full grade-level operations sequence.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Trade a ten to subtract within one hundred](lessons/subtract-with-regrouping.md). This is a separate supplement; its prerequisite check determines placement.

@@ -140,9 +140,13 @@ weeks, safe materials (grocery-store and household items, prepared slides or a
 low-cost microscope, free no-account browser simulations), and accessibility
 supports.
 
-Until units are written, there is nothing here to assign yet. Every unit will
+The planned core units are not yet available to assign. The optional electricity supplement linked below is available separately. Every unit will
 add fully written lessons with worked examples, an investigation or project,
 separate teacher guides and answer keys, a verified Resource Pack, and a
 generated teaching image with alt text, caption, and text alternative.
 Investigations are adult-supervised; simulation or observation alternatives are
 provided wherever materials, hazards, or access make hands-on work unsuitable.
+
+## Electricity and circuits — optional beginner supplement
+
+[Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Apply** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.

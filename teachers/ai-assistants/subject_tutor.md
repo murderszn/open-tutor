@@ -27,3 +27,9 @@ Introduce entirely new subjects to the student (e.g., Photosynthesis, The Stock 
   - Financial Tools & Principles (finance concepts): ../../resources/financial_tools_and_principles.md
   - Government Basics (civics): ../../resources/government_basics.md
   - U.S. Understanding & Principles (story of the republic): ../../resources/united_states_understanding_and_principles.md
+
+## Core References
+
+- [K–12 planning and grade tracks](../../resources/k-12/README.md) — Kindergarten through Grade 12; review the selected track’s coverage before planning or assessing. K–8 profiles cover that subset only.
+- [Anonymous student hub](../../students/student-template/README.md)
+- [Resources index](../../resources/README.md)

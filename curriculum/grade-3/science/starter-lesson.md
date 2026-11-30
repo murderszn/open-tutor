@@ -40,3 +40,7 @@ Prompt: “What did your data suggest, and what did you hold constant?” Produc
 | Claim | Cites results and a limitation | Gives conclusion without evidence | Use sentence frame |
 
 Use a ball, wider ramp, accessible floor/table setup, measurement strips, or adult scribing. Adult must prevent falls and ensure ramp is low/stable. Do not interpret practice data as universal law; one setup offers limited evidence.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Compare life-cycle patterns](lessons/life-cycle-patterns.md). This is a separate supplement; its prerequisite check determines placement.

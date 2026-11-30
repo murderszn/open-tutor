@@ -126,3 +126,7 @@ $$
 - Google: heat transfer conduction convection radiation — https://www.google.com/search?q=heat+transfer+conduction+convection+radiation
 - Google: transverse vs longitudinal waves — https://www.google.com/search?q=transverse+vs+longitudinal+waves
 - YouTube: distance speed time practice — https://www.youtube.com/results?search_query=distance+speed+time+practice
+
+## Electricity and circuits
+
+For an introduction to complete loops, series/parallel, volts, amps, watts, and battery capacity, use the [Electricity Crash Course](electricity-and-circuits.md) and [six-lesson activity unit](../assignments/science/electricity-and-circuits/README.md). The unit has distinct expectations for grades 5–6, 7–8, and older beginners, with adult-supervised battery work or paper alternatives.

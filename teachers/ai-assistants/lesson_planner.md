@@ -4,6 +4,9 @@
 
 **Core References**
 
+- [K–12 planning and grade tracks](../../resources/k-12/README.md) — Kindergarten through Grade 12; review the selected track’s coverage before planning or assessing. K–8 profiles cover that subset only.
+
+
 - [Anonymous student workspace starter](../../students/student-template/README.md)
 - [Independent grade curriculum index](../../curriculum/README.md)
 - [K–8 planning, coverage, and placement](../../resources/k-8/README.md) · [assessment guidance](../../resources/k-8/assessment-and-placement.md)

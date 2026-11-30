@@ -44,3 +44,7 @@ Ask learner to state the main idea and point to two details. Product: annotated 
 | Writing | Organizes explanation and rereads for clarity | Dictates with frame | Adult scribes and learner revises orally |
 
 Chunk the passage, define wetland with a simple verbal description, provide a sentence frame, and accept oral/dictated answers. No external text is required. This short passage does not represent all wetland types; avoid generalizing beyond its wording.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Distinguish narrator, character, and your own viewpoint](lessons/point-of-view-and-evidence.md). This is a separate supplement; its prerequisite check determines placement.

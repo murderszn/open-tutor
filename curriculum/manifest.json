@@ -2356,6 +2356,566 @@
     {
       "path": "grade-1/math/units/unit-01-counting-place-value-and-tens/lessons/lesson-03-teen-numbers-ten-and-ones.md",
       "kind": "lesson"
+    },
+    {
+      "path": "grade-1/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-1/language-arts/answers/character-actions-and-feelings.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-1/language-arts/lessons/character-actions-and-feelings.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-1/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-1/math/answers/missing-parts-and-fact-families.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-1/math/lessons/missing-parts-and-fact-families.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-1/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-1/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-1/science/answers/sound-and-vibration.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-1/science/lessons/sound-and-vibration.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-1/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-1/social-studies/answers/needs-wants-and-choices.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-1/social-studies/lessons/needs-wants-and-choices.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-1/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-2/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-2/language-arts/answers/story-problem-and-response.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-2/language-arts/lessons/story-problem-and-response.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-2/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-2/math/answers/subtract-with-regrouping.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-2/math/lessons/subtract-with-regrouping.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-2/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-2/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-2/science/answers/materials-and-design.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-2/science/lessons/materials-and-design.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-2/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-2/social-studies/answers/timelines-and-sources.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-2/social-studies/lessons/timelines-and-sources.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-2/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-3/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-3/language-arts/answers/point-of-view-and-evidence.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-3/language-arts/lessons/point-of-view-and-evidence.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-3/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-3/math/answers/fractions-on-a-number-line.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-3/math/lessons/fractions-on-a-number-line.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-3/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-3/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-3/science/answers/life-cycle-patterns.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-3/science/lessons/life-cycle-patterns.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-3/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-3/social-studies/answers/compare-community-records.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-3/social-studies/lessons/compare-community-records.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-3/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-4/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-4/language-arts/answers/theme-from-actions.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-4/language-arts/lessons/theme-from-actions.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-4/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-4/math/answers/whole-number-times-fraction.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-4/math/lessons/whole-number-times-fraction.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-4/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-4/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-4/science/answers/thermal-energy-evidence.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-4/science/lessons/thermal-energy-evidence.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-4/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-4/social-studies/answers/geography-and-route-choices.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-4/social-studies/lessons/geography-and-route-choices.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-4/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-5/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-5/language-arts/answers/compare-narrator-perspectives.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-5/language-arts/lessons/compare-narrator-perspectives.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-5/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-5/math/answers/divide-with-unit-fractions.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-5/math/lessons/divide-with-unit-fractions.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-5/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-5/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-5/science/answers/mass-in-a-closed-system.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-5/science/lessons/mass-in-a-closed-system.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-5/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-5/social-studies/answers/declaration-claim-and-context.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-5/social-studies/lessons/declaration-claim-and-context.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-5/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-6/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-6/language-arts/answers/paraphrase-and-synthesize.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-6/language-arts/lessons/paraphrase-and-synthesize.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-6/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-6/math/answers/equivalent-expressions.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-6/math/lessons/equivalent-expressions.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-6/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-6/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-6/science/answers/particle-models-and-temperature.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-6/science/lessons/particle-models-and-temperature.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-6/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-6/social-studies/answers/irrigation-and-source-limits.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-6/social-studies/lessons/irrigation-and-source-limits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-6/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-7/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-7/language-arts/answers/compare-claims-and-evidence.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-7/language-arts/lessons/compare-claims-and-evidence.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-7/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-7/math/answers/successive-percent-changes.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-7/math/lessons/successive-percent-changes.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-7/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-7/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-7/science/answers/food-webs-and-energy.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-7/science/lessons/food-webs-and-energy.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-7/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-7/social-studies/answers/budget-policy-tradeoffs.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-7/social-studies/lessons/budget-policy-tradeoffs.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-7/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-8/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-8/language-arts/answers/evaluate-causal-arguments.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-8/language-arts/lessons/evaluate-causal-arguments.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-8/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-8/math/answers/coordinate-transformations.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-8/math/lessons/coordinate-transformations.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-8/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-8/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-8/science/answers/atoms-in-reaction-models.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-8/science/lessons/atoms-in-reaction-models.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-8/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-8/social-studies/answers/reconstruction-law-and-implementation.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-8/social-studies/lessons/reconstruction-law-and-implementation.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-8/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-k/continuing-learning.md",
+      "kind": "pacing-guide"
+    },
+    {
+      "path": "grade-k/language-arts/answers/retell-a-small-story.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-k/language-arts/lessons/retell-a-small-story.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-k/language-arts/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-k/math/answers/put-together-take-apart.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-k/math/lessons/put-together-take-apart.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-k/math/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-k/resource-pack.md",
+      "kind": "resource-pack"
+    },
+    {
+      "path": "grade-k/science/answers/pushes-and-pulls.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-k/science/lessons/pushes-and-pulls.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-k/science/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-k/social-studies/answers/rules-and-fair-turns.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-k/social-studies/lessons/rules-and-fair-turns.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-k/social-studies/quizzes/2026-10-04_quiz.md",
+      "kind": "quiz"
+    },
+    {
+      "path": "grade-10/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-11/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-12/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-5/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-6/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-7/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-8/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-9/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-k/language-arts/lessons/cvc-blending-and-short-vowels.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-k/language-arts/answers/cvc-blending-and-short-vowels.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-1/language-arts/lessons/digraphs-and-decodable-reading.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-1/language-arts/answers/digraphs-and-decodable-reading.md",
+      "kind": "teacher-key"
+    },
+    {
+      "path": "grade-2/language-arts/lessons/fluency-and-inference-ladder.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-2/language-arts/answers/fluency-and-inference-ladder.md",
+      "kind": "teacher-key"
     }
   ],
   "counts_by_kind": {
@@ -2364,20 +2924,22 @@
     "subject-index": 112,
     "new-assignment": 31,
     "assignment": 111,
-    "quiz": 232,
+    "quiz": 268,
     "template": 14,
     "hints": 2,
     "rhythm": 2,
     "unit-index": 5,
-    "lesson": 26,
+    "lesson": 73,
     "practice": 5,
     "project": 5,
-    "resource-pack": 5,
+    "resource-pack": 14,
     "assessment": 5,
     "teacher-guide": 5,
     "answer-key": 5,
     "assets": 5,
-    "asset": 5
+    "asset": 5,
+    "pacing-guide": 9,
+    "teacher-key": 39
   },
   "review_notes": [
     "Directory grade retained; review retitled and accelerated prompts.",

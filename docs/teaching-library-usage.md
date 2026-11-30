@@ -1,12 +1,18 @@
-# Using the Teaching Library
+# Using the K–12 Teaching Library
+
+OpenTutor serves Kindergarten through Grade 12. The [K–12 planning hub](../resources/k-12/README.md) links all thirteen independent grade tracks and their current coverage.
 
 ## Select one grade track
 
-1. Read the [curriculum index](../curriculum/README.md) and the matching [K–8 planning guidance](../resources/k-8/README.md). Grades 4, 5, 7, and 8 have expanded draft assignment/quiz libraries that still need instructional review. K, 1, 2, 3, and 6 have limited developing material. A grade hub, plan, or starter lesson does not by itself make a complete unit ready to teach.
+1. Read the [curriculum index](../curriculum/README.md) and the [K–12 planning guidance](../resources/k-12/README.md). Grades 4, 5, 7, and 8 have expanded draft assignment/quiz libraries that still need instructional review. K, 1, 2, 3, and 6 have limited developing material. Grades 9–12 have draft subject audits and scope-and-sequences; teaching units and complete courses remain in development. A grade hub, plan, or starter lesson does not by itself make a complete unit ready to teach.
 2. Work only inside that grade folder for that learner. Do not reference, assign, or compare with another grade’s folder.
 3. Select a subject overview, then a blank assignment or assessment in that same folder.
 4. Preview sources, check prerequisites and safety, and adapt accommodations.
 5. Keep responses and progress in a local/offline or access-controlled private workspace.
+
+For K–8 lesson supplements, open the selected grade's `continuing-learning.md`: each K–8 grade has four continuing lesson packs with a readiness check, worked examples, practice, and a separate quiz/key. The [delivery inventory](k-8-content-expansion-2026-10-04.md) links all nine grade plans and describes the remaining gaps.
+
+For high school, start with the selected Grade 9–12 hub and subject scope-and-sequence. Supply instructional materials until the planned units are available. An educator defines completion evidence and checks applicable credit, graduation, and admissions requirements; the draft plans do not award credit or establish accreditation.
 
 ## Create a private workspace
 

@@ -40,3 +40,7 @@ Learner labels two arrows and explains one limit. Product: annotated model plus 
 | Limits | Names a feature omitted by the model | Names with choices | Compare container to outdoor water cycle |
 
 Use verbal arrows, tactile cards, text-only diagram, large print, or oral response. Adult handles warm water/container and prevents spills; never use hot water or seal a glass jar with heated liquid. Offline text-based route is complete. This sample is an introductory model, not evidence for climate claims.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Explain temperature and state with particle models](lessons/particle-models-and-temperature.md). This is a separate supplement; its prerequisite check determines placement.

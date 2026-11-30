@@ -50,3 +50,7 @@ Learner describes one map relationship and gives a reason a community place is u
 | Community | Gives a plausible use of a shared place | Gives one with choices | Adult models examples |
 
 Use tactile large shapes, a finger route, adult scribing, and oral answers. Use a fictional map if mapping real surroundings is inaccessible or unwanted. Do not record or post private location details.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Make a choice when resources are limited](lessons/needs-wants-and-choices.md). This is a separate supplement; its prerequisite check determines placement.

@@ -1,8 +1,10 @@
 # K–8 Planning Hub
 
-This hub is a parent/teacher planning and placement reference for K–8. The canonical instructional material lives under the matching independent [grade track](../../curriculum/README.md); choose that one grade track for one learner at a time. These planning notes support adults as they sequence and review instruction. They are not a parallel curriculum, standards crosswalk, accreditation claim, or substitute for local requirements.
+OpenTutor serves Kindergarten through Grade 12; start at the [K–12 planning hub](../k-12/README.md) for the full range, including high school. This folder retains supplementary parent/teacher planning and placement profiles specifically for K–8. The canonical instructional material lives under the matching independent [grade track](../../curriculum/README.md); choose that one grade track for one learner at a time. These planning notes support adults as they sequence and review instruction. They are not a parallel curriculum, standards crosswalk, accreditation claim, or substitute for local requirements.
 
 ## Start here
+
+All nine matching grade tracks now include four [continuing lesson packs](../../docs/k-8-content-expansion-2026-10-04.md), a suggested continuation plan, and a Resource Pack. These add instruction and assessment keys while remaining bounded supplements.
 
 1. Read [coverage and limits](./coverage.md) to understand what is present and what is not.
 2. Use [assessment and placement](./assessment-and-placement.md) to choose a starting point from current work, not age alone.

@@ -1,0 +1,50 @@
+# Grade 3 continuing lessons — Resource Pack
+
+**Goal and fit:** Support four new core-subject supplements for Grade 3; age fit is an adult planning judgment, with read-aloud/pointing options for younger learners and deeper evidence analysis for older learners.
+
+Checked 2026-10-04. Required instruction, passages, and practice data are supplied locally in the [continuation plan](continuing-learning.md); no account or video is needed to meet the lesson goals.
+
+## Focused queries
+
+- Grade 3 Place fractions on a number line Khan Academy
+- Grade 3 Compare life-cycle patterns NASA NOAA ACS
+- Grade 3 Distinguish narrator, character, and your own viewpoint PBS LearningMedia
+- Grade 3 Compare two records about a community decision PBS LearningMedia
+
+## YouTube searches — unverified results
+
+These are open topic searches naming preferred publishers, not verified videos or verified channel-filtered playlists. Preview the actual publisher, reading level, ads, comments, captions, and runtime before assigning. Metadata and individual results are unverified; account prompts or regional restrictions may occur.
+
+- [Khan Academy — Place fractions on a number line](https://www.youtube.com/results?search_query=Khan%20Academy%20Place%20fractions%20on%20a%20number%20line)
+- [PBS — Compare life-cycle patterns](https://www.youtube.com/results?search_query=PBS%20Compare%20life-cycle%20patterns)
+- [PBS — Distinguish narrator, character, and your own viewpoint](https://www.youtube.com/results?search_query=PBS%20Distinguish%20narrator%2C%20character%2C%20and%20your%20own%20viewpoint)
+- [PBS — Compare two records about a community decision](https://www.youtube.com/results?search_query=PBS%20Compare%20two%20records%20about%20a%20community%20decision)
+
+## Web references
+
+Each is a direct official page, opened or retrieved in search on 2026-10-04. Public page text was available without login in the research tool. Interactive media, downloads, and embedded activities were not separately tested; account requirements for those are unverified. Adult-oriented frameworks are planning references, not independent child reading. Local lessons provide the free, offline alternative.
+
+| Reference | Audience and relevance | Access/limits |
+|---|---|---|
+| [Grade mathematics domain — adult alignment reference](https://www.thecorestandards.org/Math/Content/3/NF/) | Mathematics; adult selects/explains relevant parts | Public text; no login observed; direct page; captions/runtime not checked |
+| [Grade reading standards — adult alignment reference](https://www.thecorestandards.org/ELA-Literacy/RL/3/) | Language arts; adult selects/explains relevant parts | Public text; no login observed; direct page; captions/runtime not checked |
+| [NGSS selected performance expectation — adult planning](https://www.nextgenscience.org/pe/3-ls1-1-molecules-organisms-structures-and-processes) | Science; adult selects/explains relevant parts | Public text; no login observed; direct page; captions/runtime not checked |
+| [C3 inquiry framework — adult planning](https://www.socialstudies.org/standards/c3) | Social studies; adult selects/explains relevant parts | Public text; no login observed; direct page; captions/runtime not checked |
+| [National Archives document-analysis tools — adapt to age](https://www.archives.gov/education/lessons/worksheets) | Source analysis; adult selects/explains relevant parts | Public text; no login observed; direct page; captions/runtime not checked |
+| [ACS elementary and middle-school collection](https://www.acs.org/education/elementary-middle-school.html) | Context/enrichment; adult selects/explains relevant parts | Public text; no login observed; direct page; captions/runtime not checked |
+| [IES foundational-reading guide — adult planning](https://ies.ed.gov/ncee/wwc/practiceguide/21) | Reading/science; adult selects/explains relevant parts | Public text; no login observed; direct page; captions/runtime not checked |
+
+## Task-to-resource mapping
+
+| Local task | Relevant support |
+|---|---|
+| [Place fractions on a number line](math/lessons/fractions-on-a-number-line.md) | [Official framework](https://www.thecorestandards.org/Math/Content/3/NF/) |
+| [Compare life-cycle patterns](science/lessons/life-cycle-patterns.md) | [Official framework](https://www.nextgenscience.org/pe/3-ls1-1-molecules-organisms-structures-and-processes) |
+| [Distinguish narrator, character, and your own viewpoint](language-arts/lessons/point-of-view-and-evidence.md) | [Official framework](https://www.thecorestandards.org/ELA-Literacy/RL/3/) |
+| [Compare two records about a community decision](social-studies/lessons/compare-community-records.md) | [Official framework](https://www.socialstudies.org/standards/c3) and [document analysis](https://www.archives.gov/education/lessons/worksheets) |
+
+## Curation notes
+
+Framework pages support selected skill connections, not certification or a complete crosswalk. Fictional source exercises are labeled and must never be presented as historical evidence. Public-domain historical text is linked and distinguished from original paraphrases. Science demonstration suggestions here are optional; use the lesson’s own safe materials and text alternative rather than importing an external lab unreviewed.
+
+[Grade hub](README.md) · [Continuation plan](continuing-learning.md)

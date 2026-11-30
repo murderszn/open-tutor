@@ -151,3 +151,15 @@ guide. There is no legacy assignment or quiz library for grade-6 science —
 units build their practice, investigations, and assessments new. The
 `stem/` directory holds no Markdown files; there is nothing to reuse from
 it.
+
+## Continuing lesson — October 2026
+
+[Explain temperature and state with particle models](lessons/particle-models-and-temperature.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/particle-models-and-temperature.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)
+
+## Electricity and circuits — optional beginner supplement
+
+[Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Explore** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.

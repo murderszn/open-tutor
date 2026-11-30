@@ -105,7 +105,12 @@ before starting Unit 02 — the track's flexible weeks exist for exactly this.
 
 ## Unit contents
 
-- [`lessons/`](lessons/) — five fully written lessons (goal, materials,
+- Lessons: [L1](lessons/lesson-01-touch-and-count-to-5.md),
+  [L2](lessons/lesson-02-sorting-by-color-and-size.md),
+  [L3](lessons/lesson-03-counting-to-10-how-many.md),
+  [L4](lessons/lesson-04-count-out-a-requested-number.md), and
+  [L5](lessons/lesson-05-sort-groups-and-compare-counts.md) — five fully written
+  lessons (goal, materials,
   readiness check, explicit teaching, two modeled examples, guided and
   independent practice, application, exit check, supports, extension, teacher
   note)

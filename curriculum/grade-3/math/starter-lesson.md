@@ -40,3 +40,7 @@ Solve “20 cards are shared among 4 players equally.” Expected: 5 each; check
 | Explain | Uses related facts to check sharing | States result with prompt | Model the connection |
 
 Use counters, tactile arrays, larger print, oral dictation, or fewer groups. Avoid small items for children who mouth objects. Let learner demonstrate with plates/cups or drawings. Common error: uneven groups are treated as equal. Fully offline; one lesson does not provide the whole multiplication and division progression.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Place fractions on a number line](lessons/fractions-on-a-number-line.md). This is a separate supplement; its prerequisite check determines placement.

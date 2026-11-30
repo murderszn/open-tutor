@@ -157,3 +157,11 @@ this track has an answer key; the unit sections and R00 will supply them.
 - Encounter, conquest, and enslavement content is adult-led with
   pre-selected, age-appropriate sources presenting multiple perspectives;
   nothing graphic is assigned.
+
+## Continuing lesson — October 2026
+
+[Use geographic evidence to compare routes](lessons/geography-and-route-choices.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/geography-and-route-choices.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

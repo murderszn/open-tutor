@@ -52,3 +52,7 @@ Learner gives one observation, one limit, and a next inquiry step. Product: sour
 | Inquiry | Gathers evidence from more than one relevant perspective | Suggests one useful check | Use who/what/how question stems |
 
 Adult may read aloud, enlarge the map, provide a tactile layout, or accept dictated response. Case is fictional and not a request for real-world contact. Avoid treating a sketch as scaled evidence or assuming a group speaks with one voice. Keep learner work private; no outside links are necessary.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Investigate a water-allocation decision](lessons/irrigation-and-source-limits.md). This is a separate supplement; its prerequisite check determines placement.

@@ -1,87 +1,25 @@
-import { useMemo, useState } from "react";
-import resources from "../data/resources.json";
-
-export default function ResourceHub({ onPlayVideo }) {
-  const [q, setQ] = useState("");
-  const [subject, setSubject] = useState("All");
-  const [type, setType] = useState("All");
-
-  const subjects = useMemo(() => ["All", ...new Set(resources.map((r) => r.subject))], []);
-
-  const results = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return resources.filter((r) => {
-      if (subject !== "All" && r.subject !== subject) return false;
-      if (type !== "All" && r.type !== type) return false;
-      if (needle && !(r.title + " " + r.summary + " " + r.path).toLowerCase().includes(needle)) return false;
-      return true;
-    });
-  }, [q, subject, type]);
-
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="card p-6 md:p-8">
-        <div className="section-kicker">
-          <img src="/assets/micro/m22-num-06.png" alt="" className="w-4 h-4 filter brightness-0" />
-          CENTRAL REFERENCE ARCHIVE
-        </div>
-        <h1 className="heading-serif text-3xl font-bold text-ink">Resource Center</h1>
-        <p className="mt-1 text-sm text-ink/70">
-          Instant search across guides, datasets, and curriculum reference indices.
-        </p>
-
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <input
-            aria-label="Search resources"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search guides &amp; datasets…"
-            className="flex-1 min-w-[220px] min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-ink focus:border-cobalt focus:outline-none"
-          />
-          <select
-            aria-label="Subject filter"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-ink focus:border-cobalt focus:outline-none"
-          >
-            {subjects.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <select
-            aria-label="Type filter"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-ink focus:border-cobalt focus:outline-none"
-          >
-            {["All", "guide", "dataset", "index"].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </div>
-
-        <p className="mt-4 font-mono text-xs uppercase tracking-wider text-ink/50">
-          {results.length} of {resources.length} resources
-        </p>
-
-        <ul className="mt-4 flex flex-col gap-3">
-          {results.map((r) => (
-            <li
-              key={r.id}
-              className="rounded-lg border border-slate-200/80 bg-white p-4 transition-all hover:border-cobalt hover:shadow-2xs"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong className="text-lg font-bold text-ink">{r.title}</strong>
-                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-xs text-ink/70">
-                  {r.subject} · {r.type} · grades {r.grades}
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-ink/80 leading-relaxed">{r.summary}</p>
-              <small className="mt-2 block font-mono text-xs text-ink/40">{r.path}</small>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { resources } from '../data/content.js';
+import Document, { contentUrl } from '../components/Document.jsx';
+import { useClassroom } from '../state/Classroom.jsx';
+import { EmptyState, PageHeader, Card, Button, Select } from '../components/AppUI.jsx';
+import { isTeacherOnlyDocument, normalizeContentPath } from '../lib/documentNavigation.js';
+export default function ResourceHub() {
+  const { data, student, dispatch } = useClassroom();
+  const [query, setQuery] = useState('');
+  const [subject, setSubject] = useState('All');
+  const [saved, setSaved] = useState(false);
+  const results = resources.filter(r=>(!r.studentId || r.studentId === student?.id || r.studentId === `learning-center-${student?.nickname.toLowerCase()}`)&&(subject==='All'||r.subject===subject)&&(!saved||data.bookmarks.includes(r.path))&&`${r.title} ${r.summary}`.toLowerCase().includes(query.toLowerCase()));
+  return <div className="page-stack"><PageHeader eyebrow="Learning / Resources" title="A good place to look things up." description="Read a guide, explore a dataset, or save a resource for your next lesson."/><Card as="div" className="catalog-filters"><label className="search-field">Search resources<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="What are you curious about?"/></label><label>Subject<Select value={subject} onChange={e=>setSubject(e.target.value)}>{['All',...new Set(resources.map(r=>r.subject))].map(s=><option key={s}>{s}</option>)}</Select></label><label className="checkbox-label"><input type="checkbox" checked={saved} onChange={e=>setSaved(e.target.checked)}/>Saved only</label></Card><p className="muted">{results.length} resources</p>{!results.length ? <EmptyState title="No resources here yet" description={saved ? 'Save a guide using its bookmark button, or turn off the saved-only filter.' : 'Try another topic or clear the subject filter.'}/> : <div className="catalog-grid">{results.map(r=><article className="card catalog-card" key={r.id}><div className="catalog-card-meta"><span>{r.subject}</span><span>{r.type}</span></div><Link to={`/document?path=${encodeURIComponent(r.path)}`}><h2>{r.title}</h2></Link><p>{r.summary.replace(/[*_>]/g,'')}</p><div className="catalog-card-footer"><Link to={`/document?path=${encodeURIComponent(r.path)}`}>Read resource →</Link><button className="bookmark-button" aria-label={`${data.bookmarks.includes(r.path)?'Unsave':'Save'} ${r.title}`} aria-pressed={data.bookmarks.includes(r.path)} onClick={()=>dispatch({type:'bookmark',path:r.path})}>{data.bookmarks.includes(r.path)?'Saved ✓':'Save ＋'}</button></div></article>)}</div>}</div>;
+}
+export function ResourceReader() {
+  const { data } = useClassroom();
+  const [params] = useSearchParams();
+  const path = params.get('path') || '';
+  const safePath = normalizeContentPath(path);
+  const resource = resources.find(r=>r.path===path);
+  const teacherOnly = isTeacherOnlyDocument(safePath || path);
+  const canDownload = safePath && !(data.session?.role === 'student' && teacherOnly);
+  return <div className="page-stack"><Link className="back-link" to="/library">← Resource library</Link><PageHeader eyebrow="Reading room" title={resource?.title || 'Teaching library'} actions={<div className="button-row"><Button variant="secondary" onClick={()=>window.print()}>Print</Button>{canDownload && <Button variant="ghost" href={contentUrl(safePath)} download>Download source</Button>}</div>}/><Card as="section" className="reading-panel"><Document path={path}/></Card></div>;
 }

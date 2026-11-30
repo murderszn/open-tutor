@@ -1,0 +1,418 @@
+[
+  {
+    "file": "avatar-01.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 1,
+    "column": 1,
+    "crop": [
+      163,
+      62,
+      579,
+      464
+    ]
+  },
+  {
+    "file": "avatar-02.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 1,
+    "column": 2,
+    "crop": [
+      719,
+      62,
+      1135,
+      464
+    ]
+  },
+  {
+    "file": "avatar-03.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 1,
+    "column": 3,
+    "crop": [
+      1275,
+      62,
+      1692,
+      464
+    ]
+  },
+  {
+    "file": "avatar-04.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 1,
+    "column": 4,
+    "crop": [
+      1832,
+      62,
+      2248,
+      464
+    ]
+  },
+  {
+    "file": "avatar-05.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 2,
+    "column": 1,
+    "crop": [
+      163,
+      496,
+      579,
+      898
+    ]
+  },
+  {
+    "file": "avatar-06.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 2,
+    "column": 2,
+    "crop": [
+      719,
+      496,
+      1135,
+      898
+    ]
+  },
+  {
+    "file": "avatar-07.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 2,
+    "column": 3,
+    "crop": [
+      1275,
+      496,
+      1692,
+      898
+    ]
+  },
+  {
+    "file": "avatar-08.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 2,
+    "column": 4,
+    "crop": [
+      1832,
+      496,
+      2248,
+      898
+    ]
+  },
+  {
+    "file": "avatar-09.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 3,
+    "column": 1,
+    "crop": [
+      163,
+      929,
+      579,
+      1330
+    ]
+  },
+  {
+    "file": "avatar-10.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 3,
+    "column": 2,
+    "crop": [
+      719,
+      929,
+      1135,
+      1330
+    ]
+  },
+  {
+    "file": "avatar-11.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 3,
+    "column": 3,
+    "crop": [
+      1275,
+      929,
+      1692,
+      1330
+    ]
+  },
+  {
+    "file": "avatar-12.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 3,
+    "column": 4,
+    "crop": [
+      1832,
+      929,
+      2248,
+      1330
+    ]
+  },
+  {
+    "file": "avatar-13.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 4,
+    "column": 1,
+    "crop": [
+      163,
+      1362,
+      579,
+      1763
+    ]
+  },
+  {
+    "file": "avatar-14.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 4,
+    "column": 2,
+    "crop": [
+      719,
+      1362,
+      1135,
+      1763
+    ]
+  },
+  {
+    "file": "avatar-15.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 4,
+    "column": 3,
+    "crop": [
+      1275,
+      1362,
+      1692,
+      1763
+    ]
+  },
+  {
+    "file": "avatar-16.webp",
+    "source": "avatars-1.jpeg",
+    "source_sha256": "e4df4a4889a188e0c1a613b205341531bd8680e900c353f9d893c4ea7b1b6f2d",
+    "row": 4,
+    "column": 4,
+    "crop": [
+      1832,
+      1362,
+      2248,
+      1763
+    ]
+  },
+  {
+    "file": "avatar-17.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 1,
+    "column": 1,
+    "crop": [
+      68,
+      25,
+      248,
+      199
+    ]
+  },
+  {
+    "file": "avatar-18.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 1,
+    "column": 2,
+    "crop": [
+      306,
+      25,
+      486,
+      199
+    ]
+  },
+  {
+    "file": "avatar-19.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 1,
+    "column": 3,
+    "crop": [
+      543,
+      25,
+      723,
+      199
+    ]
+  },
+  {
+    "file": "avatar-20.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 1,
+    "column": 4,
+    "crop": [
+      780,
+      25,
+      960,
+      199
+    ]
+  },
+  {
+    "file": "avatar-21.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 2,
+    "column": 1,
+    "crop": [
+      68,
+      211,
+      248,
+      385
+    ]
+  },
+  {
+    "file": "avatar-22.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 2,
+    "column": 2,
+    "crop": [
+      306,
+      211,
+      486,
+      385
+    ]
+  },
+  {
+    "file": "avatar-23.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 2,
+    "column": 3,
+    "crop": [
+      543,
+      211,
+      723,
+      385
+    ]
+  },
+  {
+    "file": "avatar-24.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 2,
+    "column": 4,
+    "crop": [
+      780,
+      211,
+      960,
+      385
+    ]
+  },
+  {
+    "file": "avatar-25.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 3,
+    "column": 1,
+    "crop": [
+      68,
+      395,
+      248,
+      569
+    ]
+  },
+  {
+    "file": "avatar-26.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 3,
+    "column": 2,
+    "crop": [
+      306,
+      395,
+      486,
+      569
+    ]
+  },
+  {
+    "file": "avatar-27.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 3,
+    "column": 3,
+    "crop": [
+      543,
+      395,
+      723,
+      569
+    ]
+  },
+  {
+    "file": "avatar-28.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 3,
+    "column": 4,
+    "crop": [
+      780,
+      395,
+      960,
+      569
+    ]
+  },
+  {
+    "file": "avatar-29.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 4,
+    "column": 1,
+    "crop": [
+      68,
+      580,
+      248,
+      754
+    ]
+  },
+  {
+    "file": "avatar-30.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 4,
+    "column": 2,
+    "crop": [
+      306,
+      580,
+      486,
+      754
+    ]
+  },
+  {
+    "file": "avatar-31.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 4,
+    "column": 3,
+    "crop": [
+      543,
+      580,
+      723,
+      754
+    ]
+  },
+  {
+    "file": "avatar-32.webp",
+    "source": "avatars-2.jpeg",
+    "source_sha256": "0e6bdce9e72a624e3be4af762d048b1535128760a687e3c31eb342c34459be72",
+    "row": 4,
+    "column": 4,
+    "crop": [
+      780,
+      580,
+      960,
+      754
+    ]
+  }
+]

@@ -92,3 +92,12 @@ teacher guide and answer key.
 ## Starter lesson
 
 The [starter lesson](starter-lesson.md) is one supplemental adult-led activity, not a complete unit or subject course.
+
+## Continuing lesson — October 2026
+
+[Retell a story in order](lessons/retell-a-small-story.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/retell-a-small-story.md)
+- [Primer phonics lesson — CVC blending and short vowels](lessons/cvc-blending-and-short-vowels.md) · [Teacher key](answers/cvc-blending-and-short-vowels.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

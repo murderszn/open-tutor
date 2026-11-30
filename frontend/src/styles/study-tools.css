@@ -1,0 +1,123 @@
+/* Learning workshop: shared square surfaces, one focused tool at a time. */
+.toolkit-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: start; }
+.toolkit-rail { background: var(--surface-panel); border: 1px solid var(--border-panel); }
+.toolkit-rail-heading { display: flex; justify-content: space-between; align-items: center; padding: 22px 18px; border-bottom: 1px solid var(--border-panel); gap: 8px; }
+.toolkit-rail-heading .section-kicker { margin: 0; font-size: 10px; }
+.tool-count, .tool-counter { font: 11px var(--font-mono); color: var(--text-muted); }
+.tool-choice { display: flex; align-items: center; width: 100%; min-height: 83px; padding: 16px; gap: 12px; text-align: left; border-left: 3px solid transparent; border-bottom: 1px solid #e8edf3; cursor: pointer; }
+.tool-choice:hover { background: var(--surface-muted); }
+.tool-choice[aria-pressed='true'] { border-left-color: var(--color-cobalt); background: #edf1ff; }
+.tool-choice[aria-pressed='true'] strong { color: var(--color-cobalt); }
+.tool-choice-icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; background: #eef2f6; }
+.tool-choice[aria-pressed='true'] .tool-choice-icon { background: var(--color-brand); }
+.tool-choice > span:nth-child(2) { flex: 1; min-width: 0; }
+.tool-choice strong { display: block; font-size: 13px; font-weight: 650; }
+.tool-choice small { display: block; font-size: 11px; line-height: 1.6; margin-top: 4px; color: var(--text-muted); }
+.tool-choice-arrow { color: #64748b; font-size: 16px; }
+.toolkit-rail-note { padding: 20px 18px; font-size: 11px; color: var(--text-muted); line-height: 1.8; }
+.toolkit-workspace { min-width: 0; }
+.workbench-heading { display: flex; align-items: start; justify-content: space-between; gap: 24px; padding: 2px 0 24px; }
+.workbench-heading h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.04em; }
+.workbench-heading p { font-size: 13px; color: var(--text-muted); max-width: 530px; margin-top: 12px; line-height: 1.8; }
+.workbench-mark { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; background: var(--color-brand); }
+.workbench-mark img { width: 24px; height: 24px; }
+.tool-panel[hidden] { display: none; }
+.tool-body { display: flex; flex-direction: column; gap: 24px; }
+.tool-body form { min-width: 0; }
+.tool-body .toolbar { align-items: end; }
+.tool-feedback { min-height: 24px; line-height: 1.7; font-size: 13px; }
+.tool-segments { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border-strong); }
+.tool-segments button { min-height: 48px; padding: 10px; font-size: 12px; font-weight: 600; cursor: pointer; border-right: 1px solid var(--border-strong); }
+.tool-segments button:last-child { border-right: 0; }
+.tool-segments button[aria-pressed='true'] { background: var(--color-ink); color: white; }
+.tool-segments button:not([aria-pressed='true']):hover { background: var(--surface-muted); }
+.timer-display { text-align: center; padding: 28px 0 20px; }
+.timer-display .section-kicker { justify-content: center; }
+.timer-display p { font: 500 clamp(64px, 8vw, 96px)/1.2 var(--font-mono); letter-spacing: -.065em; font-variant-numeric: tabular-nums; margin: 12px 0 20px; }
+.timer-state { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+.timer-state i { width: 7px; height: 7px; background: #94a3b8; }
+.timer-state.is-running i { background: var(--color-cobalt); }
+.timer-progress { height: 5px; background: #e2e8f0; overflow: hidden; }
+.timer-progress span { display: block; height: 100%; background: var(--color-cobalt); }
+.timer-controls { display: flex; align-items: end; flex-wrap: wrap; justify-content: space-between; gap: 20px; }
+.timer-controls label { min-width: 160px; }
+.tool-result { padding: 24px; background: var(--surface-muted); border: 1px solid var(--border-panel); border-left: 3px solid var(--color-cobalt); overflow-wrap: anywhere; }
+.tool-result strong { display: block; color: var(--color-ink); font: 600 clamp(28px, 4vw, 44px)/1.3 var(--font-mono); letter-spacing: -.04em; }
+.tool-result strong small { font: 500 18px var(--font-sans); letter-spacing: 0; }
+.tool-result p { margin-top: 12px; }
+.calculator-tool form > label input { font: 500 22px var(--font-mono); min-height: 64px; }
+.calculator-keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 24px 0; }
+.calculator-keypad button { min-height: 54px; background: white; border: 1px solid var(--border-strong); border-radius: var(--radius-control); font: 500 20px var(--font-mono); cursor: pointer; }
+.calculator-keypad button:hover { border-color: var(--color-cobalt); background: #edf1ff; }
+.calculator-keypad .operator-key { background: var(--surface-muted); color: var(--color-cobalt); }
+.calculator-keypad .equals-key { background: var(--color-cobalt); color: white; border-color: var(--color-cobalt); }
+.calculator-keypad .equals-key:hover { background: #173ecc; color: white; }
+.fraction-inputs { display: grid; grid-template-columns: 1fr minmax(115px, .85fr) 1fr; gap: 20px; align-items: center; }
+.fraction-inputs fieldset { display: grid; grid-template-columns: 1fr; gap: 14px; min-width: 0; padding: 16px; border: 1px solid var(--border-panel); }
+.fraction-inputs legend { padding: 0 6px; font-size: 12px; font-weight: 650; }
+.fraction-inputs label { font-size: 11px; }
+.fraction-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.fraction-visual > span { display: block; font-size: 12px; margin-bottom: 12px; font-weight: 600; }
+.fraction-bar { position: relative; height: 40px; border: 1px solid var(--color-cobalt); background: #edf1ff; }
+.fraction-bar > span { display: block; height: 100%; background: var(--color-cobalt); }
+.fraction-divisions { display: grid; position: absolute; inset: 0; }
+.fraction-divisions i { border-right: 1px solid #ffffffaa; }
+.fraction-divisions i:last-child { border-right: 0; }
+.fraction-equation { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin: 22px 0; font: 500 24px var(--font-mono); }
+.fraction-number { display: inline-flex; flex-direction: column; align-items: stretch; text-align: center; min-width: 42px; }
+.fraction-number > span { padding: 4px 8px; }
+.fraction-number > span:first-child { border-bottom: 2px solid currentColor; }
+.fraction-equation > .fraction-number:last-child { color: var(--color-cobalt); }
+.fraction-explanation { font-size: 13px; line-height: 1.8; padding-top: 16px; border-top: 1px solid var(--border-panel); }
+.converter-units { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 16px; align-items: end; }
+.tool-source { font-size: 11px; border-top: 1px solid var(--border-panel); padding-top: 16px; }
+.tool-source a { color: var(--color-cobalt); text-decoration: underline; }
+.flashcard { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 270px; padding: 28px; text-align: center; border: 1px solid var(--border-panel); background: var(--surface-muted); }
+.flashcard .section-kicker { justify-content: center; }
+.flashcard p { font-size: clamp(22px, 3vw, 30px); font-weight: 600; line-height: 1.6; max-width: 520px; margin: 24px 0; }
+.flashcard.is-revealed { border-top: 3px solid var(--color-cobalt); background: #f7f9ff; }
+.flashcard.is-revealed p { font-size: 20px; }
+.flashcard-navigation { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--border-panel); padding-top: 12px; }
+.custom-deck-form { display: flex; flex-direction: column; gap: 20px; border-top: 1px solid var(--border-panel); padding-top: 24px; }
+.practice-question { text-align: center; padding: 40px 12px; background: var(--surface-muted); border: 1px solid var(--border-panel); margin: 24px 0; }
+.practice-question .section-kicker { justify-content: center; }
+.practice-question p { font: 600 clamp(28px, 4vw, 46px)/1.4 var(--font-mono); margin-top: 20px; }
+.practice-question p > span { color: #94a3b8; }
+.practice-correct { color: #346b3a; }
+.scratchpad textarea { font-size: 15px; min-height: 300px; line-height: 1.9; }
+@media (max-width: 1100px) {
+  .toolkit-layout { grid-template-columns: 1fr; gap: 24px; }
+  .toolkit-rail nav { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tool-choice { align-items: start; border-left: 0; border-bottom: 3px solid transparent; }
+  .tool-choice[aria-pressed='true'] { border-bottom-color: var(--color-cobalt); }
+  .tool-choice small, .tool-choice-arrow, .toolkit-rail-note { display: none; }
+  .tool-choice strong { line-height: 1.5; }
+  .toolkit-rail-heading { padding: 16px; }
+}
+@media (max-width: 539px) {
+  .toolkit-rail nav { grid-template-columns: repeat(2, 1fr); }
+  .tool-choice { padding: 12px; min-height: 60px; align-items: center; gap: 8px; }
+  .tool-choice strong { font-size: 12px; }
+  .tool-choice-icon { width: 28px; height: 28px; }
+  .toolkit-rail nav .tool-choice:last-child { grid-column: 1 / -1; }
+  .workbench-heading { gap: 16px; padding-bottom: 20px; }
+  .workbench-heading h2 { font-size: 26px; }
+  .workbench-mark { width: 38px; height: 38px; }
+  .timer-display p { font-size: 64px; }
+  .timer-controls { display: grid; grid-template-columns: 1fr; }
+  .timer-controls .button-row .ui-button { flex: 1; }
+  .tool-segments button { padding: 8px 4px; font-size: 11px; }
+  .fraction-inputs { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .fraction-operation { grid-column: 1 / -1; grid-row: 2; }
+  .fraction-bars { grid-template-columns: 1fr; gap: 16px; }
+  .fraction-equation { gap: 10px; font-size: 20px; }
+  .fraction-number { min-width: 32px; }
+  .fraction-number > span { padding: 4px; }
+  .converter-units { gap: 8px; }
+  .converter-units .ui-button { padding-inline: 10px; }
+  .flashcard { padding: 22px 16px; min-height: 260px; }
+  .flashcard p { font-size: 22px; }
+  .tool-result { padding: 20px; }
+  .tool-counter { font-size: 10px; }
+}
+@media print { .toolkit-rail, .workbench-mark { display: none; } .toolkit-layout { display: block; } }

@@ -70,3 +70,11 @@ coverage and are built new.
 - [Ask what a map and source can show](starter-lesson.md) — source observation/inference analysis on a fictional town sketch and source note, map limits, evidence needs, and a one-page recommendation product with a 2-1-0 review rubric. Core U01 seed: the unit adds world-scale map tools, archaeology/chronology investigations, source classification, and a separated teacher guide/answer key.
 
 Planned units are described in prose only in [scope-and-sequence.md](scope-and-sequence.md); no unit links exist yet.
+
+## Continuing lesson — October 2026
+
+[Investigate a water-allocation decision](lessons/irrigation-and-source-limits.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/irrigation-and-source-limits.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

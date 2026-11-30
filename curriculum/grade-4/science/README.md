@@ -61,3 +61,15 @@ By the end of the year the learner will be able to:
    that control variables and consider failure points — applied to an
    energy-converting device and to reducing a natural hazard's impact on people
    (3-5-ETS1-1, 3-5-ETS1-2, 3-5-ETS1-3; 4-PS3-4, 4-ESS3-2).
+
+Core science draft supplements, usable without coding. The first written core-science lesson is available below; the eight-unit sequence remains unbuilt. [Legacy STEM](../stem/README.md) remains available for reviewed enrichment. No full science course is claimed.
+
+[Grade hub](../README.md)
+
+## Continuing lesson — October 2026
+
+[Use temperature evidence to explain energy transfer](lessons/thermal-energy-evidence.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/thermal-energy-evidence.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

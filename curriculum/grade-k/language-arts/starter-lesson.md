@@ -40,3 +40,7 @@ Ask learner to blend /s/ /a/ /t/ and identify the first sound in *mat*. Expected
 | Letter link | Matches at least two taught letters to sounds | Matches with adult prompt | Revisit one letter at a time |
 
 Use picture choices, mirror/mouth cues, gestures, repeated oral models, and home-language comparison when helpful. The learner may point or move counters instead of speaking/writing. If sound access or speech production differs, assess recognition by matching rather than articulation. Avoid small parts for children who mouth objects. Stop before frustration and retry briefly another day.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Retell a story in order](lessons/retell-a-small-story.md). This is a separate supplement; its prerequisite check determines placement.

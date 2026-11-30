@@ -123,3 +123,7 @@ equipment; nothing collected outdoors is eaten or drunk.
 - Keep completed work, names, photos, schedules, and grades in private storage.
 - Do not refer the learner to another grade's track; this folder is
   self-contained.
+
+## Electricity and circuits — optional beginner supplement
+
+[Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Apply** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.

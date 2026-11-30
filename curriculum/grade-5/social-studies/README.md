@@ -163,3 +163,11 @@ No copyrighted text was reproduced in any track file.
   pre-selected, age-appropriate sources presenting multiple perspectives;
   nothing graphic is assigned. Indigenous nations are named as living
   communities with homelands throughout.
+
+## Continuing lesson — October 2026
+
+[Analyze a founding document’s claim and limits](lessons/declaration-claim-and-context.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/declaration-claim-and-context.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

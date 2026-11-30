@@ -40,3 +40,7 @@ Prompt: “A 6-cup batch uses 4 cups water. How much water per cup of batch?” 
 | Unit rate | Divides to one unit and labels units | Correct number, missing units | Revisit “per one” meaning |
 
 Use ratio strips, pre-labeled table headings, calculator for arithmetic after setup, and oral explanation. Learner can dictate or use a spreadsheet offline only if available. Avoid current real-world prices unless adult verifies them. Common error: mixing units or ratio order. This standalone lesson does not cover all Grade 6 number and ratio objectives.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Use structure to build equivalent expressions](lessons/equivalent-expressions.md). This is a separate supplement; its prerequisite check determines placement.

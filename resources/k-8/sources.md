@@ -1,5 +1,7 @@
 # K–8 Reference Sources
 
+This guide supports the K–8 subset of OpenTutor. For Kindergarten through Grade 12, including high-school planning and current coverage, use the [K–12 planning hub](../k-12/README.md).
+
 These primary sources inform the planning language and should be checked alongside the family's state or local requirements. OpenTutor's grade profiles are paraphrased examples, not a full mapping to any source.
 
 ## Core reference frameworks

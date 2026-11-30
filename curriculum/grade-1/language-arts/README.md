@@ -108,3 +108,12 @@ accessibility supports, and the diagnostic, catch-up, and review weeks that keep
 pacing humane. All reading passages in future units will be original or lawful
 public-domain texts, and every unit will include its own teacher guide and
 answer key.
+
+## Continuing lesson — October 2026
+
+[Explain a character’s action and feeling](lessons/character-actions-and-feelings.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/character-actions-and-feelings.md)
+- [Primer phonics lesson — Consonant digraphs and decodable reading](lessons/digraphs-and-decodable-reading.md) · [Teacher key](answers/digraphs-and-decodable-reading.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

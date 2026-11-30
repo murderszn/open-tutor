@@ -1,5 +1,7 @@
 # Assessment and Placement
 
+This guide supports the K–8 subset of OpenTutor. For Kindergarten through Grade 12, including high-school planning and current coverage, use the [K–12 planning hub](../k-12/README.md).
+
 Use this page to choose an instructional starting point and decide what to teach next. It is a family planning aid, not a diagnostic test or a recommendation to skip grades.
 
 ## Before placing

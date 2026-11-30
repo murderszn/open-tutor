@@ -12,6 +12,18 @@
 !.firebaserc
 !.github/
 !.github/**
+!.agents/
+!.agents/**
+!.codex/
+!.codex/**
+!.opencode/
+!.opencode/**
+!skills
+!skills/**
+!render.yaml
+!server/
+!server/**
+server/node_modules/
 
 # Keep primary content folders tracked
 !assignments/
@@ -27,6 +39,8 @@
 !frontend/
 !frontend/**
 frontend/node_modules/
+scripts/cloudflare/node_modules/
+scripts/cloudflare/.wrangler/
 frontend/dist/
 frontend/.vite/
 !curriculum/
@@ -48,3 +62,11 @@ __pycache__/
 *.key
 credentials.json
 secrets.json
+
+# Generated from the public teaching library before dev/build
+frontend/public/content/
+frontend/src/data/catalog.generated.json
+frontend/src/data/resources.generated.json
+
+# Private learning-center snapshots, import reports, PINs, and browser checks.
+/.local/

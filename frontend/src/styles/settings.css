@@ -1,0 +1,54 @@
+/* Teacher and learner settings share the app's structured surfaces. */
+.settings-section { scroll-margin-top: calc(var(--header-height, 72px) + 24px); }
+#reading-preferences { scroll-margin-top: calc(var(--header-height, 72px) + 24px); }
+.settings-section .panel-heading { align-items: start; }
+.settings-section .panel-heading .muted { margin-top: 8px; }
+.settings-section-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid var(--border-panel); background: var(--surface-panel); }
+.settings-section-links button { min-height: 44px; padding: 10px 16px; cursor: pointer; font-size: 13px; font-weight: 600; color: #475569; border-radius: var(--radius-control); }
+.settings-section-links button:hover { background: #edf1ff; color: var(--color-cobalt); }
+.settings-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border: 1px solid var(--border-panel); background: var(--surface-panel); }
+.settings-summary > div { padding: 22px; border-right: 1px solid var(--border-panel); }
+.settings-summary > div:last-child { border-right: 0; }
+.settings-summary strong { display: block; font-size: 24px; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.settings-summary span { display: block; margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+.settings-tag { padding: 7px 10px; border: 1px solid var(--border-panel); color: #475569; background: var(--surface-muted); font: 10px var(--font-mono); white-space: nowrap; }
+.settings-profile-summary { display: flex; align-items: center; gap: 20px; }
+.settings-avatar { display: grid; place-items: center; height: 72px; width: 72px; font-size: 44px; border: 1px solid var(--border-panel); background: var(--surface-muted); }
+.settings-field-help { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); line-height: 1.7; margin-top: 6px; }
+.page-stack .settings-checkbox { align-self: end; min-height: 48px; }
+.reading-preview { padding: 24px; background: var(--surface-muted); border: 1px solid var(--border-panel); border-left: 3px solid var(--color-cobalt); }
+.reading-preview > p { margin-top: 16px; max-width: 60ch; }
+.settings-learner-row { flex-wrap: wrap; }
+.settings-learner-details { flex: 1; min-width: 140px; }
+.settings-learner-row .button-row { margin-left: auto; }
+.settings-removal { border-color: #e4b9b9; background: #fff4f4; }
+.settings-removal p { margin-top: 12px; }
+.settings-removal details { margin-top: 16px; }
+.settings-backup-preview { padding: 24px; background: var(--surface-muted); border: 1px solid var(--border-panel); border-left: 3px solid var(--color-cobalt); }
+.settings-backup-preview h3 { overflow-wrap: anywhere; }
+.settings-backup-preview > p { margin: 16px 0; font-size: 13px; }
+.settings-backup-preview dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; margin: 24px 0; }
+.settings-backup-preview dt { font-size: 11px; color: var(--text-muted); }
+.settings-backup-preview dd { font-size: 24px; font-weight: 650; margin-top: 6px; }
+.settings-badge { scroll-margin-top: calc(var(--header-height, 72px) + 24px); text-align: center; align-items: center; }
+.settings-badge .badge-avatar { font-size: 64px; }
+.settings-badge .badge-pin { width: min(300px,100%); }
+@media (max-width: 767px) {
+  .settings-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .settings-summary > div { padding: 20px; border-bottom: 1px solid var(--border-panel); }
+  .settings-summary > div:nth-child(even) { border-right: 0; }
+  .settings-summary > div:nth-child(n + 3) { border-bottom: 0; }
+  .settings-summary strong { font-size: 22px; }
+  .settings-section .panel-heading { flex-direction: column; }
+  .settings-learner-row .button-row { width: 100%; margin: 0; }
+  .settings-learner-row .button-row .ui-button { flex-grow: 1; }
+  .settings-learner-row .button-row .ui-button:disabled { opacity: .65; }
+  .settings-backup-preview { padding: 20px; }
+  .settings-section-links { display: grid; grid-template-columns: 1fr 1fr; }
+  .settings-section-links button { text-align: left; padding: 10px; }
+}
+@media print {
+  body:has(.settings-badge) .settings-page > :not(.settings-badge) { display: none !important; }
+  .settings-badge { border: 1px solid #090d18; margin: 20px; padding: 32px; }
+  .settings-section-links { display: none; }
+}

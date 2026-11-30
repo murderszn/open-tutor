@@ -2,7 +2,7 @@
 
 # OpenTutor
 
-**An educator-supervised learning library with independent grade tracks, structured resources, and optional AI support.**
+**An educator-supervised K–12 learning library with independent grade tracks, structured resources, and optional AI support.**
 
 <p>
   <a href="https://github.com/murderszn/open-tutor"><img src="https://img.shields.io/badge/OpenTutor-Curriculum_Repo-111827?style=for-the-badge&logo=github&logoColor=white" alt="OpenTutor Curriculum Repo" /></a>
@@ -16,7 +16,7 @@
 
 ## Overview
 
-OpenTutor is a public teaching-material library, designed for educator-led adaptation. It does not host student records.
+OpenTutor serves Kindergarten through Grade 12 with a public teaching-material library designed for educator-led adaptation. It does not host student records.
 
 - **This repo holds reusable curriculum, assignments, public resources, and teacher tools.** Personalized learner records stay private.
 - **GitHub** acts as the record for public content and revisions, not as a public student portfolio or gradebook.
@@ -51,16 +51,22 @@ The larger system framing comes from the OpenTutor white paper in the Vibe proje
 
 Useful entry points:
 
+- [Live OpenTutor splash](https://open-tutor.pages.dev/) · [Classroom app](https://open-tutor.pages.dev/app/) · [Cloudflare deployment guide](./scripts/cloudflare/README.md) · [D1 backend](./scripts/cloudflare/backend.md)
 - [OpenTutor Manifesto](./site/index.html) · [preview and deployment instructions](./site/README.md)
-- [OpenTutor App (React frontend)](./frontend/README.md) — run `cd frontend && npm install && npm run dev`
+- [OpenTutor App (React frontend)](./frontend/README.md) — run `cd frontend && npm install && npm run dev`; see the [serial app upgrade queue](./frontend/upgrades/README.md) for its local maintenance loop.
+- [Private learning-center import](./docs/local-learning-center.md) — bring family profiles, master and individual schedules, grade content, and resources into the local app without adding student records to the public library.
+- [App design system](./frontend/design-system.md) — shared controls, page surfaces, and splash-page branding.
 
 - [Faculty Planning Dashboard](./teachers/sites/index.html)
 
 - [AI Teaching Team](./teachers/ai-assistants/agents.md)
 - [Teacher Tools](./teachers/tools/README.md)
 - [Assignments Index](./assignments/README.md)
+- [Electricity and Circuits: Introductory Lessons for Grades 5 and Up](./assignments/science/electricity-and-circuits/README.md) — six lessons with age-based routes, safe activities, and a teacher guide.
 - [Resources Index](./resources/README.md)
-- [Grade-Based Curriculum & Blank Assessments](./curriculum/README.md)
+- [K–12 Grade-Based Curriculum & Blank Assessments](./curriculum/README.md)
+- [K–12 Planning Hub](./resources/k-12/README.md) — all thirteen grades, current coverage, and high-school planning.
+- [New K–8 Lesson Packs: All Nine Grades, Four Core Subjects](./docs/k-8-content-expansion-2026-10-04.md) — continuing lessons with worked examples, practice, quizzes, and separate teacher keys.
 - [Content Privacy, Quality & Hosting Review](./docs/content-review.md)
 - [Using the Independent Grade Tracks](./docs/teaching-library-usage.md)
 - [K–12 Curriculum Expansion Plan & GitHub Backlog](./docs/curriculum-expansion/README.md)
@@ -97,14 +103,14 @@ cd open-tutor
 
 For local adaptation, educators may use their own GitHub account and a code editor such as [VS Code](https://code.visualstudio.com/Download). Both are optional for offline use. Any online classroom or AI tutoring platform is optional and should be selected by the adult.
 
-For K–8, start at the [K–8 planning hub](./resources/k-8/README.md), then use the matching grade track in [curriculum](./curriculum/README.md). This hub offers planning and placement guidance; it is not a complete or accredited curriculum. The family selects and supplies full-year materials, especially early systematic reading instruction and cumulative math practice. The curriculum tracks and new starter lessons are drafts; their coverage is described in the [K–8 coverage note](./resources/k-8/coverage.md).
+Start at the [K–12 planning hub](./resources/k-12/README.md), then choose the matching grade track in [curriculum](./curriculum/README.md). All thirteen grades, Kindergarten through Grade 12, have independent folders. Coverage varies: K–8 includes lesson supplements and selected draft units; Grades 9–12 currently provide draft subject audits and course plans, with teaching units still in development. The family selects or supplies full-year materials and reviews prerequisites, assessments, and any high-school credit requirements. See the hub for current coverage and the supplementary K–8 planning profiles.
 
 An adult operates the repository, their own accounts, the schedule, and review. Young learners can work on paper, with manipulatives, outdoors, or in conversation while an adult records evidence. Do not require children to create or share platform accounts. [GitHub's terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) require a user to be at least 13 in the U.S.; local minimum ages can be higher. [Discord's age requirements](https://support.discord.com/hc/en-us/articles/360040724612-Why-is-Discord-asking-for-my-birthday) vary by country. Adults should check current terms before involving a learner. Discord is optional; see the [Vibe repo](https://github.com/murderszn/vibe) for its separate tutor setup.
 
 ### 3. Choose one grade track
 
 ```bash
-open curriculum/grade-4/README.md  # or grade-5, grade-7, grade-8
+open curriculum/grade-4/README.md  # choose grade-k or any grade-1 through grade-12
 ```
 
 Select work only from the chosen grade directory. Keep real learner names, schedules, submissions, grades, and progress in private storage. Never combine grade tracks in a shared assignment.
@@ -133,7 +139,7 @@ open-tutor/
 
 ### Independent Grade Tracks
 
-Choose one grade-specific directory in `curriculum/`. The public repository contains blank instructional content, not student names, completed work, schedules, grades, or sibling comparisons. Use private, access-controlled storage for learner records.
+Choose one grade-specific directory in `curriculum/`, from `grade-k/` through `grade-12/`. The public repository contains blank instructional content, not student names, completed work, schedules, grades, or sibling comparisons. Use private, access-controlled storage for learner records.
 
 ## Teacher Workflow
 
@@ -179,7 +185,11 @@ The `resources/` folder is a maintained library, not a locked curriculum.
 
 Start here: [resources/README.md](./resources/README.md)
 
-### K–8 planning and current coverage
+### K–12 planning and current coverage
+
+OpenTutor includes elementary, middle-school, and high-school tracks. Start with the [K–12 planning hub](./resources/k-12/README.md) for all thirteen grade links. Grades 9–12 have draft subject audits and scope-and-sequences; complete high-school teaching units and courses are still in development. The following K–8 inventory describes an existing subset of that wider scope.
+
+The [October 2026 K–8 additions](./docs/k-8-content-expansion-2026-10-04.md) provide 36 continuing lesson packs across all nine grades: mathematics, science, language arts, and social studies. Each grade has a continuation plan and Resource Pack. Dedicated core science now exists in Grades 4, 5, 7, and 8. These are draft supplements; full units and yearlong courses remain incomplete.
 
 Use the [K–8 planning hub](./resources/k-8/README.md) for adult placement and sequence guidance; use only the learner's matching folder under [curriculum](./curriculum/README.md) for instruction. The hub is supplementary and does not establish standards coverage. Grades 4, 5, 7, and 8 contain expanded draft assignment and quiz libraries that still need teaching-sequence, key, prerequisite, and grade-placement review. Grades K, 1, 2, 3, and 6 each have one draft starter lesson per subject; K math and Grade 1 language arts also have draft scope-and-sequence documents. These are supplements, not complete units or courses. Families must review each track and choose or provide full-year materials, especially cumulative early reading instruction and math practice. See the [coverage note](./resources/k-8/coverage.md) for current limits.
 

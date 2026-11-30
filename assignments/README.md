@@ -4,6 +4,8 @@ Grade-specific assignments live in exactly one of the four independent grade fol
 
 ## Catalog
 
+- [Electricity and Circuits — Introduction for Grades 5 and Up](science/electricity-and-circuits/README.md) — six lessons, safe activities, age-based routes, notebook, and assessment.
+
 - [🖥️ STEM Assignment: Windows Command Prompt vs PowerShell](cmd-vs-powershell/README.md)
 - [🌳 STEM Assignment: Daily Outdoor Activity](daily-outdoor-activity/README.md)
 - [🏪 Franchising in America — Research Assignment](franchising-in-america/README.md)

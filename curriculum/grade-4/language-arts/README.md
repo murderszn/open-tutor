@@ -134,3 +134,11 @@ on 2026-10-04:
   explanatory-writing or paraphrase instruction, no text-structure teaching, no
   poetry craft beyond one rhyme workshop, and no discussion or portfolio
   guidance.
+
+## Continuing lesson — October 2026
+
+[Build a theme claim from changing actions](lessons/theme-from-actions.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/theme-from-actions.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

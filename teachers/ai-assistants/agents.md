@@ -1,6 +1,6 @@
 # The OpenTutor AI Teaching Team
 
-Welcome to the AI Teaching Team directory! This folder contains specialized system prompts designed to help parents and teachers run a homeschool or small-classroom program efficiently using any AI assistant (Claude, ChatGPT, Gemini, etc.).
+Welcome to the AI Teaching Team directory! This folder contains specialized system prompts designed to help parents and teachers run a K–12 homeschool or small-classroom program efficiently using any AI assistant (Claude, ChatGPT, Gemini, etc.).
 
 ## How to Use These Agents
 
@@ -16,6 +16,7 @@ Welcome to the AI Teaching Team directory! This folder contains specialized syst
 - Student Hubs
   - [Student Template Hub](../../students/student-template/README.md)
 - Independent grade tracks
+  - [K–12 planning hub](../../resources/k-12/README.md) — all thirteen grades, current coverage, and high-school planning
   - [Grade curriculum index](../../curriculum/README.md)
   - [K–8 planning and coverage guidance](../../resources/k-8/README.md)
   - [K–8 assessment and placement](../../resources/k-8/assessment-and-placement.md)

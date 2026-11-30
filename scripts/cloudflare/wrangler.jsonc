@@ -1,0 +1,14 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "open-tutor",
+	"pages_build_output_dir": "../../.cloudflare/public",
+	"compatibility_date": "2026-10-09",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "opentutor",
+			"database_id": "e98c35ce-b74b-41e7-8af3-5ab0c3d3d755",
+			"migrations_dir": "migrations"
+		}
+	]
+}

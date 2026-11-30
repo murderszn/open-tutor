@@ -57,3 +57,19 @@ By the end of the year the learner will be able to:
 8. Complete an engineering design cycle on an ecosystem or Earth-system
    problem: criteria and constraints, solution comparison, fair tests with
    failure points considered (3-5-ETS1-1, 3-5-ETS1-2, 3-5-ETS1-3).
+
+Core science draft supplements, usable without coding. The first written core-science lesson is available below; the eight-unit sequence remains unbuilt. [Legacy STEM](../stem/README.md) remains available for reviewed enrichment. No full science course is claimed.
+
+[Grade hub](../README.md)
+
+## Continuing lesson — October 2026
+
+[Track mass when materials change](lessons/mass-in-a-closed-system.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/mass-in-a-closed-system.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)
+
+## Electricity and circuits — optional beginner supplement
+
+[Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Explore** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.

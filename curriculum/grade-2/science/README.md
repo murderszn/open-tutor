@@ -95,3 +95,11 @@ real thing is unsafe, unavailable, or inaccessible.
 ## Starter lesson
 
 The [starter lesson](starter-lesson.md) is one supplemental adult-led activity, not a complete unit or subject course.
+
+## Continuing lesson — October 2026
+
+[Choose a material using its properties](lessons/materials-and-design.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/materials-and-design.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

@@ -93,6 +93,8 @@ Report grade, subject, issue/PR links, completed or partial section, assets gene
 
 ## Core References
 
+- [K–12 planning and grade tracks](../../resources/k-12/README.md) — all thirteen independent grade hubs and current coverage.
+
 - [Student template hub](../../students/student-template/README.md) — anonymous template only.
 - [Curriculum index](../../curriculum/README.md)
 - [Expansion plan and issue index](../../docs/curriculum-expansion/README.md)

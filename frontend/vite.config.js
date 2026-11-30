@@ -1,9 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { localLearningCenter } from './scripts/local-learning-center.mjs';
 
 export default defineConfig({
-  plugins: [react()],
-  base: "./",
+  plugins: [react(), localLearningCenter()],
+  base: "/site/",
   build: { outDir: "dist", emptyOutDir: true },
-  server: { port: 5173 },
+  server: { host: '127.0.0.1', port: 5173, strictPort: true },
 });

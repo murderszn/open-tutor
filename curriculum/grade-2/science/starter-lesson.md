@@ -40,3 +40,7 @@ Learner points to the data and states one supported claim. Product: labeled data
 | Claim | Uses a measured value to support a result | Gives result without evidence | Model evidence sentence |
 
 For access, use a ball rolled by an adult, wider ramp, visual distance markers, or a preprinted table. A learner can point or dictate. Avoid heights and hard objects; adult manages the ramp. Sample numbers are practice data, not actual observations.
+
+## Continue within this grade
+
+After checking the new readiness requirements, use [Choose a material using its properties](lessons/materials-and-design.md). This is a separate supplement; its prerequisite check determines placement.

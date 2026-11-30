@@ -1,8 +1,12 @@
 # Teacher Guide — Unit 01: Counting and Classifying Objects
 
-**For the guiding adult.** Student materials are in [lessons/](lessons/),
-[practice.md](practice.md), [project.md](project.md), and
-[assessments/](assessments/). **Keep this guide and the
+**For the guiding adult.** Student materials are in [Lesson 1](lessons/lesson-01-touch-and-count-to-5.md),
+[Lesson 2](lessons/lesson-02-sorting-by-color-and-size.md),
+[Lesson 3](lessons/lesson-03-counting-to-10-how-many.md),
+[Lesson 4](lessons/lesson-04-count-out-a-requested-number.md),
+[Lesson 5](lessons/lesson-05-sort-groups-and-compare-counts.md),
+[practice.md](practice.md), [project.md](project.md), the [formative quiz](assessments/week-04_quiz.md),
+and the [unit assessment](assessments/unit-assessment.md). **Keep this guide and the
 [answer key](answer-key.md) separate from the learner** — never place a key
 beside a student question.
 

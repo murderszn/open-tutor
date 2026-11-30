@@ -154,3 +154,11 @@ for its keep decision. All of its computations were re-solved this run and are
 correct; the U01 build separates its answer checks into the teacher guide.
 There is no legacy assignment or quiz library for grade-6 math — units build
 their practice, investigations, and assessments new.
+
+## Continuing lesson — October 2026
+
+[Use structure to build equivalent expressions](lessons/equivalent-expressions.md) adds explicit instruction, two worked examples, guided and independent practice, an application, and an exit check. This supplement does not complete a backlog unit.
+
+- [Review quiz](quizzes/2026-10-04_quiz.md)
+- [Teacher key and feedback guidance](answers/equivalent-expressions.md)
+- [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)

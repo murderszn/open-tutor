@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "scope": "Complete local shared-device classroom app; cloud infrastructure is a separate backlog until explicitly configured.",
+  "execution": "Luna team; parallel read-only audits, exactly one implementation worker at a time.",
+  "createdAt": "2026-10-03",
+  "audits": [
+    {
+      "at": "2026-10-03T23:54:17.719Z",
+      "evidence": "Final Luna content audit: source/generated parity, 410 catalog and 58 resource targets resolve; 561 Markdown navigation scan clear. State and UI fresh audits identified U16; serial implementation, full verification and two-tab browser acceptance completed, then both agents re-audited recovery with no remaining actionable findings. Final responsive desktop library/mobile drawer/recovery checks have zero axe violations, no overflow, correct keyboard focus/inert/scroll restoration, no browser errors. Local dev preview renders 58 resources with no Vite overlay. Existing broader setup/assign/submit/revise/review/report/backup/print acceptance evidence is recorded per upgrade. No known in-scope local app defect remains; configured cloud services are a separate backlog.",
+      "fingerprint": "49a1ab9cfbebccd92b6877caec75b88fb16d5ac5fe902d8370fff68d20309c60"
+    }
+  ],
+  "deferred": [
+    {
+      "id": "CLOUD01",
+      "title": "Secure accounts and cross-device sync",
+      "reason": "Requires hosting/database/provider configuration."
+    },
+    {
+      "id": "CLOUD02",
+      "title": "Cloud file/photo sharing and connected AI",
+      "reason": "Requires backend storage, authorization, provider credentials, and operating-cost choices."
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "U01",
+      "priority": "high",
+      "title": "Validate backups and state transitions",
+      "owner": "luna_state_audit",
+      "status": "completed",
+      "acceptance": [
+        "Malformed nested backups and dangling references are rejected before persistence.",
+        "Existing version-1 classroom data still round-trips.",
+        "Node regression tests execute under npm test."
+      ],
+      "evidence": [
+        "Eight regression tests pass, including legacy v1 round-trip, malformed maps/references, impossible timestamps, reserved IDs, and mismatched sessions; production build and repository validation pass."
+      ],
+      "startedAt": "2026-10-03T20:26:56.871Z",
+      "verification": {
+        "fingerprint": "2fbfeea0a196dae64aff0b9cd05ade9e0e953e543cb49c7c404a9bf2db0e2ed7",
+        "at": "2026-10-03T20:28:31.597Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T20:28:31.642Z"
+    },
+    {
+      "id": "U02",
+      "priority": "high",
+      "title": "Protect persistence and make drafts reliable",
+      "owner": "luna_state_audit",
+      "status": "completed",
+      "acceptance": [
+        "A stale tab cannot overwrite newer work.",
+        "Storage failures retain the editable answer and show accurate save state.",
+        "Typing saves a draft and starts a Pending task; notes survive navigation."
+      ],
+      "evidence": [
+        "12 regression tests and full verification pass. Isolated browser: draft auto-starts task; injected quota failure preserves text and old stored draft, navigation prompts, Save draft retry works. Two tabs save a note and draft without losing either; note survives reload. Snapshot comparison limitation documented."
+      ],
+      "startedAt": "2026-10-03T20:28:31.674Z",
+      "verification": {
+        "fingerprint": "125a50ba0378bff5831333b938aea07be188530b24d138fb85cfe66aaf342fcb",
+        "at": "2026-10-03T20:35:32.531Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T20:36:27.162Z"
+    },
+    {
+      "id": "U03",
+      "priority": "medium",
+      "title": "Finish learner profile management",
+      "owner": "luna_state_audit",
+      "status": "completed",
+      "acceptance": [
+        "Edit nickname, grade, avatar, pace, and PIN while retaining the learner ID and work.",
+        "Removal requires an explicit preview/confirmation and cleans dependent records.",
+        "Removing the active learner/session selects a valid remaining learner."
+      ],
+      "evidence": [
+        "15 regression tests plus production/repository gates pass. Browser edited learner nickname/avatar/pace/PIN while ID, task, draft stayed intact; removal preview supports cancel and explicit confirm, confirmed removal retained remaining learner and work. Model tests cover cascading work, active session cleanup, and last-learner removal."
+      ],
+      "startedAt": "2026-10-03T20:36:27.194Z",
+      "verification": {
+        "fingerprint": "c75becd9ab38369a2460cbf15ff33c4ef658eb2d8daf92cadd935fe5ccc7f9ba",
+        "at": "2026-10-03T20:39:49.055Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T20:40:33.760Z"
+    },
+    {
+      "id": "U04",
+      "priority": "medium",
+      "title": "Preserve revision history and separate task preview",
+      "owner": "luna_state_audit",
+      "status": "completed",
+      "acceptance": [
+        "Educator schedule/review links open a read-only task preview.",
+        "Resubmissions preserve earlier submitted work and feedback.",
+        "Current grades/report averages use the current review; revision history remains readable."
+      ],
+      "evidence": [
+        "17 regression tests and all verification gates pass. Browser verified educator runner redirects to preview with no answer editor; PIN learner submitted, educator requested revision at6/10, learner resubmitted, prior text/feedback retained in history, educator reviewed9/10; reports90% current score,100% completion. Reverified after compatible asset BASE_URL edits."
+      ],
+      "startedAt": "2026-10-03T20:40:33.794Z",
+      "verification": {
+        "fingerprint": "5075dc794cd0412af06621c7c3ec3237d20445522070f744bf5ec922b4565081",
+        "at": "2026-10-03T20:51:25.621Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T20:51:25.715Z"
+    },
+    {
+      "id": "U05",
+      "priority": "medium",
+      "title": "Make schedule CSV imports round-trip safely",
+      "owner": "luna_content_audit",
+      "status": "completed",
+      "acceptance": [
+        "Quoted commas, newlines, escaped quotes, and UTF-8 BOM parse correctly.",
+        "Malformed headers/rows/statuses are rejected with useful errors.",
+        "Importing a Submitted task does not claim an unsaved submission; export/import retains other supported statuses."
+      ],
+      "evidence": [
+        "24 tests and full verification pass. Browser imported a quoted multiline title and Blocked task while retaining existing completed work; Submitted normalized to In Progress with explanation. Invalid status row rejected with Row2 message and task count unchanged. Headerless10,001 row and export exception handling covered."
+      ],
+      "startedAt": "2026-10-03T20:51:25.752Z",
+      "verification": {
+        "fingerprint": "d2850b4656e1202c958e09180c3fb8361b2a1e601a24093fe6d1f56f27fcc87a",
+        "at": "2026-10-03T20:57:29.039Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T20:57:51.990Z"
+    },
+    {
+      "id": "U06",
+      "priority": "high",
+      "title": "Include all learner content and regenerate indexes cleanly",
+      "owner": "luna_content_audit",
+      "status": "completed",
+      "acceptance": [
+        "New Kindergarten unit lessons, practice, project, and assessments are discoverable and assignable.",
+        "Teacher guides and answer keys stay out of learner assignment catalog.",
+        "Every supported public resource is indexed automatically.",
+        "Removed source files do not remain in generated public content.",
+        "Generator tests use isolated fixtures rather than changing curriculum sources."
+      ],
+      "evidence": [
+        "26 tests and all gates pass. Generated catalog has 410 learner entries and 58 resources with no duplicate IDs or stale copies. Browser searched, opened and assigned new Kindergarten counting lesson; searched and read newly indexed Kindergarten Planning Profile."
+      ],
+      "startedAt": "2026-10-03T20:57:52.026Z",
+      "verification": {
+        "fingerprint": "809cf29acfc3b62f161c0917cea822d86310cad2fc454fd1b3f3a896d800550c",
+        "at": "2026-10-03T21:04:21.543Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T21:08:34.505Z"
+    },
+    {
+      "id": "U07",
+      "priority": "medium",
+      "title": "Repair document navigation and recovery",
+      "owner": "luna_content_audit",
+      "status": "completed",
+      "acceptance": [
+        "Same-document and cross-document fragments scroll to stable heading IDs without breaking HashRouter.",
+        "Relative document/image/data links stay within allowed public content or safe external schemes.",
+        "A failed document can be retried; loading, missing sections, and empty documents have usable states.",
+        "Student view hides teacher-only answer-key/guide links and refuses those documents; educator view retains access, without claiming secure authorization."
+      ],
+      "evidence": [
+        "33 regression tests and all gates pass. Browser cross-document practice anchor and GradeK pacing typo reach visible headings below sticky header; student lesson has zero answer-key links, direct key URL is hidden with no download. Injected failed fetch shows Retry and succeeds after network restored; missing documents remain usable."
+      ],
+      "startedAt": "2026-10-03T21:08:34.550Z",
+      "verification": {
+        "fingerprint": "38743163b882ec5c095251df8ba3fc6aeecd7ee8eb3112a4a13f62716aa59be9",
+        "at": "2026-10-03T21:20:42.039Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T21:22:00.244Z"
+    },
+    {
+      "id": "U08",
+      "priority": "medium",
+      "title": "Complete keyboard navigation and page recovery",
+      "owner": "luna_ui_audit",
+      "status": "completed",
+      "acceptance": [
+        "Mobile drawer moves focus inside, traps focus, closes on Escape, restores focus, and prevents background interaction/scroll.",
+        "Desktop collapsed navigation remains usable and labeled.",
+        "Route transitions focus main content and update page title.",
+        "Page errors can recover without permanently blocking the whole app.",
+        "Print reports/lessons/badges are readable without app controls."
+      ],
+      "evidence": [
+        "33 tests and full gates pass. Browser390px: drawer focuses Close, ShiftTab/Tab wrap, Escape returns toggle, current-route selection focuses main; background inert and scroll restored. Desktop collapse persists labeled navigation; library axe zero violations. Aborted production lazy chunk retains navigation and reload recovers. Printed lesson paginates with content, report keeps subject labels/counts, badge PDF contains only badge."
+      ],
+      "startedAt": "2026-10-03T21:22:00.293Z",
+      "verification": {
+        "fingerprint": "0998cf479ec9c35330fc8b2b3ec3ef80e2ca45d72ba9191e85263bf3ac99924d",
+        "at": "2026-10-03T21:34:53.938Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T21:35:24.219Z"
+    },
+    {
+      "id": "U09",
+      "priority": "medium",
+      "title": "Remove obsolete app scaffolding and document verification",
+      "owner": "luna_ui_audit",
+      "status": "completed",
+      "acceptance": [
+        "Unused mock app pages/data and duplicated simulated AI public interfaces are removed or replaced with honest links.",
+        "All active routes and dependencies still build and have no missing imports.",
+        "README describes actual functionality, commands, upgrade loop, and backend prerequisites.",
+        "Final browser pass covers setup, assign, draft, submit, revise, review, reports, restore, learner management, library, and mobile navigation."
+      ],
+      "evidence": [
+        "33 tests and full gates pass; unused source/data clients removed, legacy assistantURL browserredirect reaches real prompt tools. Production browser setup/PIN badge, assigned Klesson, saved/submitted/revised/resubmitted/reviewed work and90% report pass; profile edit preserves work, invalidbackup rejected, downloaded validbackup restores profile/history with session cleared. Library/bookmarks/mobile tested in same pass; tools axe zero violations."
+      ],
+      "startedAt": "2026-10-03T21:35:24.266Z",
+      "verification": {
+        "fingerprint": "6707b357de0b62ad27f0117c49cd453e1322c77e17738033b24aed7cef0cc26c",
+        "at": "2026-10-03T21:42:54.097Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T21:46:19.703Z"
+    },
+    {
+      "id": "U10",
+      "priority": "medium",
+      "title": "Synchronize live editors and protect session changes",
+      "owner": "luna_state_audit",
+      "status": "completed",
+      "acceptance": [
+        "Clean draft and note editors display the latest text saved by another tab without writing stale text back.",
+        "Failed-save local text survives incoming storage changes with explicit conflict and retry controls.",
+        "Leaving a view with failed-save work requires a discard confirmation; cancel preserves the text and session.",
+        "Two-tab browser checks and meaningful regression tests verify reconciliation."
+      ],
+      "evidence": [
+        "36 tests and all gates pass. Production two-tab checks: clean notes/drafts adopt remote text; injected quota failure preserves local text and remote saved version; further conflict typing does not autosave; explicit retry syncs both tabs and use-latest discards only by choice. Canceled Leave student confirmation preserves text/session. Remote educator switch redirects runner but global recovery retains failed answer and explicit save succeeds."
+      ],
+      "startedAt": "2026-10-03T21:46:19.744Z",
+      "verification": {
+        "fingerprint": "59636b04b655d0ec0f71568fd34d82b77d00fc07ffcb124f63f8b5132710de90",
+        "at": "2026-10-03T21:56:14.052Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T21:58:49.089Z"
+    },
+    {
+      "id": "U11",
+      "priority": "medium",
+      "title": "Correct the mobile dialog container semantics",
+      "owner": "luna_ui_audit",
+      "status": "completed",
+      "acceptance": [
+        "Use a permitted dialog container for the mobile sidebar: axe on the open390px drawer must show no aria-allowed-role violation; preserve dialog naming, focus trap, inert background, Escape and desktop navigation."
+      ],
+      "evidence": [
+        "36 tests and full verification pass. Production390px open mobile drawer axe zero violations; focus inside at Close, header/workspace inert and body scroll locked; Escape restores toggle. Semantic div retains desktop complementary landmark. README reflects implemented cross-tab reconciliation and exact simultaneous-write limitation."
+      ],
+      "startedAt": "2026-10-03T21:58:49.164Z",
+      "verification": {
+        "fingerprint": "d8b45f5b58381dc0b07ff69d592c269a9a54f33083713c302cd79e938c7460f8",
+        "at": "2026-10-03T22:00:01.969Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T22:00:29.920Z"
+    },
+    {
+      "id": "U12",
+      "priority": "medium",
+      "title": "Preserve unsaved-work guards during section jumps",
+      "owner": "luna_state_audit",
+      "status": "completed",
+      "acceptance": [
+        "Keep failed-save work protected during same-document section jumps: section-only HashRouter navigation must preserve the editor and pending markers without a discard prompt; later leaving the view still requires confirmation. Different routes/documents must retain the discard guard. Add regression tests and browser fixture."
+      ],
+      "evidence": [
+        "38 tests and all gates pass. Production browser fixture on learner runner: injected failed draft, clicked same-document Materials section; no discard dialog, route/editor/text preserved and heading visible. Subsequent Leave student view still requires confirmation; cancel and retry retain/save work. Regression tests keep route/document/outer URL/query changes guarded."
+      ],
+      "startedAt": "2026-10-03T22:02:47.538Z",
+      "verification": {
+        "fingerprint": "bdfc1d147073edb76479d85e6b287907486f6217f0ff99aac3f3721362a4e13c",
+        "at": "2026-10-03T22:04:46.196Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T22:05:34.149Z"
+    },
+    {
+      "id": "U13",
+      "priority": "medium",
+      "title": "Respect intentionally empty drafts",
+      "owner": "luna_state_audit",
+      "status": "completed",
+      "acceptance": [
+        "Honor intentionally empty saved drafts when reopening a submitted task: use a consistent nullish draft/submission fallback for initial and canonical editor value, and compare dirty text to that saved value. Browser must clear, save, leave and reopen without resurrecting the submitted answer."
+      ],
+      "evidence": [
+        "38 tests and all verification gates passed. Browser selected and deleted the answer using keyboard, saved empty draft, navigated to Today and reopened the submitted task: editor and persisted draft remained empty; current submission, 9/10 review and earlier turn remained unchanged."
+      ],
+      "startedAt": "2026-10-03T22:05:34.215Z",
+      "verification": {
+        "fingerprint": "0951e14b87e9ebcc7b6051dc51a2781d255d3102cde16079c59ac61e20d78748",
+        "at": "2026-10-03T22:07:13.899Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T23:38:49.911Z"
+    },
+    {
+      "id": "U14",
+      "priority": "medium",
+      "title": "Repair Kindergarten lesson and assessment links",
+      "owner": "luna_content_audit",
+      "status": "completed",
+      "acceptance": [
+        "Repair the three Kindergarten unit directory links that map to missing README files: use existing lesson sequence and quiz/assessment documents, keep all unit links usable, and validate public content and browser navigation without introducing duplicate learner catalog entries."
+      ],
+      "evidence": [
+        "All 38 frontend tests, production build, 8 validator tests, 660-file content validation and whitespace gate pass. All 45 file links in edited sources resolve; catalog remains 410 assignments/58 resources. Production browser follows Teacher Guide Lesson 1 and formative quiz links and unit overview L1 to rendered target documents."
+      ],
+      "startedAt": "2026-10-03T23:38:50.062Z",
+      "verification": {
+        "fingerprint": "7cc23b0560ee067db810330d399329faa372ac526d985eeed404dbe6af2f4769",
+        "at": "2026-10-03T23:40:55.328Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T23:41:52.948Z"
+    },
+    {
+      "id": "U15",
+      "priority": "medium",
+      "title": "Complete document focus and recovery routing",
+      "owner": "luna_ui_audit",
+      "status": "completed",
+      "acceptance": [
+        "Cross-document reader path changes focus the main content while section-only navigation preserves heading focus and editor state.",
+        "Student storage recovery opens export, preserved-data download and restore even when persistence prevents a role switch; learner recovery excludes teaching and profile controls. Educator recovery keeps Settings.",
+        "Browser keyboard and storage failure recovery checks pass; document the recovery route."
+      ],
+      "evidence": [
+        "39 frontend tests and all full gates pass. Production browser Enter on unit L1 focuses app-main; section fixture scrolls Materials below sticky header without main focus. Student quota failure retains text on cancelled leave; confirmed discard reaches recovery without role change and downloads valid backup. Other-tab corrupt snapshot blocks role writes, exports exact preserved raw data, and valid backup restore succeeds with session reset. Recovery has no profile/PIN controls; educator quota CTA retains Settings."
+      ],
+      "startedAt": "2026-10-03T23:41:53.085Z",
+      "verification": {
+        "fingerprint": "afad1c01f379130a993e4080c8fe7bf59ce7779e8f78c02ec6eac7781a5d8651",
+        "at": "2026-10-03T23:45:26.922Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T23:47:36.956Z"
+    },
+    {
+      "id": "U16",
+      "priority": "high",
+      "title": "Export the retained valid in-memory classroom after another tab clears saved storage: recovery must offer a backup before restore, preserve current work, distinguish unreadable raw snapshots, and verify cleared-key browser recovery.",
+      "owner": "luna_state_audit",
+      "status": "completed",
+      "acceptance": [
+        "Export the retained valid in-memory classroom after another tab clears saved storage: recovery must offer a backup before restore, preserve current work, distinguish unreadable raw snapshots, and verify cleared-key browser recovery."
+      ],
+      "evidence": [
+        "41 frontend tests, production build, 8 validator tests, 660-file content validator and whitespace gate pass. Actual two-tab removeItem and localStorage.clear both retain Download backup. Downloaded retained classroom includes learner, 9/10 current review and previous turn, and restores successfully. Corrupt replacement offers valid retained backup plus exact raw export; fresh initially-corrupt tab offers only exact raw export and restore. Valid restore updates other tab and removes raw recovery. Fresh state closure and independent UI cross-review find no remaining actionable defect; recovery axe has zero violations and browser errors are empty."
+      ],
+      "startedAt": "2026-10-03T23:49:44.930Z",
+      "verification": {
+        "fingerprint": "49a1ab9cfbebccd92b6877caec75b88fb16d5ac5fe902d8370fff68d20309c60",
+        "at": "2026-10-03T23:52:08.679Z",
+        "checks": [
+          "npm test",
+          "npm run build",
+          "validator tests",
+          "library validation",
+          "git diff --check"
+        ]
+      },
+      "completedAt": "2026-10-03T23:54:17.578Z"
+    }
+  ]
+}
