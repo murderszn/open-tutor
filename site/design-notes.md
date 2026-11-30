@@ -10,7 +10,7 @@ A ResizeObserver measures header height, welcome text, and microdiagrams to fit 
 
 The quality-88 WebP academy panorama sits inside the centered hero width at 12% opacity (8% on phones). CSS crops do not modify the source image; black ink uses multiply blending on light fills and inverted ink uses screen blending in dark chapters. The 4.5 MB original PNG is retained; the visually compared WebP delivery copy is about 743 KB. Backgrounds stay sharp without blur, synthetic dot overlays, or parallax.
 
-The tutor and day sections use foreground subject crops. Parent Oversight uses a stippled atlas crop. The Record folder map links the canonical `curriculum/` tree and highlights the folders relevant to each example.
+The tutor section uses a foreground subject crop. Parent Oversight uses a stippled atlas crop. The Record folder map links the canonical `curriculum/` tree and highlights the folders relevant to each example.
 
 Other chapters retain their distinct compositions: Manifesto and In the Open end with the transparent campus panorama, Difference has an enlarged antique-map fragment, and Record uses the abstract atlas's contours. Decorative backgrounds stay anchored to the centered 1,440px content area. On desktop introductory columns balance left-side art by moving right; mobile headings return to the left. Cobalt ink remains at 8% opacity to preserve body-text contrast, and comparison points sit directly on the blue chapter. The footer map uses 8% inverted ink.
 
@@ -26,7 +26,7 @@ Phone layouts stack the conversation and its work illustration, stack the compar
 
 Body copy uses 17–18px type; navigation and actions use 16px, and small labels and notes have a 14px minimum. The layout uses open columns, spacing, short line lengths, and thin rules instead of cream or white containers. Reading copy inherits the chapter's ink: dark on lime and white, light on cobalt and near-black. The original large type and shorter first read remain. White text over cobalt retains at least 5.66:1 even beneath the brightest 8% white artwork; ink over lime retains at least 9.78:1 beneath 18% black artwork.
 
-Evolution places a single convergence diagram beside three short comparisons. The library matches four illustrated stages to four groups of grade links. Three featured resources stay visible, with the larger collection in a native disclosure. Getting Started uses a desk illustration beside an ordered list and Open app action. The image and text stack on smaller screens. The story, tutor, record, and school-day chapters use shorter introductions and transitions.
+Evolution places a single convergence diagram beside three short comparisons. The library matches four illustrated stages to four groups of grade links. Three featured resources stay visible, with the larger collection in a native disclosure. Getting Started uses a desk illustration beside an ordered list and Open app action. The image and text stack on smaller screens. The story, tutor, and record chapters use shorter introductions and transitions.
 
 Checked the containerless layouts at 320px, 360px, 768px, and 1440px. No page overflow or reading text below the 14px floor was found. Native disclosures work by keyboard, all source-file links resolve to existing repository paths, and the automated WCAG scan reported no violations. The scan cannot fully assess artwork-backed contrast, so the palette and maximum artwork opacity were checked separately.
 
@@ -38,7 +38,7 @@ The showcase reuses section 03's open columns, rules, typography, and accessible
 
 ## Parent oversight showcase
 
-The [Parent FAQ](faq.html) pairs a learner review example with expandable questions. The homepage footer and school-day section link to it. Lime headings, numbers, and a quote rule establish the review's hierarchy without a filled card. The learner's fractions explanation connects to section 03, followed by three parent prompts: hear the reasoning, try another problem, and choose the next step. Native disclosures cover classroom responsibility, account age, inspection, tool access, privacy, understanding, and curriculum scope. The first answer is open by default; disclosures work with the keyboard and without JavaScript. A source link gives parents a concrete way to inspect Vibe. The closing line encourages one assignment and one check-in.
+The [Parent FAQ](faq.html) pairs a learner review example with expandable questions. The homepage footer and Getting Started section link to it. Lime headings, numbers, and a quote rule establish the review’s hierarchy. The learner's fractions explanation connects to section 03, followed by three parent prompts: hear the reasoning, try another problem, and choose the next step. Native disclosures cover classroom responsibility, account age, inspection, tool access, privacy, understanding, and curriculum scope. The first answer is open by default; disclosures work with the keyboard and without JavaScript. A source link gives parents a concrete way to inspect Vibe. The closing line encourages one assignment and one check-in.
 
 The example shares the showcase headings, fine rules, and lime accents used in sections 03 and 04. It stacks at the existing tablet breakpoint and retains the chapter's current artwork and heading alignment. No new animation or JavaScript is needed for the disclosures.
 

@@ -33,6 +33,7 @@
     announcement.setAttribute('role', 'status');
     choices.after(announcement);
     examples.forEach(function (example, index) {
+      example.hidden = index !== 0;
       var button = document.createElement('button');
       button.type = 'button';
       button.textContent = example.getAttribute(attribute);
@@ -57,6 +58,26 @@
       folder.classList.toggle('is-relevant', usedFolders.includes(folder.dataset.repoFolder));
     });
   });
+
+  var logoWindow = document.getElementById('logo-marquee');
+  var logoToggle = document.querySelector('.stack-toggle');
+  if (logoWindow && logoToggle) {
+    var logoTrack = logoWindow.querySelector('.stack-track');
+    var repeatedLogos = logoTrack.firstElementChild.cloneNode(true);
+    repeatedLogos.classList.add('stack-repeat');
+    repeatedLogos.setAttribute('aria-hidden', 'true');
+    repeatedLogos.querySelectorAll('a').forEach(function (link) {
+      link.tabIndex = -1;
+    });
+    logoTrack.appendChild(repeatedLogos);
+    logoWindow.classList.add('is-moving');
+    logoToggle.hidden = false;
+    logoToggle.addEventListener('click', function () {
+      var moving = logoWindow.classList.toggle('is-moving');
+      logoWindow.scrollLeft = 0;
+      logoToggle.textContent = moving ? 'Pause logos' : 'Play logos';
+    });
+  }
 
   document.querySelectorAll('[data-copy]').forEach(function (button) {
     var resetTimer;
