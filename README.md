@@ -1,6 +1,6 @@
 <div align="center">
 
-![Counting blocks, a magnifying glass, geometry tools, and a telescope mark four stages of study across a night atlas.](./site/assets/curriculum-night.webp)
+![Counting blocks, a magnifying glass, geometry tools, and a telescope mark four stages of study across a night atlas.](./.github/assets/curriculum-banner.webp)
 
 # OpenTutor
 
