@@ -1,5 +1,7 @@
 <div align="center">
 
+![Counting blocks, a magnifying glass, geometry tools, and a telescope mark four stages of study across a night atlas.](./site/assets/curriculum-night.webp)
+
 # OpenTutor
 
 **An educator-supervised K–12 learning library with independent grade tracks, structured resources, and optional AI support.**
