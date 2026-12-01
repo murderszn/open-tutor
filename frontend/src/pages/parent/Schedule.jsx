@@ -4,39 +4,178 @@ import { useClassroom } from '../../state/Classroom.jsx';
 import { getClassroomSettings } from '../../state/preferences.js';
 import { newId } from '../../state/model.js';
 import { MAX_SCHEDULE_CSV_BYTES, parseScheduleCsv, serializeScheduleCsv } from '../../lib/csv.js';
-import { defaultScheduleWeek } from '../../lib/scheduleDates.js';
-import { downloadFile, EmptyState, NeedsLearner, PageHeader, Stat, Status, Button, Card, Select } from '../../components/AppUI.jsx';
+import {
+  defaultScheduleWeek,
+  formatDayMeta,
+  formatDisplayTitle,
+  formatWeekLabel,
+  groupTasksByDay,
+  localDate,
+} from '../../lib/scheduleDates.js';
+import { Avatar } from '../../components/Avatar.jsx';
+import { downloadFile, EmptyState, NeedsLearner, PageHeader, Stat, Button, Card, Select } from '../../components/AppUI.jsx';
 import { MatriculationModal } from '../../components/MatriculationModal.jsx';
 import { CloudSyncModal } from '../../components/CloudSyncModal.jsx';
 import { isAuthenticated } from '../../lib/api.js';
+import '../../styles/schedule.css';
 
 const blank = { title: '', subject: 'Math', week: 'Week 1', due: '', minutes: 25, instructions: '' };
+const STATUS_OPTIONS = ['Pending', 'In Progress', 'Submitted', 'Completed', 'Blocked'];
+
+function statusClassName(status) {
+  return `is-${String(status || 'Pending').toLowerCase().replace(/\s+/g, '-')}`;
+}
+
+function ScheduleTaskRow({
+  task,
+  showLearnerChip = false,
+  learner,
+  canMoveUp,
+  canMoveDown,
+  onToggleComplete,
+  onChangeStatus,
+  onEdit,
+  onMoveUp,
+  onMoveDown,
+  onAskRemove,
+  isConfirmingRemove,
+  onConfirmRemove,
+  onCancelRemove,
+}) {
+  const isDone = task.status === 'Completed';
+  const displayTitle = formatDisplayTitle(task.title, task.subject);
+
+  return (
+    <div className={`sched-task${isDone ? ' is-completed' : ''}`}>
+      <button
+        type="button"
+        className={`sched-check-btn${isDone ? ' is-done' : ''}`}
+        aria-label={isDone ? `Mark ${task.title} as pending` : `Mark ${task.title} as completed`}
+        aria-pressed={isDone}
+        onClick={onToggleComplete}
+        title={isDone ? 'Completed (click to reopen)' : 'Mark completed'}
+      >
+        ✓
+      </button>
+
+      <div className="sched-task-body">
+        <div className="sched-task-meta">
+          {showLearnerChip && learner && (
+            <span className="sched-inline-learner">
+              <Avatar value={learner.avatar} />
+              <span>{learner.nickname}</span>
+            </span>
+          )}
+          <span className="sched-subject-tag">{task.subject || 'General'}</span>
+          <span>{task.minutes || 25}m</span>
+        </div>
+
+        <Link to={`/parent/tasks/${task.id}`} className="sched-task-title" title={task.title}>
+          {displayTitle}
+        </Link>
+
+        <div className="sched-task-footer">
+          <div>
+            <label className="sr-only" htmlFor={`sched-status-${task.id}`}>
+              Status for {task.title}
+            </label>
+            <select
+              id={`sched-status-${task.id}`}
+              className={`sched-status-select ${statusClassName(task.status)}`}
+              value={task.status}
+              onChange={e => onChangeStatus(e.target.value)}
+            >
+              {STATUS_OPTIONS.map(opt => (
+                <option key={opt} value={opt} disabled={opt === 'Submitted'}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sched-row-tools">
+            <button type="button" className="sched-icon-btn" onClick={onEdit} title="Edit task">
+              Edit
+            </button>
+            <button
+              type="button"
+              className="sched-icon-btn"
+              disabled={!canMoveUp}
+              aria-label={`Move ${task.title} up`}
+              onClick={onMoveUp}
+              title="Move up"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className="sched-icon-btn"
+              disabled={!canMoveDown}
+              aria-label={`Move ${task.title} down`}
+              onClick={onMoveDown}
+              title="Move down"
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              className="sched-icon-btn is-danger"
+              aria-label={`Remove ${task.title}`}
+              onClick={onAskRemove}
+              title="Remove task"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        {isConfirmingRemove && (
+          <div className="sched-delete-confirm" role="alert">
+            <span>Remove this task?</span>
+            <Button variant="danger" onClick={onConfirmRemove} style={{ minHeight: '28px', padding: '0 10px', fontSize: '12px' }}>
+              Remove
+            </Button>
+            <Button variant="ghost" onClick={onCancelRemove} style={{ minHeight: '28px', padding: '0 10px', fontSize: '12px' }}>
+              Keep
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function Schedule() {
-  const { data, student, dispatch, forcePullFromCloud, forcePushToCloud, remoteSyncStatus } = useClassroom();
+  const { data, student, dispatch, forcePullFromCloud, forcePushToCloud } = useClassroom();
   const students = data.students || [];
+  const todayIso = localDate();
 
   // View state: 'all' for Master Schedule, or specific studentId
   const [selectedLearnerId, setSelectedLearnerId] = useState('all');
-  const [masterLayout, setMasterLayout] = useState('columns'); // 'columns' (swimlanes) or 'timeline'
+  const [viewMode, setViewMode] = useState('day'); // 'day' | 'learner' | 'list'
 
-  // When activeStudentId changes externally and we are viewing a specific learner, follow along
   useEffect(() => {
     if (data.activeStudentId && selectedLearnerId !== 'all') {
       setSelectedLearnerId(data.activeStudentId);
     }
   }, [data.activeStudentId]);
 
-  // Filters
   const allWeeks = useMemo(() => {
-    return [...new Set(data.tasks.map(t => t.week))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return [...new Set(data.tasks.map(t => t.week).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true })
+    );
   }, [data.tasks]);
 
   const [filterWeek, setFilterWeek] = useState(() => defaultScheduleWeek(data.tasks));
+  const [filterDay, setFilterDay] = useState('All');
   const [filterSubject, setFilterSubject] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
 
-  // Task editing
+  useEffect(() => {
+    setFilterDay('All');
+  }, [filterWeek]);
+
+  // Task editing & cloud modals
   const [editing, setEditing] = useState(null);
   const [targetStudentId, setTargetStudentId] = useState(student?.id || students[0]?.id || 'all');
   const [form, setForm] = useState(() => ({ ...blank, minutes: getClassroomSettings(data).defaultTaskMinutes }));
@@ -45,22 +184,17 @@ export default function Schedule() {
   const [remove, setRemove] = useState(null);
   const [syncLoading, setSyncLoading] = useState(false);
   const [showSyncModal, setShowSyncModal] = useState(false);
-
-  // Matriculation modal target
   const [matriculatingStudent, setMatriculatingStudent] = useState(null);
 
   const input = useRef(null);
 
-  // Student quick lookup
   const studentMap = useMemo(() => {
     const map = new Map();
-    students.forEach((s, idx) => {
-      map.set(s.id, { ...s, index: idx });
-    });
+    students.forEach((s, idx) => map.set(s.id, { ...s, index: idx }));
     return map;
   }, [students]);
 
-  // Tasks filtered by learner selection
+  // Scope by selected learner (supports learning-center slug fallback)
   const scopedTasks = useMemo(() => {
     if (selectedLearnerId === 'all') return data.tasks;
     const cur = studentMap.get(selectedLearnerId);
@@ -68,26 +202,58 @@ export default function Schedule() {
     return data.tasks.filter(t => t.studentId === selectedLearnerId || (nickSlug && t.studentId === nickSlug));
   }, [data.tasks, selectedLearnerId, studentMap]);
 
-  // Tasks filtered by all active controls
+  // Scope by active Week
+  const weekScopedTasks = useMemo(() => {
+    if (filterWeek === 'All') return scopedTasks;
+    return scopedTasks.filter(t => t.week === filterWeek);
+  }, [scopedTasks, filterWeek]);
+
+  // Day pills available in the current week + learner scope
+  const dayOptions = useMemo(() => {
+    return groupTasksByDay(weekScopedTasks, todayIso);
+  }, [weekScopedTasks, todayIso]);
+
+  // Subject options derived dynamically from tasks in scope
+  const subjectOptions = useMemo(() => {
+    return [...new Set(weekScopedTasks.map(t => t.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  }, [weekScopedTasks]);
+
+  // Final filtered task list
   const visibleTasks = useMemo(() => {
-    return scopedTasks.filter(t => {
-      if (filterWeek !== 'All' && t.week !== filterWeek) return false;
+    return weekScopedTasks.filter(t => {
+      if (filterDay !== 'All') {
+        const key = formatDayMeta(t.due, todayIso).key;
+        if (key !== filterDay) return false;
+      }
       if (filterSubject !== 'All' && t.subject !== filterSubject) return false;
       if (filterStatus !== 'All' && t.status !== filterStatus) return false;
       return true;
     });
-  }, [scopedTasks, filterWeek, filterSubject, filterStatus]);
+  }, [weekScopedTasks, filterDay, filterSubject, filterStatus, todayIso]);
 
-  // Summary Metrics
+  // Scoped metrics reflect current week/learner selection
   const metrics = useMemo(() => {
-    const total = scopedTasks.length;
-    const completed = scopedTasks.filter(t => t.status === 'Completed').length;
-    const inProgress = scopedTasks.filter(t => t.status === 'In Progress').length;
-    const submitted = scopedTasks.filter(t => t.status === 'Submitted').length;
-    const pending = scopedTasks.filter(t => t.status === 'Pending').length;
+    const total = weekScopedTasks.length;
+    const completed = weekScopedTasks.filter(t => t.status === 'Completed').length;
+    const inProgress = weekScopedTasks.filter(t => t.status === 'In Progress').length;
+    const submitted = weekScopedTasks.filter(t => t.status === 'Submitted').length;
     const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-    return { total, completed, inProgress, submitted, pending, percent };
-  }, [scopedTasks]);
+    return { total, completed, inProgress, submitted, percent };
+  }, [weekScopedTasks]);
+
+  const weekIndex = allWeeks.indexOf(filterWeek);
+
+  function stepWeek(delta) {
+    if (!allWeeks.length) return;
+    if (filterWeek === 'All') {
+      setFilterWeek(delta > 0 ? allWeeks[0] : allWeeks[allWeeks.length - 1]);
+      return;
+    }
+    const nextIdx = weekIndex + delta;
+    if (nextIdx >= 0 && nextIdx < allWeeks.length) {
+      setFilterWeek(allWeeks[nextIdx]);
+    }
+  }
 
   async function handlePull() {
     if (!isAuthenticated()) {
@@ -96,12 +262,12 @@ export default function Schedule() {
     }
     setSyncLoading(true);
     setError('');
-    setMessage('Pulling latest classroom from Cloudflare D1...');
+    setMessage('Pulling latest classroom from Cloudflare D1…');
     try {
       const res = await forcePullFromCloud();
-      setMessage(`Classroom updated! Successfully pulled ${res.count} learner${res.count === 1 ? '' : 's'} and latest work from cloud.`);
+      setMessage(`Classroom updated — pulled ${res.count} learner${res.count === 1 ? '' : 's'} from cloud.`);
     } catch (err) {
-      setError(err.message || 'Failed to pull from cloud. Make sure you are signed in on this computer.');
+      setError(err.message || 'Failed to pull from cloud.');
     } finally {
       setSyncLoading(false);
     }
@@ -114,12 +280,12 @@ export default function Schedule() {
     }
     setSyncLoading(true);
     setError('');
-    setMessage('Uploading classroom to Cloudflare D1...');
+    setMessage('Uploading classroom to Cloudflare D1…');
     try {
       const res = await forcePushToCloud();
-      setMessage(`Cloud sync complete! Uploaded ${res.count} learner${res.count === 1 ? '' : 's'} to Cloudflare.`);
+      setMessage(`Cloud sync complete — uploaded ${res.count} learner${res.count === 1 ? '' : 's'}.`);
     } catch (err) {
-      setError(err.message || 'Failed to push to cloud. Make sure you are signed in on this computer.');
+      setError(err.message || 'Failed to push to cloud.');
     } finally {
       setSyncLoading(false);
     }
@@ -213,261 +379,318 @@ export default function Schedule() {
     }
   }
 
+  function openNewTaskModal(learnerId = null, dueIso = '') {
+    setForm({
+      ...blank,
+      week: filterWeek !== 'All' ? filterWeek : (allWeeks[0] || blank.week),
+      due: dueIso && dueIso !== 'unscheduled' ? dueIso : '',
+      minutes: getClassroomSettings(data).defaultTaskMinutes,
+    });
+    setTargetStudentId(learnerId || (selectedLearnerId === 'all' ? (students[0]?.id || 'all') : selectedLearnerId));
+    setEditing('new');
+  }
+
+  function renderTask(task, idx, list, showLearnerChip = false) {
+    return (
+      <ScheduleTaskRow
+        key={task.id}
+        task={task}
+        showLearnerChip={showLearnerChip}
+        learner={studentMap.get(task.studentId)}
+        canMoveUp={idx > 0 && list[idx - 1].studentId === task.studentId}
+        canMoveDown={idx < list.length - 1 && list[idx + 1].studentId === task.studentId}
+        onToggleComplete={() =>
+          dispatch({
+            type: 'task',
+            id: task.id,
+            patch: { status: task.status === 'Completed' ? 'Pending' : 'Completed' },
+          })
+        }
+        onChangeStatus={nextStatus => dispatch({ type: 'task', id: task.id, patch: { status: nextStatus } })}
+        onEdit={() => {
+          setForm(task);
+          setEditing(task.id);
+        }}
+        onMoveUp={() => dispatch({ type: 'reorder', id: task.id, target: list[idx - 1].id })}
+        onMoveDown={() => dispatch({ type: 'reorder', id: task.id, target: list[idx + 1].id })}
+        onAskRemove={() => setRemove(task.id)}
+        isConfirmingRemove={remove === task.id}
+        onConfirmRemove={() => {
+          dispatch({ type: 'delete-task', id: task.id });
+          setRemove(null);
+        }}
+        onCancelRemove={() => setRemove(null)}
+      />
+    );
+  }
+
   if (!students.length) {
     return (
-      <div className="page-stack">
+      <div className="page-stack schedule-page">
         <PageHeader
           eyebrow="Teaching / Master Plan"
           title="Master Schedule"
-          description="Coordinate learning for all your students in one workspace."
+          description="Coordinate daily lessons across every learner in one calm view."
           actions={
             <div className="button-row">
               <Button type="button" variant="brand" onClick={handlePull} disabled={syncLoading}>
-                {syncLoading ? 'Syncing...' : '⬇️ Pull Cloud'}
+                {syncLoading ? 'Syncing…' : '☁️ Pull Cloud'}
               </Button>
               <Button type="button" variant="secondary" onClick={() => setShowSyncModal(true)}>
-                ☁️ Cloud Sync
+                Cloud Sync
               </Button>
             </div>
           }
         />
         {message && <p className="notice success" role="status">{message}</p>}
         {error && <p className="notice" role="alert">{error}</p>}
-        <Card className="page-stack" style={{ border: '1px dashed var(--border-panel)', padding: '24px', background: 'var(--surface-subtle, #f8faff)' }}>
-          <div className="panel-heading">
-            <div>
-              <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Sync your classroom from another device</h2>
-              <p className="muted" style={{ margin: '4px 0 0' }}>
-                Already created learners or lessons on your other computer? Pull them down immediately from Cloudflare D1.
-              </p>
-            </div>
-            <div className="button-row">
-              <Button type="button" variant="brand" onClick={handlePull} disabled={syncLoading}>
-                {syncLoading ? 'Syncing...' : '⬇️ Pull from Cloud'}
-              </Button>
-              <Button type="button" variant="secondary" onClick={() => setShowSyncModal(true)}>
-                ☁️ Connect Cloud Account
-              </Button>
-            </div>
-          </div>
-        </Card>
         <NeedsLearner />
         {showSyncModal && <CloudSyncModal onClose={() => setShowSyncModal(false)} />}
       </div>
     );
   }
 
+  const dayGroups = useMemo(() => groupTasksByDay(visibleTasks, todayIso), [visibleTasks, todayIso]);
+
   return (
-    <div className="page-stack">
-      {/* 1. Page Header */}
+    <div className="page-stack schedule-page">
+      {/* 1. Focused Page Header */}
       <PageHeader
         eyebrow="Teaching / Master Plan"
         title={selectedLearnerId === 'all' ? 'Master Schedule' : `${studentMap.get(selectedLearnerId)?.nickname}’s Schedule`}
         description={
           selectedLearnerId === 'all'
-            ? `Unified master schedule for all ${students.length} learners across grade tracks.`
-            : `Individual weekly plan for Grade ${studentMap.get(selectedLearnerId)?.grade || 'K'}.`
+            ? `Daily and weekly pacing for ${students.length} learners · ${formatWeekLabel(filterWeek) || 'All Weeks'}.`
+            : `Grade ${studentMap.get(selectedLearnerId)?.grade || 'K'} schedule · ${formatWeekLabel(filterWeek) || 'All Weeks'}.`
         }
         actions={
           <div className="button-row">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handlePull}
-              disabled={syncLoading}
-              title="Download latest students and tasks from Cloudflare D1"
-            >
-              {syncLoading ? 'Syncing...' : '⬇️ Pull Cloud'}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handlePush}
-              disabled={syncLoading}
-              title="Upload local students and tasks to Cloudflare D1"
-            >
-              ⬆️ Push Cloud
-            </Button>
-            <Button
-              variant="brand"
-              onClick={() => {
-                setForm({ ...blank, minutes: getClassroomSettings(data).defaultTaskMinutes });
-                setTargetStudentId(selectedLearnerId === 'all' ? (students[0]?.id || 'all') : selectedLearnerId);
-                setEditing('new');
-              }}
-            >
+            <Button variant="brand" onClick={() => openNewTaskModal()}>
               ＋ Add task
             </Button>
             <Button variant="secondary" to="/parent/curriculum">
-              Choose from curriculum
+              Curriculum
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setShowSyncModal(true)}>
+              ☁️ Sync
             </Button>
           </div>
         }
       />
 
-      {/* 2. Theme-Aligned School Stats Grid */}
+      {/* 2. Weekly Scoped Stats */}
       <div className="stats-grid">
         <Stat
-          label="Learners"
-          value={students.length}
-          detail={`${metrics.total} scheduled lesson${metrics.total === 1 ? '' : 's'}`}
+          label={filterWeek === 'All' ? 'All lessons' : 'This week'}
+          value={metrics.total}
+          detail={`${selectedLearnerId === 'all' ? `${students.length} learners` : studentMap.get(selectedLearnerId)?.nickname}`}
         />
         <Stat
           label="In progress"
           value={metrics.inProgress}
-          detail="Learning underway"
+          detail="Actively underway"
         />
         <Stat
           label="Ready for review"
           value={metrics.submitted}
-          detail={metrics.submitted > 0 ? <Link to="/parent/grading" style={{ color: 'var(--color-cobalt)', fontWeight: 600 }}>Review submissions →</Link> : "All reviewed"}
+          detail={
+            metrics.submitted > 0
+              ? <Link to="/parent/grading" style={{ color: 'var(--color-cobalt)', fontWeight: 600 }}>Grade queue →</Link>
+              : 'All reviewed'
+          }
         />
         <Stat
           label="Completed"
           value={`${metrics.percent}%`}
-          detail={`${metrics.completed} of ${metrics.total} completed`}
+          detail={`${metrics.completed} of ${metrics.total} done`}
         />
       </div>
 
-      {/* 3. Architectural Learner Switcher & Action Bar */}
-      <div className="toolbar" style={{ borderBottom: '1px solid var(--border-panel)', paddingBottom: '16px' }}>
-        <div className="button-row">
-          <Button
-            type="button"
-            variant={selectedLearnerId === 'all' ? 'dark' : 'ghost'}
-            onClick={() => setSelectedLearnerId('all')}
-          >
-            Master Schedule (All) [{data.tasks.length}]
-          </Button>
-
-          {students.map(s => {
-            const isSelected = selectedLearnerId === s.id;
-            const count = data.tasks.filter(t => t.studentId === s.id).length;
-            return (
-              <Button
-                key={s.id}
-                type="button"
-                variant={isSelected ? 'dark' : 'ghost'}
-                onClick={() => {
-                  setSelectedLearnerId(s.id);
-                  dispatch({ type: 'select', id: s.id });
-                }}
-              >
-                <span>{s.avatar || '🦊'}</span>
-                <span>{s.nickname}</span>
-                <small style={{ opacity: 0.8 }}>· Gr {s.grade}</small>
-                <span>[{count}]</span>
-              </Button>
-            );
-          })}
-        </div>
-
-        <div className="button-row">
-          {selectedLearnerId === 'all' && (
-            <>
-              <Button
-                type="button"
-                variant={masterLayout === 'columns' ? 'secondary' : 'ghost'}
-                onClick={() => setMasterLayout('columns')}
-              >
-                Swimlanes
-              </Button>
-              <Button
-                type="button"
-                variant={masterLayout === 'timeline' ? 'secondary' : 'ghost'}
-                onClick={() => setMasterLayout('timeline')}
-              >
-                Timeline
-              </Button>
-            </>
-          )}
-
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handlePull}
-            disabled={syncLoading}
-            title="Download latest students and tasks from Cloudflare D1"
-          >
-            {syncLoading ? 'Syncing...' : '⬇️ Pull Cloud'}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handlePush}
-            disabled={syncLoading}
-            title="Upload local students and tasks to Cloudflare D1"
-          >
-            ⬆️ Push Cloud
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setShowSyncModal(true)}
-            title="Open cloud sync account settings"
-          >
-            ☁️ {isAuthenticated() ? 'Cloud Synced' : 'Connect Cloud'}
-          </Button>
-
-          <Button variant="ghost" onClick={() => input.current.click()}>Import CSV</Button>
-          <Button variant="ghost" disabled={!scopedTasks.length} onClick={exportCsv}>Export CSV</Button>
-          <input ref={input} type="file" accept=".csv" hidden onChange={e => importCsv(e.target.files?.[0])} />
-        </div>
-      </div>
-
-      {/* 4. Filter Toolbar */}
-      <div className="toolbar">
-        <div className="button-row">
-          <label className="inline-field">
-            <span>Week</span>
-            <Select value={filterWeek} onChange={e => setFilterWeek(e.target.value)}>
-              <option value="All">All Weeks</option>
-              {allWeeks.map(w => (
-                <option key={w} value={w}>{w}</option>
-              ))}
-            </Select>
-          </label>
-
-          <label className="inline-field">
-            <span>Subject</span>
-            <Select value={filterSubject} onChange={e => setFilterSubject(e.target.value)}>
-              <option value="All">All Subjects</option>
-              {['Math', 'Language Arts', 'Science', 'Social Studies', 'Technology', 'Bible', 'General'].map(s => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </Select>
-          </label>
-
-          <label className="inline-field">
-            <span>Status</span>
-            <Select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-              <option value="All">All Statuses</option>
-              {['Pending', 'In Progress', 'Submitted', 'Completed', 'Blocked'].map(s => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </Select>
-          </label>
-        </div>
-
-        <p className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          <span>{visibleTasks.length} task{visibleTasks.length === 1 ? '' : 's'}</span>
-          {selectedLearnerId !== 'all' && (
-            <Button
+      {/* 3. Unified Learner + Week + Filter Card */}
+      <div className="sched-control-card">
+        <div className="sched-control-row">
+          <div className="sched-learner-pills" role="group" aria-label="Filter by learner">
+            <button
               type="button"
-              variant="ghost"
-              style={{ padding: '4px 8px', fontSize: '12px' }}
-              onClick={() => setMatriculatingStudent(studentMap.get(selectedLearnerId))}
+              className={`sched-learner-pill is-all${selectedLearnerId === 'all' ? ' is-active' : ''}`}
+              onClick={() => setSelectedLearnerId('all')}
             >
-              Change grade 🎓
-            </Button>
-          )}
-        </p>
+              <span>All learners</span>
+              <span className="sched-pill-meta">
+                {data.tasks.filter(t => filterWeek === 'All' || t.week === filterWeek).length}
+              </span>
+            </button>
+
+            {students.map(s => {
+              const isSelected = selectedLearnerId === s.id;
+              const weekCount = data.tasks.filter(
+                t => t.studentId === s.id && (filterWeek === 'All' || t.week === filterWeek)
+              ).length;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`sched-learner-pill${isSelected ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setSelectedLearnerId(s.id);
+                    dispatch({ type: 'select', id: s.id });
+                  }}
+                >
+                  <Avatar value={s.avatar} className="sched-pill-avatar" />
+                  <span>{s.nickname}</span>
+                  <span className="sched-pill-meta">
+                    {s.grade === 'K' ? 'K' : `G${s.grade}`} · {weekCount}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="sched-view-switch" role="tablist" aria-label="Schedule layout">
+            {[
+              { id: 'day', label: 'By Day' },
+              { id: 'learner', label: 'By Learner' },
+              { id: 'list', label: 'List' },
+            ].map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={viewMode === tab.id}
+                className={`sched-view-tab${viewMode === tab.id ? ' is-active' : ''}`}
+                onClick={() => setViewMode(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="sched-control-row">
+          <div className="sched-week-group">
+            <div className="sched-week-nav">
+              <button
+                type="button"
+                className="sched-step-btn"
+                aria-label="Previous week"
+                title="Previous week"
+                disabled={!allWeeks.length || (filterWeek !== 'All' && weekIndex <= 0)}
+                onClick={() => stepWeek(-1)}
+              >
+                ‹
+              </button>
+              <Select
+                aria-label="Filter by week"
+                className="sched-filter-select sched-week-select"
+                value={filterWeek}
+                onChange={e => setFilterWeek(e.target.value)}
+              >
+                <option value="All">All Weeks</option>
+                {allWeeks.map(w => (
+                  <option key={w} value={w}>{formatWeekLabel(w)}</option>
+                ))}
+              </Select>
+              <button
+                type="button"
+                className="sched-step-btn"
+                aria-label="Next week"
+                title="Next week"
+                disabled={!allWeeks.length || (filterWeek !== 'All' && weekIndex >= allWeeks.length - 1)}
+                onClick={() => stepWeek(1)}
+              >
+                ›
+              </button>
+            </div>
+
+            <Select
+              aria-label="Filter by subject"
+              className="sched-filter-select"
+              value={filterSubject}
+              onChange={e => setFilterSubject(e.target.value)}
+            >
+              <option value="All">All Subjects</option>
+              {subjectOptions.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </Select>
+
+            <Select
+              aria-label="Filter by status"
+              className="sched-filter-select"
+              value={filterStatus}
+              onChange={e => setFilterStatus(e.target.value)}
+            >
+              <option value="All">All Statuses</option>
+              {STATUS_OPTIONS.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="sched-utility-actions">
+            {selectedLearnerId !== 'all' && (
+              <button
+                type="button"
+                className="sched-utility-btn"
+                onClick={() => setMatriculatingStudent(studentMap.get(selectedLearnerId))}
+              >
+                Change grade 🎓
+              </button>
+            )}
+            <button type="button" className="sched-utility-btn" onClick={handlePull} disabled={syncLoading} title="Pull latest from Cloudflare">
+              {syncLoading ? 'Syncing…' : '↓ Pull'}
+            </button>
+            <button type="button" className="sched-utility-btn" onClick={handlePush} disabled={syncLoading} title="Push local changes to Cloudflare">
+              ↑ Push
+            </button>
+            <button type="button" className="sched-utility-btn" onClick={() => input.current.click()}>
+              Import CSV
+            </button>
+            <button type="button" className="sched-utility-btn" disabled={!scopedTasks.length} onClick={exportCsv}>
+              Export CSV
+            </button>
+            <input ref={input} type="file" accept=".csv" hidden onChange={e => importCsv(e.target.files?.[0])} />
+          </div>
+        </div>
       </div>
+
+      {/* Interactive Day Pills */}
+      {dayOptions.length > 0 && (
+        <div className="sched-day-strip">
+          <div className="sched-day-pills" role="group" aria-label="Filter by day">
+            <button
+              type="button"
+              className={`sched-day-pill${filterDay === 'All' ? ' is-active' : ''}`}
+              onClick={() => setFilterDay('All')}
+            >
+              <span>{filterWeek === 'All' ? 'All Days' : 'All Week'}</span>
+              <span className="sched-pill-meta">{weekScopedTasks.length}</span>
+            </button>
+
+            {dayOptions.map(day => (
+              <button
+                key={day.key}
+                type="button"
+                className={`sched-day-pill${filterDay === day.key ? ' is-active' : ''}`}
+                onClick={() => setFilterDay(day.key)}
+              >
+                {day.isToday && <span className="sched-today-dot" aria-hidden="true" />}
+                <span>{day.pillLabel}</span>
+                <span className="sched-pill-meta">{day.tasks.length}</span>
+              </button>
+            ))}
+          </div>
+
+          <span className="sched-count-meta">
+            Showing {visibleTasks.length} task{visibleTasks.length === 1 ? '' : 's'}
+          </span>
+        </div>
+      )}
 
       {message && <p className="notice success" role="status">{message}</p>}
       {error && <p className="notice" role="alert">{error}</p>}
 
-      {/* 5. Add / Edit Task Modal Form */}
+      {/* Add / Edit Task Form */}
       {editing && (
         <Card as="form" className="page-stack" onSubmit={save}>
           <div className="panel-heading">
@@ -482,7 +705,7 @@ export default function Schedule() {
                 <option value="all">Assign to all {students.length} learners</option>
                 {students.map(s => (
                   <option key={s.id} value={s.id}>
-                    {s.avatar} {s.nickname} (Grade {s.grade})
+                    {s.nickname} ({s.grade === 'K' ? 'Kindergarten' : `Grade ${s.grade}`})
                   </option>
                 ))}
               </Select>
@@ -504,7 +727,7 @@ export default function Schedule() {
             <label>
               Subject
               <Select value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })}>
-                {[...new Set(['Math', 'Language Arts', 'Science', 'Social Studies', 'Technology', 'Bible', 'General', form.subject])].map(s => (
+                {[...new Set(['Math', 'Language Arts', 'Science', 'Social Studies', 'Technology', 'Bible', 'Chess', 'STEM', 'General', form.subject])].map(s => (
                   <option key={s} value={s}>{s}</option>
                 ))}
               </Select>
@@ -542,199 +765,160 @@ export default function Schedule() {
         </Card>
       )}
 
-      {/* 6. Main Schedule Presentation */}
+      {/* 4. Main Schedule Views */}
       {!visibleTasks.length ? (
         <EmptyState
-          title="Space for something good"
-          description="Add a task or choose an assignment from the curriculum."
+          title="No lessons match this filter"
+          description="Try selecting All Week, switching filters, or adding a new task."
         />
-      ) : selectedLearnerId === 'all' && masterLayout === 'columns' ? (
-        /* Parallel Swimlanes: Clean architectural columns per student */
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(auto-fit, minmax(${Math.min(340, Math.floor(100 / Math.max(1, students.length)))}px, 1fr))`,
-            gap: '20px',
-            alignItems: 'start',
-          }}
-        >
-          {students.map(learner => {
-            const learnerTasks = visibleTasks.filter(t => t.studentId === learner.id);
-            const doneCount = learnerTasks.filter(t => t.status === 'Completed').length;
+      ) : viewMode === 'day' ? (
+        /* BY DAY: Succinct day cards; parallel student columns when viewing all learners */
+        <div className="sched-days-stack">
+          {dayGroups.map(day => {
+            const doneCount = day.tasks.filter(t => t.status === 'Completed').length;
+            const pct = day.tasks.length ? Math.round((doneCount / day.tasks.length) * 100) : 0;
+            const displayedLearners = selectedLearnerId === 'all'
+              ? students
+              : students.filter(s => s.id === selectedLearnerId);
 
             return (
-              <Card as="section" key={learner.id} style={{ padding: 0 }}>
-                {/* Column Header */}
-                <div
-                  className="panel-heading"
-                  style={{
-                    padding: '16px 20px',
-                    margin: 0,
-                    background: 'var(--surface-muted)',
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '20px' }}>{learner.avatar || '🦊'}</span>
-                      <h2>{learner.nickname}</h2>
-                      <span className="muted">· Grade {learner.grade}</span>
-                    </div>
-                    <small className="muted">{doneCount} of {learnerTasks.length} tasks completed</small>
+              <section key={day.key} className="sched-day-card">
+                <div className="sched-day-head">
+                  <div className="sched-day-title-wrap">
+                    <h2>{day.fullLabel}</h2>
+                    {day.isToday && <span className="sched-today-badge">Today</span>}
                   </div>
-
-                  <div className="button-row">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      style={{ padding: '4px 8px', fontSize: '12px' }}
-                      onClick={() => setMatriculatingStudent(learner)}
-                    >
-                      🎓 Grade
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      style={{ padding: '4px 8px', fontSize: '12px' }}
-                      onClick={() => {
-                        setForm({ ...blank, minutes: getClassroomSettings(data).defaultTaskMinutes });
-                        setTargetStudentId(learner.id);
-                        setEditing('new');
-                      }}
-                    >
-                      ＋ Add
-                    </Button>
+                  <div className="sched-day-progress">
+                    <span>{doneCount} / {day.tasks.length} done</span>
+                    <div className="sched-progress-bar" aria-hidden="true">
+                      <div className="sched-progress-fill" style={{ width: `${pct}%` }} />
+                    </div>
                   </div>
                 </div>
 
-                {/* Tasks List */}
-                <div style={{ padding: '0 20px' }}>
-                  {!learnerTasks.length ? (
-                    <p className="muted" style={{ padding: '30px 0', textAlign: 'center' }}>
-                      No tasks scheduled for this week.
-                    </p>
-                  ) : (
-                    learnerTasks.map((t, idx, list) => (
-                      <div className="schedule-task" key={t.id}>
-                        <div className="schedule-task-main">
-                          <small>{t.subject} · {t.week}{t.due ? ` · Due ${t.due}` : ''} · {t.minutes || 25} min</small>
-                          <Link to={`/parent/tasks/${t.id}`}>
-                            <h3>{t.title}</h3>
-                          </Link>
-                          <Status value={t.status} />
-                        </div>
-
-                        <div className="button-row">
-                          <label className="sr-only" htmlFor={`status-${t.id}`}>Status for {t.title}</label>
-                          <Select
-                            id={`status-${t.id}`}
-                            value={t.status}
-                            onChange={e => dispatch({ type: 'task', id: t.id, patch: { status: e.target.value } })}
-                            style={{ height: '36px', minHeight: '36px', fontSize: '13px' }}
-                          >
-                            {['Pending', 'In Progress', 'Submitted', 'Completed', 'Blocked'].map(s => (
-                              <option key={s} disabled={s === 'Submitted'}>{s}</option>
-                            ))}
-                          </Select>
-                          <Button variant="ghost" onClick={() => { setForm(t); setEditing(t.id); }}>Edit</Button>
-                          <Button variant="ghost" disabled={idx === 0} aria-label={`Move ${t.title} up`} onClick={() => dispatch({ type: 'reorder', id: t.id, target: list[idx - 1].id })}>↑</Button>
-                          <Button variant="ghost" disabled={idx === list.length - 1} aria-label={`Move ${t.title} down`} onClick={() => dispatch({ type: 'reorder', id: t.id, target: list[idx + 1].id })}>↓</Button>
-                          <Button variant="danger" aria-label={`Remove ${t.title}`} onClick={() => setRemove(t.id)}>Remove</Button>
-                        </div>
-
-                        {remove === t.id && (
-                          <div className="notice" style={{ width: '100%', marginTop: '8px' }}>
-                            Remove this task and its saved work?{' '}
-                            <Button variant="danger" onClick={() => { dispatch({ type: 'delete-task', id: t.id }); setRemove(null); }}>
-                              Yes, remove
-                            </Button>{' '}
-                            <Button variant="ghost" onClick={() => setRemove(null)}>Keep task</Button>
+                <div
+                  className="sched-day-grid"
+                  style={{ '--learner-cols': Math.max(1, displayedLearners.length) }}
+                >
+                  {displayedLearners.map(learner => {
+                    const colTasks = day.tasks.filter(t => t.studentId === learner.id);
+                    return (
+                      <div key={learner.id} className="sched-day-col">
+                        {selectedLearnerId === 'all' && (
+                          <div className="sched-day-col-head">
+                            <div className="sched-day-col-student">
+                              <Avatar value={learner.avatar} className="sched-col-avatar" />
+                              <strong>{learner.nickname}</strong>
+                              <span className="sched-grade-chip">
+                                {learner.grade === 'K' ? 'K' : `G${learner.grade}`}
+                              </span>
+                            </div>
+                            <div className="sched-day-col-actions">
+                              <span className="sched-day-col-count">{colTasks.length}</span>
+                              <button
+                                type="button"
+                                className="sched-mini-add"
+                                title={`Add ${day.pillLabel} task for ${learner.nickname}`}
+                                aria-label={`Add ${day.pillLabel} task for ${learner.nickname}`}
+                                onClick={() => openNewTaskModal(learner.id, day.key)}
+                              >
+                                +
+                              </button>
+                            </div>
                           </div>
                         )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      ) : (
-        /* Timeline View: Unified schedule grouped by week */
-        allWeeks
-          .filter(w => filterWeek === 'All' || w === filterWeek)
-          .map(w => {
-            const weekTasks = visibleTasks.filter(t => t.week === w);
-            if (!weekTasks.length) return null;
 
-            return (
-              <Card as="section" key={w}>
-                <div className="panel-heading">
-                  <div>
-                    <h2>{w}</h2>
-                    <span className="muted">{weekTasks.length} tasks scheduled</span>
-                  </div>
-                  <span className="muted">
-                    {weekTasks.filter(t => t.status === 'Completed').length} of {weekTasks.length} completed
-                  </span>
-                </div>
-
-                <div className="task-list">
-                  {weekTasks.map((t, idx, list) => {
-                    const assignedStudent = studentMap.get(t.studentId);
-                    return (
-                      <div className="schedule-task" key={t.id}>
-                        <div className="schedule-task-main">
-                          <small>
-                            {selectedLearnerId === 'all' && assignedStudent && (
-                              <strong style={{ color: 'var(--color-ink)', marginRight: '6px' }}>
-                                {assignedStudent.avatar} {assignedStudent.nickname} (Gr {assignedStudent.grade}) ·
-                              </strong>
-                            )}
-                            {t.subject}{t.due ? ` · Due ${t.due}` : ''} · {t.minutes || 25} min
-                          </small>
-                          <Link to={`/parent/tasks/${t.id}`}>
-                            <h3>{t.title}</h3>
-                          </Link>
-                          <Status value={t.status} />
-                        </div>
-
-                        <div className="button-row">
-                          <label className="sr-only" htmlFor={`timeline-status-${t.id}`}>Status for {t.title}</label>
-                          <Select
-                            id={`timeline-status-${t.id}`}
-                            value={t.status}
-                            onChange={e => dispatch({ type: 'task', id: t.id, patch: { status: e.target.value } })}
-                            style={{ height: '36px', minHeight: '36px', fontSize: '13px' }}
-                          >
-                            {['Pending', 'In Progress', 'Submitted', 'Completed', 'Blocked'].map(s => (
-                              <option key={s} disabled={s === 'Submitted'}>{s}</option>
-                            ))}
-                          </Select>
-                          <Button variant="ghost" onClick={() => { setForm(t); setEditing(t.id); }}>Edit</Button>
-                          <Button variant="ghost" disabled={idx === 0 || list[idx - 1].studentId !== t.studentId} aria-label={`Move ${t.title} up`} onClick={() => dispatch({ type: 'reorder', id: t.id, target: list[idx - 1].id })}>↑</Button>
-                          <Button variant="ghost" disabled={idx === list.length - 1 || list[idx + 1].studentId !== t.studentId} aria-label={`Move ${t.title} down`} onClick={() => dispatch({ type: 'reorder', id: t.id, target: list[idx + 1].id })}>↓</Button>
-                          <Button variant="danger" aria-label={`Remove ${t.title}`} onClick={() => setRemove(t.id)}>Remove</Button>
-                        </div>
-
-                        {remove === t.id && (
-                          <div className="notice" style={{ width: '100%', marginTop: '8px' }}>
-                            Remove this task and its saved work?{' '}
-                            <Button variant="danger" onClick={() => { dispatch({ type: 'delete-task', id: t.id }); setRemove(null); }}>
-                              Yes, remove
-                            </Button>{' '}
-                            <Button variant="ghost" onClick={() => setRemove(null)}>Keep task</Button>
+                        {!colTasks.length ? (
+                          <p className="sched-empty-col">No lessons on {day.shortWeekday}</p>
+                        ) : (
+                          <div className="sched-task-list">
+                            {colTasks.map((t, idx, list) => renderTask(t, idx, list, false))}
                           </div>
                         )}
                       </div>
                     );
                   })}
                 </div>
-              </Card>
+              </section>
             );
-          })
+          })}
+        </div>
+      ) : viewMode === 'learner' ? (
+        /* BY LEARNER: Columns per learner, grouped cleanly by day internally */
+        <div className="sched-learner-grid">
+          {(selectedLearnerId === 'all' ? students : students.filter(s => s.id === selectedLearnerId)).map(learner => {
+            const learnerTasks = visibleTasks.filter(t => t.studentId === learner.id);
+            const doneCount = learnerTasks.filter(t => t.status === 'Completed').length;
+            const learnerDays = groupTasksByDay(learnerTasks, todayIso);
+
+            return (
+              <section key={learner.id} className="sched-learner-card">
+                <div className="sched-learner-head">
+                  <div className="sched-learner-title">
+                    <Avatar value={learner.avatar} className="sched-learner-avatar-lg" />
+                    <div>
+                      <h2>{learner.nickname}</h2>
+                      <span className="sched-learner-sub">
+                        {learner.grade === 'K' ? 'Kindergarten' : `Grade ${learner.grade}`} · {doneCount} of {learnerTasks.length} done
+                      </span>
+                    </div>
+                  </div>
+                  <div className="button-row">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      style={{ minHeight: '32px', padding: '0 8px', fontSize: '12px' }}
+                      onClick={() => openNewTaskModal(learner.id)}
+                    >
+                      ＋ Add
+                    </Button>
+                  </div>
+                </div>
+
+                {!learnerTasks.length ? (
+                  <p className="sched-empty-col">No tasks match the active filter.</p>
+                ) : (
+                  learnerDays.map(day => (
+                    <div key={day.key}>
+                      <div className="sched-day-subband">
+                        <span>{day.fullLabel}{day.isToday ? ' · Today' : ''}</span>
+                        <span>{day.tasks.length}</span>
+                      </div>
+                      <div className="sched-task-list">
+                        {day.tasks.map((t, idx, list) => renderTask(t, idx, list, false))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        /* LIST VIEW: Clean unified chronological list grouped by day with inline learner pills */
+        <div className="sched-days-stack">
+          {dayGroups.map(day => {
+            const doneCount = day.tasks.filter(t => t.status === 'Completed').length;
+            return (
+              <section key={day.key} className="sched-day-card">
+                <div className="sched-day-head">
+                  <div className="sched-day-title-wrap">
+                    <h2>{day.fullLabel}</h2>
+                    {day.isToday && <span className="sched-today-badge">Today</span>}
+                  </div>
+                  <span className="sched-day-progress">
+                    {doneCount} / {day.tasks.length} done
+                  </span>
+                </div>
+                <div className="sched-task-list">
+                  {day.tasks.map((t, idx, list) => renderTask(t, idx, list, selectedLearnerId === 'all'))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       )}
 
-      {/* Matriculation Modal */}
       {matriculatingStudent && (
         <MatriculationModal
           student={matriculatingStudent}
@@ -742,7 +926,6 @@ export default function Schedule() {
         />
       )}
 
-      {/* Cloud Sync Modal */}
       {showSyncModal && (
         <CloudSyncModal
           onClose={() => setShowSyncModal(false)}

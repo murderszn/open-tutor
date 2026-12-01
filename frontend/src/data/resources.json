@@ -619,5 +619,32 @@
     "type": "guide",
     "path": "resources/economic-choices-and-indicators-9-12.md",
     "summary": "Compare trade-offs and interpret what changes in economic indicators can show."
+  },
+  {
+    "id": "r070",
+    "title": "Parent Guide: Getting Started with Open Education",
+    "subject": "Parenting & Planning",
+    "grades": "K-12",
+    "type": "guide",
+    "path": "resources/parent-guide-open-education.md",
+    "summary": "Launch a personalized open-education routine combining core academics, interest-led projects, and lightweight documentation for K–12 families."
+  },
+  {
+    "id": "r071",
+    "title": "Parent Guide: State ESAs, Microgrants, and Flexible Programs",
+    "subject": "Parenting & Planning",
+    "grades": "K-12",
+    "type": "guide",
+    "path": "resources/parent-guide-state-funding-and-esas.md",
+    "summary": "Understand state ESAs, microgrants, and flexible public programs like OpenEd, plus the learning logs and portfolio habits K–12 families need to stay organized."
+  },
+  {
+    "id": "r072",
+    "title": "Parent Guide: Choosing Curriculum and Building a Calm Weekly Rhythm",
+    "subject": "Parenting & Planning",
+    "grades": "K-12",
+    "type": "guide",
+    "path": "resources/parent-guide-weekly-rhythm-and-curriculum.md",
+    "summary": "Choose a focused 3-anchor curriculum and run a calm 4-day + Flex-Friday weekly rhythm with age-matched reading and Socratic coaching for K–12 learners."
   }
 ]

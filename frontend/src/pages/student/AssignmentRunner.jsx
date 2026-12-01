@@ -7,7 +7,7 @@ import Document from '../../components/Document.jsx';
 import TaskInstructions from '../../components/TaskInstructions.jsx';
 import AssignmentFiles, { AttachmentList } from '../../components/AssignmentFiles.jsx';
 import { EmptyState, PageHeader, Status, Button, Card } from '../../components/AppUI.jsx';
-import { Pomodoro } from '../../components/student/FocusToolBelt.jsx';
+import { FocusTimer } from '../../components/student/FocusToolBelt.jsx';
 
 export default function AssignmentRunner() {
   const { id } = useParams();
@@ -23,6 +23,7 @@ export default function AssignmentRunner() {
   const [saveState, setSaveState] = useState('saved');
   const [conflict, setConflict] = useState(false);
   const [tools, setTools] = useState(false);
+  const [timerOpened, setTimerOpened] = useState(false);
   const [hint, setHint] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const previousSavedText = useRef(persistedText);
@@ -77,8 +78,8 @@ export default function AssignmentRunner() {
   return <div className="page-stack">
     <Link className="back-link" to="/student/today">← My learning plan</Link>
     <PageHeader eyebrow={`${task.subject} / ${task.week}`} title={task.title} description={`About ${task.minutes || 25} minutes${task.due ? ` · Due ${task.due}` : ''}`} actions={<Status value={task.status} />} />
-    <div className="button-row"><Button variant="secondary" onClick={() => setTools(value => !value)} aria-expanded={tools}>Focus timer</Button><Button variant="secondary" onClick={() => setHint(value => !value)} aria-expanded={hint}>Help me get started</Button></div>
-    {tools && <div className="focus-panel"><Pomodoro /></div>}
+    <div className="button-row"><Button variant="secondary" onClick={() => { setTimerOpened(true); setTools(value => !value); }} aria-expanded={tools}>Focus timer</Button><Button variant="secondary" onClick={() => setHint(value => !value)} aria-expanded={hint}>Help me get started</Button></div>
+    {timerOpened && <div className="focus-panel" hidden={!tools}><FocusTimer key={id} /></div>}
     {hint && <div className="notice"><strong>Try these three steps</strong><ol className="list-decimal pl-5 mt-2"><li>Read the instructions and say the goal in your own words.</li><li>Write down what you already know and try one small example.</li><li>Show your educator the exact step where you got stuck.</li></ol></div>}
     <Card as="section">{assignment ? <Document path={assignment.path} /> : <><h2>Your task</h2><TaskInstructions task={task} /></>}</Card>
     {assignment && task.instructions && <Card as="section"><h2>From your educator</h2><TaskInstructions task={task} assignment={assignment} /></Card>}

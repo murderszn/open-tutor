@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, Select, downloadFile } from '../AppUI.jsx';
+import { Button, Card, Select } from '../AppUI.jsx';
 import { convertUnit, formatNumber, fractionOperation, practiceQuestion, UNIT_GROUPS } from '../../lib/studyMath.js';
 
 function Fraction({ numerator, denominator }) {
@@ -45,42 +45,10 @@ export function UnitConverter() {
   }
   return <Card className="tool-body">
     <div className="form-grid"><label>Measurement<Select value={category} onChange={e => changeCategory(e.target.value)}>{Object.entries(UNIT_GROUPS).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</Select></label><label>Amount<input type="number" step="any" value={amount} onChange={e => setAmount(e.target.value)} /></label></div>
-    <div className="converter-units"><label>From<Select value={from} onChange={e => setFrom(e.target.value)}>{Object.entries(units).map(([key, [name]]) => <option key={key} value={key}>{name}</option>)}</Select></label><Button type="button" variant="secondary" aria-label="Swap units" onClick={() => { setFrom(to); setTo(from); }}>⇄</Button><label>To<Select value={to} onChange={e => setTo(e.target.value)}>{Object.entries(units).map(([key, [name]]) => <option key={key} value={key}>{name}</option>)}</Select></label></div>
+    <div className="converter-units"><label>From<Select value={from} onChange={e => setFrom(e.target.value)}>{Object.entries(units).map(([key, [name]]) => <option key={key} value={key}>{name}</option>)}</Select></label><Button type="button" variant="secondary" className="converter-swap" aria-label="Swap units" onClick={() => { setFrom(to); setTo(from); }}>⇄</Button><label>To<Select value={to} onChange={e => setTo(e.target.value)}>{Object.entries(units).map(([key, [name]]) => <option key={key} value={key}>{name}</option>)}</Select></label></div>
     <div className="tool-result" role="status"><span className="section-kicker">Converted amount</span>{error ? <p>{error}</p> : <><strong>{formatNumber(result)} <small>{unitSymbol(to)}</small></strong><p className="muted">{formatNumber(Number(amount))} {unitSymbol(from)} = {formatNumber(result)} {unitSymbol(to)}</p></>}</div>
     <p className="muted">{category === 'temperature' ? 'Temperature scales use different starting points, so conversion uses an offset as well as a scale.' : `Try predicting the answer first. 1 ${unitSymbol(from)} = ${formatNumber(convertUnit(1, category, from, to))} ${unitSymbol(to)}.`}</p>
     <p className="tool-source muted">Volume uses US customary cups and gallons. <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9" target="_blank" rel="noreferrer">Conversion reference ↗</a></p>
-  </Card>;
-}
-
-const DECKS = {
-  vocabulary: { label: 'Word explorer', cards: [['What is a synonym?', 'A word with the same or a similar meaning, such as happy and joyful.'], ['What is an antonym?', 'A word with an opposite meaning, such as hot and cold.'], ['What is a noun?', 'A word that names a person, place, thing, or idea.'], ['What does “infer” mean?', 'Use clues and what you know to reach a conclusion.']] },
-  science: { label: 'Science essentials', cards: [['What do plants use to make food?', 'Light energy, water, and carbon dioxide. This process is photosynthesis.'], ['What are three common states of matter?', 'Solid, liquid, and gas.'], ['What is evaporation?', 'The change of a liquid into a gas.'], ['What is a force?', 'A push or a pull that can change an object’s motion.']] },
-  math: { label: 'Math language', cards: [['What is a denominator?', 'The bottom number of a fraction. It tells how many equal parts make one whole.'], ['What is a perimeter?', 'The distance around a shape.'], ['What is a product?', 'The result of multiplication.'], ['What is a variable?', 'A symbol that represents a number or value.']] },
-  custom: { label: 'My own cards', cards: [] },
-};
-export function Flashcards() {
-  const [deck, setDeck] = useState('vocabulary');
-  const [custom, setCustom] = useState([]);
-  const [index, setIndex] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const [known, setKnown] = useState([]);
-  const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState('');
-  const [message, setMessage] = useState('');
-  const cards = deck === 'custom' ? custom : DECKS[deck].cards;
-  const card = cards[index];
-  function changeDeck(next) { setDeck(next); setIndex(0); setRevealed(false); setKnown([]); setMessage(''); }
-  function move(delta) { setIndex(current => (current + delta + cards.length) % cards.length); setRevealed(false); }
-  function addCard(event) {
-    event.preventDefault();
-    const next = [...custom, [question.trim(), answer.trim()]];
-    setCustom(next); setQuestion(''); setAnswer(''); setIndex(next.length - 1); setRevealed(false); setMessage('Card added. Download your deck to keep a copy.');
-  }
-  return <Card className="tool-body">
-    <div className="toolbar"><label className="inline-field">Choose a deck<Select value={deck} onChange={e => changeDeck(e.target.value)}>{Object.entries(DECKS).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</Select></label><span className="tool-counter">{known.length} / {cards.length} remembered</span></div>
-    {card ? <><div className={`flashcard ${revealed ? 'is-revealed' : ''}`}><span className="section-kicker">{revealed ? 'Answer' : 'Recall before you reveal'}</span><p aria-live="polite">{revealed ? card[1] : card[0]}</p><span className="muted">Card {index + 1} of {cards.length}</span></div><div className="button-row"><Button type="button" onClick={() => setRevealed(value => !value)}>{revealed ? 'Show question' : 'Reveal answer'}</Button><Button type="button" variant="secondary" disabled={!revealed || known.includes(index)} onClick={() => { setKnown(current => [...current, index]); setMessage('Remembered! Keep going.'); }}>I remembered it ✓</Button></div><div className="flashcard-navigation"><Button type="button" variant="ghost" onClick={() => move(-1)}>← Previous</Button><Button type="button" variant="ghost" onClick={() => move(1)}>Next card →</Button></div></> : <p className="notice">Add a question and answer to start your own deck.</p>}
-    {deck === 'custom' && <form className="custom-deck-form" onSubmit={addCard}><h3>Make a card</h3><div className="form-grid"><label>Question<input required maxLength={240} value={question} onChange={e => setQuestion(e.target.value)} /></label><label>Answer<input required maxLength={500} value={answer} onChange={e => setAnswer(e.target.value)} /></label></div><div className="button-row"><Button type="submit" disabled={!question.trim() || !answer.trim() || custom.length >= 50}>Add card</Button><Button type="button" variant="secondary" disabled={!custom.length} onClick={() => downloadFile('my-flashcards.txt', custom.map(([q, a]) => `Question: ${q}\nAnswer: ${a}`).join('\n\n'))}>Download deck ↓</Button></div><p className="muted">Up to 50 cards. Custom cards stay here while you use this page; download them before leaving.</p></form>}
-    <p className="tool-feedback muted" role="status">{message || 'Say your answer out loud, then check it.'}</p>
   </Card>;
 }
 

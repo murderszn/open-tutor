@@ -16,6 +16,95 @@ export function defaultScheduleWeek(tasks, now = new Date()) {
 export function upcomingTasks(tasks, now = new Date()) {
   const today = localDate(now);
   const active = tasks.filter(task => !['Completed', 'Submitted'].includes(task.status));
-  const current = active.filter(task => task.due >= today).sort((a,b) => a.due.localeCompare(b.due));
+  const current = active.filter(task => task.due >= today).sort((a, b) => a.due.localeCompare(b.due));
   return current.length ? current : active;
+}
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function formatWeekLabel(weekStr) {
+  if (typeof weekStr !== 'string') return '';
+  const trimmed = weekStr.trim();
+  const match = /^Week of (\d{4}-\d{2}-\d{2})$/.exec(trimmed);
+  if (!match) return trimmed;
+  const date = new Date(`${match[1]}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return trimmed;
+  const formatted = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+  return `Week of ${formatted}`;
+}
+
+export function formatDayMeta(isoDate, todayIso = localDate()) {
+  const raw = typeof isoDate === 'string' ? isoDate.trim() : '';
+  if (!ISO_DATE_RE.test(raw)) {
+    return {
+      key: 'unscheduled',
+      weekday: 'Flexible',
+      shortWeekday: 'Flex',
+      shortDate: '',
+      pillLabel: 'Flexible',
+      fullLabel: 'Flexible / Unscheduled',
+      isToday: false,
+    };
+  }
+
+  const date = new Date(`${raw}T12:00:00`);
+  if (Number.isNaN(date.getTime())) {
+    return {
+      key: 'unscheduled',
+      weekday: 'Flexible',
+      shortWeekday: 'Flex',
+      shortDate: '',
+      pillLabel: 'Flexible',
+      fullLabel: 'Flexible / Unscheduled',
+      isToday: false,
+    };
+  }
+
+  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(date);
+  const shortWeekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(date);
+  const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(date);
+  const dayNum = date.getDate();
+
+  return {
+    key: raw,
+    weekday,
+    shortWeekday,
+    shortDate,
+    pillLabel: `${shortWeekday} ${dayNum}`,
+    fullLabel: `${weekday}, ${shortDate}`,
+    isToday: raw === todayIso,
+  };
+}
+
+export function groupTasksByDay(tasks = [], todayIso = localDate()) {
+  const buckets = new Map();
+  for (const task of tasks) {
+    const meta = formatDayMeta(task?.due, todayIso);
+    let bucket = buckets.get(meta.key);
+    if (!bucket) {
+      bucket = { ...meta, tasks: [] };
+      buckets.set(meta.key, bucket);
+    }
+    bucket.tasks.push(task);
+  }
+
+  return [...buckets.values()].sort((a, b) => {
+    if (a.key === 'unscheduled' && b.key === 'unscheduled') return 0;
+    if (a.key === 'unscheduled') return 1;
+    if (b.key === 'unscheduled') return -1;
+    return a.key.localeCompare(b.key);
+  });
+}
+
+export function formatDisplayTitle(title, subject) {
+  const raw = typeof title === 'string' ? title.trim() : '';
+  const subj = typeof subject === 'string' ? subject.trim() : '';
+  if (!raw || !subj) return raw;
+
+  const escaped = subj.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = new RegExp(`^${escaped}\\s*(?::|—|-)\\s*(.+)$`, 'i').exec(raw);
+  if (match && match[1].trim()) {
+    return match[1].trim();
+  }
+  return raw;
 }

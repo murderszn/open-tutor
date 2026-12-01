@@ -328,19 +328,6 @@ function Shell({ children }) {
           </Link>
         </div>
 
-        <div className="app-header-center">
-          {activeLearner && <div className={`nav-learner-switcher${studentView ? ' is-student' : ''}`}>
-            <Avatar value={activeLearner.avatar} className="nav-learner-avatar" />
-            {studentView ? <div className="nav-learner-copy"><span className="nav-learner-name">{activeLearner.nickname}</span><span className="nav-learner-grade">{activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}</span></div> : <div className="nav-learner-copy">
-              <span className="nav-learner-grade">{activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}</span>
-              <select aria-label="Active learner" value={data.activeStudentId}
-                onChange={event => dispatchWithPendingGuard({ type: 'select', id: event.target.value }, 'Some work could not be saved. Switch learners and discard its preserved text?')}>
-                {data.students.map(student => <option key={student.id} value={student.id}>{student.nickname}</option>)}
-              </select>
-            </div>}
-          </div>}
-        </div>
-
         <nav className="app-account-links" aria-label="Workspace access">
           <button type="button" onClick={toggleTutor} className={`nav-tutor-button${tutorOpen ? ' is-active' : ''}`}
             aria-label="AI Tutor" aria-expanded={tutorOpen} aria-controls="gemini-tutor-drawer" title="AI Tutor">
@@ -371,6 +358,59 @@ function Shell({ children }) {
           ))}
         </nav>
         <div className="sidebar-bottom">
+          {activeLearner && (
+            <div className={`sidebar-learner-card${studentView ? ' is-student' : ''}`}>
+              {studentView ? (
+                <Link
+                  to="/student/settings"
+                  className="sidebar-learner-link"
+                  aria-label={`${activeLearner.nickname} (${activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}) — My settings`}
+                  title={collapsed ? `${activeLearner.nickname} · ${activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}` : undefined}
+                  onClick={() => closeMenu(false)}
+                >
+                  <Avatar value={activeLearner.avatar} className="sidebar-learner-avatar" />
+                  <span className="sidebar-learner-meta sidebar-label">
+                    <span className="sidebar-learner-name">{activeLearner.nickname}</span>
+                    <span className="sidebar-learner-grade">{activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}</span>
+                  </span>
+                  <span className="sidebar-tooltip" aria-hidden="true">
+                    {activeLearner.nickname} · {activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}
+                  </span>
+                </Link>
+              ) : (
+                <div className="sidebar-learner-switcher">
+                  <button
+                    type="button"
+                    className="sidebar-learner-avatar-btn"
+                    onClick={() => {
+                      if (collapsed && !mobileNavigation) setCollapsed(false);
+                    }}
+                    aria-label={collapsed ? `Switch learner (${activeLearner.nickname})` : `${activeLearner.nickname}`}
+                    title={collapsed ? `${activeLearner.nickname} · ${activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}` : undefined}
+                  >
+                    <Avatar value={activeLearner.avatar} className="sidebar-learner-avatar" />
+                    <span className="sidebar-tooltip" aria-hidden="true">
+                      {activeLearner.nickname} · {activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}
+                    </span>
+                  </button>
+                  <div className="sidebar-learner-meta sidebar-label">
+                    <div className="sidebar-learner-eyebrow">
+                      <span className="sidebar-learner-role">Learner</span>
+                      <span className="sidebar-learner-grade-pill">{activeLearner.grade === 'K' ? 'K' : `G${activeLearner.grade}`}</span>
+                    </div>
+                    <select
+                      className="sidebar-learner-select"
+                      aria-label="Active learner"
+                      value={data.activeStudentId}
+                      onChange={event => dispatchWithPendingGuard({ type: 'select', id: event.target.value }, 'Some work could not be saved. Switch learners and discard its preserved text?')}
+                    >
+                      {data.students.map(student => <option key={student.id} value={student.id}>{student.nickname}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           {navigationLink({ to: studentView ? "/student/settings" : "/settings", label: studentView ? "My settings" : "Classroom settings", icon: "settings" })}
           <button type="button" className="sidebar-collapse-button" onClick={() => setCollapsed((value) => !value)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>

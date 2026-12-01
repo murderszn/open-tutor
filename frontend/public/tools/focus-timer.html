@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#b2f522" />
+  <title>OpenTutor Focus Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "Instrument Serif";
+      src: url("../assets/instrument-serif.ttf") format("truetype");
+      font-display: swap;
+    }
+    /* =====================================================================
+       Tokens. Light paper by default (matches the OpenTutor site), with a
+       "night" theme that follows the system or the toggle.
+       ===================================================================== */
+    :root {
+      color-scheme: light;
+      --bg: #f7f9fc;
+      --ink: #090d18;
+      --muted: #596273;
+      --card: #ffffff;
+      --card-2: #edf1fb;
+      --line: #d6dce5;
+      --dot: rgba(15, 27, 51, 0.09);
+      --wash: 0.14;
+
+      --neon: #b2f522;
+      --on-neon: #090d18;
+      --c-focus: #2146e0;
+      --c-short: #236249;
+      --c-long: #ad741e;
+
+      --face3-a: #ffffff;  --face3-b: #e6ecf6;  --face3-ink: #0f1b33;  --face3-dot: rgba(15, 27, 51, 0.1);
+      --top-a: #f3f6fb;    --top-b: #d5deec;
+
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #090d18; --ink: #eaf0fb; --muted: #a7b4cc;
+        --card: #111b34; --card-2: #16223f; --line: #24324f;
+        --dot: rgba(255, 255, 255, 0.07); --wash: 0.22;
+        --c-focus: #86a4f5;
+        --c-short: #66c7a3;
+        --c-long: #f0b45a;
+        --face3-a: #1b2749; --face3-b: #111b34; --face3-ink: #eaf0fb; --face3-dot: rgba(255, 255, 255, 0.08);
+        --top-a: #2a3860; --top-b: #1a2546;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #090d18; --ink: #eaf0fb; --muted: #a7b4cc;
+      --card: #111b34; --card-2: #16223f; --line: #24324f;
+      --dot: rgba(255, 255, 255, 0.07); --wash: 0.22;
+      --c-focus: #86a4f5;
+      --c-short: #66c7a3;
+      --c-long: #f0b45a;
+      --face3-a: #1b2749; --face3-b: #111b34; --face3-ink: #eaf0fb; --face3-dot: rgba(255, 255, 255, 0.08);
+      --top-a: #2a3860; --top-b: #1a2546;
+    }
+
+    body[data-mode="work"]  { --mode: var(--c-focus); }
+    body[data-mode="short"] { --mode: var(--c-short); }
+    body[data-mode="long"]  { --mode: var(--c-long); }
+    body { --accent: var(--neon); --on-accent: var(--on-neon); }
+
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* =====================================================================
+       Page frame
+       ===================================================================== */
+    .app {
+      min-height: 100svh;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: clamp(16px, 3vw, 32px);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: clamp(20px, 3vw, 40px);
+      background: var(--bg);
+    }
+    .app:fullscreen { max-width: none; overflow: auto; }
+
+    /* Header */
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 600; font-size: 1.3rem; letter-spacing: -0.01em; text-decoration: none; color: inherit; }
+    .brand img { width: 32px; height: 32px; flex: none; object-fit: contain; }
+    .tools { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 40px; height: 40px; display: grid; place-items: center; flex: none;
+      border-radius: 4px; border: 1px solid var(--line); background: var(--card);
+      cursor: pointer; transition: border-color 150ms, transform 150ms;
+    }
+    .icon-btn:hover { border-color: var(--ink); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-btn[aria-pressed="false"] .on-icon, .icon-btn[aria-pressed="true"] .off-icon { display: none; }
+    .site-link {
+      display: inline-flex; align-items: center; height: 40px; padding: 0 16px; margin-left: 4px;
+      border-radius: 4px; background: var(--neon); color: var(--on-neon);
+      font-weight: 700; font-size: 0.9rem; text-decoration: none; white-space: nowrap;
+    }
+    .site-link:hover { opacity: 0.88; }
+
+    /* Two-column layout; stacks as intro, timer, details on small screens */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "intro" "studio" "side";
+      gap: clamp(20px, 3vw, 32px);
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .layout {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        grid-template-areas: "intro studio" "side studio";
+        grid-template-rows: auto 1fr;
+        column-gap: clamp(32px, 5vw, 72px);
+      }
+      .studio { align-self: center; }
+    }
+
+    /* ---------- Intro ---------- */
+    .intro { grid-area: intro; align-self: end; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+    }
+    .eyebrow::before {
+      content: ""; width: 22px; height: 22px; border-radius: 50%; flex: none;
+      background: radial-gradient(var(--bg) 1.1px, transparent 1.5px) 0 0 / 5px 5px, var(--accent);
+      transition: background-color 600ms;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-family: var(--serif); font-weight: 500;
+      font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+      line-height: 1.06; letter-spacing: -0.025em;
+      max-width: 14ch; text-wrap: balance;
+    }
+    .lede { margin: 0; max-width: 44ch; color: var(--muted); font-size: 1.05rem; }
+
+    /* ---------- Details cards ---------- */
+    .side { grid-area: side; display: grid; gap: 16px; align-self: start; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 5px;
+      padding: 16px;
+    }
+    .card summary { cursor: pointer; font-weight: 650; font-size: 0.9rem; }
+    .card[open] summary { margin-bottom: 14px; }
+
+    .round-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .dots { display: flex; gap: 8px; flex: none; }
+    .dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--muted); transition: background-color 300ms, border-color 300ms; }
+    .dots i.done { background: var(--neon); border-color: var(--ink); }
+    .round-text { margin: 0; color: var(--muted); font-size: 0.92rem; text-align: right; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+    .stat { border-top: 1px solid var(--line); padding-top: 9px; min-width: 0; }
+    .stat dt { color: var(--muted); font-size: 0.82rem; }
+    .stat dd { margin: 2px 0 0; font-family: var(--serif); font-weight: 600; font-size: 1.7rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .row:first-of-type { border-top: 0; padding-top: 0; }
+    .row:last-of-type { padding-bottom: 0; }
+    .row label { font-weight: 500; }
+    .stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+    .stepper button {
+      width: 40px; height: 40px; border-radius: 4px; cursor: pointer; line-height: 1; font-size: 1.1rem;
+      border: 1px solid var(--line); background: var(--card-2);
+    }
+    .stepper button:hover { border-color: var(--ink); }
+    .stepper button:disabled { opacity: 0.5; cursor: default; }
+    .stepper output { width: 6.2ch; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.92rem; }
+
+    .keys { margin: 0; padding: 0 4px; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; color: var(--muted); font-size: 0.85rem; }
+    kbd { font-family: var(--sans); font-weight: 600; font-size: 0.78rem; padding: 2px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+
+    /* =====================================================================
+       Studio: the cube and its controls
+       ===================================================================== */
+    .studio {
+      grid-area: studio;
+      container-type: inline-size;
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: clamp(20px, 3.4vw, 40px);
+      background: radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 8px 8px, var(--card);
+      overflow: hidden;                     /* the colour wash stays inside the panel */
+      display: grid;
+      justify-items: center;
+      gap: clamp(20px, 3vw, 32px);
+    }
+    .wash {
+      position: absolute; z-index: -1; left: 50%; top: 34%;
+      width: 90%; aspect-ratio: 1; translate: -50% -50%;
+      border-radius: 50%; background: var(--mode, var(--neon)); opacity: var(--wash);
+      filter: blur(70px); transition: background-color 800ms ease; pointer-events: none;
+    }
+
+    /* The cube is sized from the panel width so its rotating corners (about 1.42 x its edge) always stay inside. */
+    .cube-wrap {
+      --s: clamp(200px, min(60vw, 40vh), 360px);
+      --s: clamp(200px, min(62cqw, 44vh, 380px), 380px);
+      position: relative;
+      width: var(--s); height: var(--s);
+      margin: calc(var(--s) * 0.04) 0 calc(var(--s) * 0.2);   /* reserved room for the shadow below */
+      perspective: calc(var(--s) * 5.5);
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none; -webkit-user-select: none;
+    }
+    .app:fullscreen .cube-wrap { --s: clamp(240px, min(62cqw, 50vh, 520px), 520px); }
+    .cube-wrap.dragging { cursor: grabbing; }
+    .cube {
+      position: absolute; inset: 0;
+      transform-style: preserve-3d;
+      transform: rotateX(-8deg) rotateY(0deg);
+      transition: transform 760ms cubic-bezier(0.2, 0.9, 0.2, 1.06);
+    }
+    .floor {
+      position: absolute; left: 50%; bottom: calc(var(--s) * -0.15);
+      width: calc(var(--s) * 0.9); height: calc(var(--s) * 0.12);
+      translate: -50% 0; border-radius: 50%;
+      background: var(--ink); opacity: 0.2; filter: blur(16px); pointer-events: none;
+    }
+
+    .face {
+      position: absolute; inset: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: calc(var(--s) * 0.03);
+      padding: calc(var(--s) * 0.085);
+      border-radius: 5px;
+      overflow: hidden;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      color: #fff;
+      /* stippled ink texture, echoing the site's illustrations */
+      --stip: rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), inset 0 -24px 44px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(15, 27, 51, 0.12);
+    }
+    .face[data-face="0"] { transform: rotateY(0deg)   translateZ(calc(var(--s) / 2)); background: radial-gradient(var(--stip) 0.9px, transparent 1.3px) 0 0 / 6px 6px, linear-gradient(160deg, #152e68, #090d18); }
+    .face[data-face="1"] { transform: rotateY(90deg)  translateZ(calc(var(--s) / 2)); background: radial-gradient(var(--stip) 0.9px, transparent 1.3px) 0 0 / 6px 6px, linear-gradient(160deg, #3d8d70, #1f5c47); }
+    .face[data-face="2"] { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); background: radial-gradient(rgba(60, 35, 0, 0.14) 0.9px, transparent 1.3px) 0 0 / 6px 6px, linear-gradient(160deg, #f0bb64, #cf8a2a); color: #24160a; }
+    .face[data-face="3"] { transform: rotateY(270deg) translateZ(calc(var(--s) / 2)); background: radial-gradient(var(--face3-dot) 0.9px, transparent 1.3px) 0 0 / 6px 6px, linear-gradient(160deg, var(--face3-a), var(--face3-b)); color: var(--face3-ink); }
+    .face.top { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); padding: 0; background: radial-gradient(var(--dot) 0.9px, transparent 1.3px) 0 0 / 6px 6px, linear-gradient(180deg, var(--top-a), var(--top-b)); }
+
+    /* The face darkens from the bottom as the session is used up */
+    .fill { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.18); transform-origin: bottom; transform: scaleY(0); transition: transform 260ms linear; pointer-events: none; }
+    .face[data-face="2"] .fill { background: rgba(70, 40, 0, 0.16); }
+
+    .face-head, .face-foot { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+    .face-name { font-family: var(--sans); font-weight: 650; font-size: clamp(12px, calc(var(--s) * 0.062), 22px); white-space: nowrap; }
+    .face-state, .face-foot span { font-size: clamp(10px, calc(var(--s) * 0.04), 16px); opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .digits {
+      position: relative; align-self: center; justify-self: center;
+      font-family: var(--mono); font-weight: 500;
+      font-size: calc(var(--s) * 0.22);
+      letter-spacing: -0.03em; line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .face[data-face="0"] .digits, .face[data-face="0"] .face-state { color: var(--neon); }
+    .today-count { font-family: var(--serif); font-size: calc(var(--s) * 0.34); }
+    .today-lines { position: relative; display: grid; font-size: calc(var(--s) * 0.043); opacity: 0.9; line-height: 1.35; }
+
+    /* ---------- Controls ---------- */
+    .controls { width: 100%; display: grid; justify-items: center; gap: 20px; }
+    .transport { display: flex; align-items: center; justify-content: center; gap: 18px; }
+    .play {
+      min-height: 48px; min-width: 116px; padding: 0 12px; flex: none; border-radius: 4px; border: 0; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700;
+      background: var(--accent); color: var(--on-accent);
+      transition: transform 150ms;
+    }
+    .play:hover { transform: translateY(-2px); }
+    .play:active { transform: scale(0.96); }
+    .play svg { width: 18px; height: 18px; fill: currentColor; }
+    .play .pause-icon { display: none; }
+    .play[data-running="true"] .play-icon { display: none; }
+    .play[data-running="true"] .pause-icon { display: block; }
+    .ghost {
+      width: 44px; height: 44px; flex: none; border-radius: 4px; display: grid; place-items: center; cursor: pointer;
+      border: 1px solid var(--line); background: var(--card);
+      transition: border-color 150ms, transform 150ms;
+    }
+    .ghost:hover { border-color: var(--ink); }
+    .ghost:active { transform: scale(0.95); }
+    .ghost svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .modes {
+      width: 100%; max-width: 420px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px;
+      border-radius: 4px; border: 1px solid var(--line); background: var(--card-2);
+    }
+    .modes button {
+      border: 0; background: transparent; cursor: pointer; min-width: 0;
+      min-height: 40px; padding: 7px 2px; border-radius: 4px; font-weight: 600; font-size: 0.82rem; color: var(--muted);
+      transition: background-color 200ms, color 200ms;
+    }
+    .modes button:hover { color: var(--ink); }
+    .modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    html[data-embedded] { padding: 0; }
+    html[data-embedded] body, html[data-embedded] .app { min-height: 0; }
+    html[data-embedded] .app { padding: clamp(10px, 2.25vw, 22px); gap: 12px; }
+    html[data-embedded] .app:fullscreen { min-height: 100%; }
+    html[data-layout="toolkit"][data-theme="light"] { --bg: #ffffff; }
+    html[data-layout="toolkit"][data-theme="light"] .app:not(:fullscreen) { padding: 0; }
+    html[data-embedded] .bar { justify-content: flex-end; min-height: 0; }
+    html[data-embedded] :is(.brand, .site-link, .intro) { display: none; }
+    html[data-embedded] .layout { grid-template-areas: "studio" "side"; gap: 12px; }
+    html[data-embedded] .studio { padding: clamp(10px, 3vw, 22px); gap: 12px; align-self: start; }
+    html[data-embedded] .controls { gap: 12px; }
+    html[data-embedded] .cube-wrap { --s: clamp(124px, 57cqw, 296px); }
+    html[data-embedded] .app:fullscreen .cube-wrap { --s: clamp(124px, min(57cqw, 49vh), 520px); }
+    @media (min-width: 660px) {
+      html[data-embedded] .layout {
+        grid-template-columns: minmax(0, 1.3fr) minmax(245px, 1fr);
+        grid-template-areas: "studio side";
+        grid-template-rows: auto;
+      }
+    }
+    @media (max-width: 659px) {
+      html[data-embedded] .keys { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .site-link { display: none; }
+      .card { padding: 16px; }
+      .transport { gap: 8px; }
+      .round-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .round-text { text-align: left; }
+    }
+    html[data-motion="reduce"] :is(.cube, .fill, .wash, .play, .ghost, .icon-btn, .modes button, .dots i) { transition: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .cube, .fill, .wash, .play { transition-duration: 1ms !important; }
+    }
+  </style>
+</head>
+<body data-mode="work">
+  <main class="app" id="app">
+    <header class="bar">
+      <a class="brand" href="https://open-tutor.pages.dev/">
+        <img src="../assets/micro/m16-ot-mark.png" alt="" width="32" height="32" />
+        OpenTutor
+      </a>
+      <div class="tools">
+        <button class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Sound" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+            <g class="on-icon"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g>
+            <g class="off-icon"><path d="M17 9l5 6M22 9l-5 6"/></g>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" aria-label="Switch between day and night theme" title="Day or night">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        </button>
+        <button class="icon-btn" id="fullscreenBtn" aria-label="Toggle full screen" title="Full screen (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <a class="site-link" href="https://open-tutor.pages.dev/" target="_blank" rel="noopener">Visit OpenTutor ↗</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="intro">
+        <p class="eyebrow">Focus studio</p>
+        <h1>Short sessions. Steady progress.</h1>
+        <p class="lede">Work in focused rounds, then rest. Flip the cube to the side you need and press start.</p>
+      </section>
+
+      <section class="studio" aria-label="Timer">
+        <div class="wash" aria-hidden="true"></div>
+
+        <div class="cube-wrap" id="cubeWrap">
+          <div class="cube" id="cube">
+            <div class="face" data-face="0"><div class="fill"></div>
+              <div class="face-head"><span class="face-name">Focus</span><span class="face-state"></span></div>
+              <div class="digits" role="timer">25:00</div>
+              <div class="face-foot"><span></span></div></div>
+            <div class="face" data-face="1"><div class="fill"></div>
+              <div class="face-head"><span class="face-name">Short break</span><span class="face-state"></span></div>
+              <div class="digits" role="timer">05:00</div>
+              <div class="face-foot"><span></span></div></div>
+            <div class="face" data-face="2"><div class="fill"></div>
+              <div class="face-head"><span class="face-name">Long break</span><span class="face-state"></span></div>
+              <div class="digits" role="timer">15:00</div>
+              <div class="face-foot"><span></span></div></div>
+            <div class="face" data-face="3">
+              <div class="face-head"><span class="face-name">Today</span><span class="face-state"></span></div>
+              <div class="digits today-count" id="todayCount">0</div>
+              <div class="today-lines"><span id="todayLine1">focus sessions finished</span><span id="todayLine2">0 minutes focused</span></div></div>
+            <div class="face top" aria-hidden="true"></div>
+          </div>
+          <div class="floor" aria-hidden="true"></div>
+        </div>
+
+        <div class="controls">
+          <div class="transport">
+            <button class="ghost" id="resetBtn" aria-label="Reset this session" title="Reset (R)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4h4"/></svg>
+            </button>
+            <button class="play" id="playBtn" data-running="false" aria-label="Start" title="Start or pause (Space)">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>
+              <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+              <span id="playLabel">Start</span>
+            </button>
+            <button class="ghost" id="nextBtn" aria-label="Flip to the next side" title="Flip (right arrow)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+
+          <div class="modes" id="modes" role="group" aria-label="Choose a side">
+            <button type="button" data-view="0" aria-pressed="true" aria-label="Focus">Focus</button>
+            <button type="button" data-view="1" aria-pressed="false" aria-label="Short break">Short</button>
+            <button type="button" data-view="2" aria-pressed="false" aria-label="Long break">Long</button>
+            <button type="button" data-view="3" aria-pressed="false" aria-label="Today">Today</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Session details">
+        <section class="card">
+          <div class="round-top">
+            <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p class="round-text" id="roundText">Focus session 1 of 4</p>
+          </div>
+          <dl class="stats">
+            <div class="stat"><dt>Sessions today</dt><dd id="statSessions">0</dd></div>
+            <div class="stat"><dt>Minutes focused</dt><dd id="statMinutes">0</dd></div>
+          </dl>
+        </section>
+
+        <details class="card">
+          <summary>Session lengths</summary>
+          <div class="row"><label id="lblWork">Focus</label>
+            <div class="stepper" data-key="work"><button type="button" data-d="-1" aria-label="Shorten focus">−</button><output aria-labelledby="lblWork">25 min</output><button type="button" data-d="1" aria-label="Lengthen focus">+</button></div></div>
+          <div class="row"><label id="lblShort">Short break</label>
+            <div class="stepper" data-key="short"><button type="button" data-d="-1" aria-label="Shorten short break">−</button><output aria-labelledby="lblShort">5 min</output><button type="button" data-d="1" aria-label="Lengthen short break">+</button></div></div>
+          <div class="row"><label id="lblLong">Long break</label>
+            <div class="stepper" data-key="long"><button type="button" data-d="-1" aria-label="Shorten long break">−</button><output aria-labelledby="lblLong">15 min</output><button type="button" data-d="1" aria-label="Lengthen long break">+</button></div></div>
+        </details>
+
+        <ul class="keys">
+          <li><kbd>Space</kbd> start or pause</li>
+          <li><kbd>←</kbd> <kbd>→</kbd> flip the cube</li>
+          <li><kbd>R</kbd> reset</li>
+          <li><kbd>F</kbd> full screen</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="sr-only" id="live" aria-live="polite"></div>
+  </main>
+
+  <script>
+    // ES2020, no dependencies. Storage, audio and notification calls are wrapped in try/catch.
+    (() => {
+      "use strict";
+
+      const params = new URLSearchParams(location.hash.slice(1));
+      const embedded = params.get("embed") === "1";
+      const owner = params.get("owner");
+      const preferredMinutes = Number(params.get("minutes"));
+      const STORE_KEY = embedded && owner ? `opentutor.pomodoro.v3:${owner}` : "opentutor.pomodoro.v3";
+      const MODES = ["work", "short", "long"];                       // face index 0..2; face 3 is "Today"
+      const LABELS = { work: "Focus", short: "Short break", long: "Long break" };
+      const LIMITS = { min: 1, max: 120 };
+      const clampMinutes = (minutes) => Math.min(LIMITS.max, Math.max(LIMITS.min, Math.round(minutes)));
+      const focusDefault = embedded && preferredMinutes > 0 ? clampMinutes(preferredMinutes) : 25;
+
+      if (embedded) document.documentElement.dataset.embedded = "";
+      if (params.get("layout") === "toolkit") document.documentElement.dataset.layout = "toolkit";
+      if (params.get("motion") === "reduce") document.documentElement.dataset.motion = "reduce";
+
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+      const els = {
+        app: $("#app"), cube: $("#cube"), wrap: $("#cubeWrap"), play: $("#playBtn"), playLabel: $("#playLabel"),
+        reset: $("#resetBtn"), next: $("#nextBtn"), live: $("#live"),
+        modes: $$("#modes button"), faces: $$(".face[data-face]"),
+        dots: $$("#dots i"), roundText: $("#roundText"),
+        sound: $("#soundBtn"), theme: $("#themeBtn"), fs: $("#fullscreenBtn"),
+        todayCount: $("#todayCount"), todayLine1: $("#todayLine1"), todayLine2: $("#todayLine2"),
+        statSessions: $("#statSessions"), statMinutes: $("#statMinutes")
+      };
+
+      const todayKey = () => {
+        const date = new Date();
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      };
+
+      // ---------- State ----------
+      const state = {
+        mode: "work",
+        view: 0,                                // which cube face is showing
+        durations: { work: focusDefault, short: 5, long: 15 },
+        focusCustomized: false,
+        remaining: focusDefault * 60000,        // milliseconds
+        running: false,
+        endAt: 0,
+        sound: true,
+        theme: null,                            // Standalone follows system, embedded follows OpenTutor
+        date: todayKey(),
+        sessions: 0,
+        minutes: 0,
+        round: 0                                // finished focus sessions in the current round of four
+      };
+
+      // ---------- Storage ----------
+      function load() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+          if (!saved) return;
+          if (saved.durations) {
+            state.focusCustomized = saved.focusCustomized ?? (Number(saved.durations.work) !== focusDefault);
+            for (const k of MODES) {
+              if (k === "work" && !state.focusCustomized) continue;
+              const v = Number(saved.durations[k]);
+              if (Number.isFinite(v)) state.durations[k] = clampMinutes(v);
+            }
+          }
+          if (typeof saved.sound === "boolean") state.sound = saved.sound;
+          if (saved.theme === "light" || saved.theme === "dark") state.theme = saved.theme;
+          if (saved.date === todayKey()) {
+            state.sessions = Number(saved.sessions) || 0;
+            state.minutes = Number(saved.minutes) || 0;
+            state.round = Number(saved.round) || 0;
+          }
+        } catch (err) { /* storage can be empty or blocked; defaults are fine */ }
+        state.remaining = state.durations.work * 60000;
+      }
+      function save() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify({
+            durations: state.durations, focusCustomized: state.focusCustomized, sound: state.sound, theme: state.theme,
+            date: state.date, sessions: state.sessions, minutes: state.minutes, round: state.round
+          }));
+        } catch (err) { /* ignore write failures */ }
+      }
+
+      // ---------- Helpers ----------
+      const fmt = (ms) => {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+      };
+      const mod = (n, m) => ((n % m) + m) % m;
+      const announce = (msg) => { els.live.textContent = msg; };
+
+      // ---------- Audio and notifications ----------
+      let audioCtx = null;
+      function ensureAudio() {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        } catch (err) { audioCtx = null; }
+      }
+      function note(freq, start, length, peak = 0.12) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const t0 = audioCtx.currentTime + start;
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + length);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + length + 0.05);
+      }
+      function chime(kind) {
+        if (!state.sound) return;
+        ensureAudio();
+        try {
+          if (kind === "done") { note(784, 0, 0.6); note(988, 0.18, 0.6); note(1318, 0.36, 0.9); }
+          else { note(660, 0, 0.14, 0.07); }
+        } catch (err) { /* audio is optional */ }
+      }
+      function notify(title, body) {
+        try {
+          if ("Notification" in window && Notification.permission === "granted" && document.hidden) new Notification(title, { body });
+        } catch (err) { /* notifications are optional */ }
+        try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (err) { /* optional */ }
+      }
+
+      // ---------- Cube rotation ----------
+      let angle = 0;                          // cumulative Y rotation in degrees
+      function setAngle(deg, animate) {
+        angle = deg;
+        els.cube.style.transition = animate ? "" : "none";
+        els.cube.style.transform = `rotateX(-8deg) rotateY(${deg}deg)`;
+      }
+      function rotateTo(view) {
+        // Shortest path, so the cube never spins the long way round.
+        const current = Math.round(-angle / 90);
+        const diff = mod(view - current + 2, 4) - 2;
+        setAngle(-(current + diff) * 90, true);
+        state.view = view;
+      }
+      function goToView(view) {
+        rotateTo(view);
+        if (view < 3 && MODES[view] !== state.mode) setMode(MODES[view], { rotate: false });
+        else render();
+      }
+
+      // ---------- Timer logic ----------
+      let intervalId = null;
+      let nextModeId = null;
+      const currentRemaining = () => (state.running ? Math.max(0, state.endAt - Date.now()) : state.remaining);
+
+      function start() {
+        clearTimeout(nextModeId);
+        if (state.view === 3) rotateTo(MODES.indexOf(state.mode));
+        if (state.remaining <= 0) state.remaining = state.durations[state.mode] * 60000;
+        state.running = true;
+        state.endAt = Date.now() + state.remaining;   // timestamps, so background tabs never drift
+        clearInterval(intervalId);
+        intervalId = setInterval(tick, 250);
+        chime("tick");
+        announce(`${LABELS[state.mode]} started`);
+        render();
+      }
+      function pause() {
+        state.remaining = currentRemaining();
+        if (state.remaining === 0) { complete(); return; }
+        state.running = false;
+        clearInterval(intervalId);
+        intervalId = null;
+        announce("Paused");
+        render();
+      }
+      const toggle = () => (state.running ? pause() : start());
+
+      function resetCurrent() {
+        clearTimeout(nextModeId);
+        state.running = false;
+        clearInterval(intervalId);
+        intervalId = null;
+        state.remaining = state.durations[state.mode] * 60000;
+        announce(`${LABELS[state.mode]} reset`);
+        render();
+      }
+      function setMode(mode, { rotate = true } = {}) {
+        clearTimeout(nextModeId);
+        state.running = false;
+        clearInterval(intervalId);
+        intervalId = null;
+        state.mode = mode;
+        state.remaining = state.durations[mode] * 60000;
+        if (rotate) rotateTo(MODES.indexOf(mode));
+        announce(`${LABELS[mode]}, ${state.durations[mode]} minutes`);
+        render();
+      }
+
+      function tick() {
+        if (!state.running) return;
+        if (state.endAt - Date.now() > 0) { render(); return; }
+        complete();
+      }
+      function refreshDay() {
+        const date = todayKey();
+        if (date === state.date) return;
+        state.date = date;
+        state.sessions = 0;
+        state.minutes = 0;
+      }
+      function complete() {
+        clearInterval(intervalId);
+        intervalId = null;
+        state.running = false;
+        state.remaining = 0;
+        refreshDay();
+
+        let next;
+        if (state.mode === "work") {
+          state.sessions += 1;
+          state.minutes += state.durations.work;
+          state.round += 1;
+          next = state.round % 4 === 0 ? "long" : "short";
+        } else {
+          if (state.mode === "long") state.round = 0;
+          next = "work";
+        }
+        save();
+        chime("done");
+        notify(`${LABELS[state.mode]} complete`, `${LABELS[next]} is ready when you are.`);
+        announce(`${LABELS[state.mode]} complete. ${LABELS[next]} is ready.`);
+        render();
+        // Flip to the next side after a short beat: loaded, not running.
+        nextModeId = setTimeout(() => {
+          setMode(next, { rotate: state.view !== 3 });
+        }, 1400);
+      }
+
+      // ---------- Rendering ----------
+      function render() {
+        refreshDay();
+        const remaining = currentRemaining();
+        const total = state.durations[state.mode] * 60000;
+        const elapsed = total ? Math.min(1, Math.max(0, 1 - remaining / total)) : 0;
+
+        document.body.dataset.mode = state.mode;
+
+        els.faces.forEach((face) => {
+          const idx = Number(face.dataset.face);
+          face.setAttribute("aria-hidden", String(idx !== state.view));
+          if (idx > 2) return;
+          const m = MODES[idx];
+          const active = m === state.mode;
+          $(".digits", face).textContent = active ? fmt(remaining) : fmt(state.durations[m] * 60000);
+          $(".fill", face).style.transform = `scaleY(${active ? elapsed : 0})`;
+          $(".face-state", face).textContent = active
+            ? (state.running ? "Running" : remaining <= 0 ? "Done" : remaining < total ? "Paused" : "Ready")
+            : "";
+          $(".face-foot span", face).textContent = active
+            ? (state.running ? "Tap to pause" : "Tap to start")
+            : `${state.durations[m]} minute session`;
+        });
+
+        const sessionsText = state.sessions === 1 ? "focus session finished" : "focus sessions finished";
+        els.todayCount.textContent = String(state.sessions);
+        els.todayLine1.textContent = sessionsText;
+        els.todayLine2.textContent = `${state.minutes} ${state.minutes === 1 ? "minute" : "minutes"} focused`;
+        els.statSessions.textContent = String(state.sessions);
+        els.statMinutes.textContent = String(state.minutes);
+
+        els.modes.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.view) === state.view)));
+        els.play.dataset.running = String(state.running);
+        const action = state.running ? "Pause" : remaining > 0 && remaining < total ? "Resume" : "Start";
+        els.playLabel.textContent = action;
+        els.play.setAttribute("aria-label", `${action} timer`);
+
+        const filled = state.round === 0 ? 0 : ((state.round - 1) % 4) + 1;
+        els.dots.forEach((d, i) => d.classList.toggle("done", i < filled));
+        els.roundText.textContent = state.mode === "long" ? "Long break after four sessions"
+          : state.mode === "short" ? (filled ? `Break after session ${filled} of 4` : "Short break")
+          : `Focus session ${Math.min(4, (state.round % 4) + 1)} of 4`;
+
+        document.title = state.running ? `${fmt(remaining)} ${LABELS[state.mode]} | OpenTutor` : "OpenTutor Focus Timer";
+        $$(".stepper").forEach((stepper) => {
+          const mode = stepper.dataset.key;
+          const minutes = state.durations[mode];
+          $("output", stepper).textContent = `${minutes} min`;
+          $$("button", stepper).forEach(button => {
+            const atLimit = clampMinutes(minutes + Number(button.dataset.d)) === minutes;
+            button.disabled = atLimit || (state.running && mode === state.mode);
+          });
+        });
+      }
+
+      // ---------- Interaction: drag to flip, tap to start or pause ----------
+      let drag = null;
+      els.wrap.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        drag = { x: e.clientX, startAngle: angle, moved: 0 };
+        els.wrap.classList.add("dragging");
+        try { els.wrap.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+      });
+      els.wrap.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x;
+        drag.moved = Math.max(drag.moved, Math.abs(dx));
+        if (drag.moved > 6) setAngle(drag.startAngle + dx * 0.45, false);
+      });
+      const endDrag = () => {
+        if (!drag) return;
+        els.wrap.classList.remove("dragging");
+        const { moved, startAngle } = drag;
+        drag = null;
+        if (moved <= 6) { setAngle(startAngle, true); toggle(); return; }   // a tap
+        const k = Math.round(-angle / 90);
+        setAngle(-k * 90, true);
+        const view = mod(k, 4);
+        state.view = view;
+        if (view < 3 && MODES[view] !== state.mode) setMode(MODES[view], { rotate: false });
+        else render();
+      };
+      els.wrap.addEventListener("pointerup", endDrag);
+      els.wrap.addEventListener("pointercancel", () => {
+        if (!drag) return;
+        setAngle(drag.startAngle, true);
+        drag = null;
+        els.wrap.classList.remove("dragging");
+      });
+
+      els.play.addEventListener("click", toggle);
+      els.reset.addEventListener("click", resetCurrent);
+      els.next.addEventListener("click", () => goToView(mod(state.view + 1, 4)));
+      els.modes.forEach((b) => b.addEventListener("click", () => goToView(Number(b.dataset.view))));
+
+      // Session lengths
+      $$(".stepper button").forEach((btn) => btn.addEventListener("click", () => {
+        const key = btn.parentElement.dataset.key;
+        const next = clampMinutes(state.durations[key] + Number(btn.dataset.d));
+        state.durations[key] = next;
+        if (key === "work") state.focusCustomized = true;
+        if (key === state.mode && !state.running) state.remaining = next * 60000;
+        save();
+        render();
+      }));
+
+      // Sound, theme, full screen
+      const paintSound = () => els.sound.setAttribute("aria-pressed", String(state.sound));
+      els.sound.addEventListener("click", () => { state.sound = !state.sound; paintSound(); save(); if (state.sound) chime("tick"); });
+
+      const defaultTheme = () => embedded || !window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark";
+      function applyTheme() {
+        const theme = state.theme || defaultTheme();
+        if (state.theme || embedded) document.documentElement.dataset.theme = theme;
+        else delete document.documentElement.dataset.theme;
+        $('meta[name="theme-color"]').content = theme === "dark" ? "#090d18" : "#b2f522";
+        els.theme.setAttribute("aria-pressed", String(theme === "dark"));
+      }
+      els.theme.addEventListener("click", () => {
+        const current = state.theme || defaultTheme();
+        state.theme = current === "dark" ? "light" : "dark";
+        applyTheme();
+        save();
+      });
+
+      async function toggleFullscreen() {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await els.app.requestFullscreen();
+        } catch (err) {
+          announce("Full screen is blocked in this view. Open the page in its own tab to use it.");
+        }
+      }
+      els.fs.addEventListener("click", toggleFullscreen);
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (e.key === " " && (tag === "button" || tag === "a")) return;   // focused buttons handle space themselves
+        switch (e.key.toLowerCase()) {
+          case " ": e.preventDefault(); toggle(); break;
+          case "r": resetCurrent(); break;
+          case "f": toggleFullscreen(); break;
+          case "arrowright": e.preventDefault(); goToView(mod(state.view + 1, 4)); break;
+          case "arrowleft": e.preventDefault(); goToView(mod(state.view - 1, 4)); break;
+          case "1": case "2": case "3": case "4": goToView(Number(e.key) - 1); break;
+          default: break;
+        }
+      });
+
+      // Catch up immediately when the tab becomes visible again
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) return;
+        if (state.running) tick();
+        else render();
+      });
+
+      // ---------- Boot ----------
+      load();
+      applyTheme();
+      paintSound();
+      setAngle(0, false);
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+{
+  "voices": [
+    "Charon",
+    "Kore"
+  ],
+  "passages": {
+    "k-cvc-sam-cat": {
+      "Charon": {
+        "file": "audio/primer/charon/k-cvc-sam-cat.mp3",
+        "duration": 12.771,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 2.89
+          },
+          {
+            "start": 2.89,
+            "end": 6.04
+          },
+          {
+            "start": 6.04,
+            "end": 9.45
+          },
+          {
+            "start": 9.45,
+            "end": 12.771
+          }
+        ]
+      },
+      "Kore": {
+        "file": "audio/primer/kore/k-cvc-sam-cat.mp3",
+        "duration": 11.771,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 2.93
+          },
+          {
+            "start": 2.93,
+            "end": 5.8
+          },
+          {
+            "start": 5.8,
+            "end": 8.6
+          },
+          {
+            "start": 8.6,
+            "end": 11.771
+          }
+        ]
+      }
+    },
+    "k-cvc-bug-mud": {
+      "Charon": {
+        "file": "audio/primer/charon/k-cvc-bug-mud.mp3",
+        "duration": 13.491,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 3.55
+          },
+          {
+            "start": 3.55,
+            "end": 7.04
+          },
+          {
+            "start": 7.04,
+            "end": 10.11
+          },
+          {
+            "start": 10.11,
+            "end": 13.491
+          }
+        ]
+      },
+      "Kore": {
+        "file": "audio/primer/kore/k-cvc-bug-mud.mp3",
+        "duration": 14.611,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 3.78
+          },
+          {
+            "start": 3.78,
+            "end": 5.33
+          },
+          {
+            "start": 5.33,
+            "end": 10.82
+          },
+          {
+            "start": 10.82,
+            "end": 14.611
+          }
+        ]
+      }
+    },
+    "g1-digraph-ship-shell": {
+      "Charon": {
+        "file": "audio/primer/charon/g1-digraph-ship-shell.mp3",
+        "duration": 22.891,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 5.15
+          },
+          {
+            "start": 5.15,
+            "end": 10.97
+          },
+          {
+            "start": 10.97,
+            "end": 17.64
+          },
+          {
+            "start": 17.64,
+            "end": 22.891
+          }
+        ]
+      },
+      "Kore": {
+        "file": "audio/primer/kore/g1-digraph-ship-shell.mp3",
+        "duration": 19.971,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 4.63
+          },
+          {
+            "start": 4.63,
+            "end": 9.44
+          },
+          {
+            "start": 9.44,
+            "end": 15.31
+          },
+          {
+            "start": 15.31,
+            "end": 19.971
+          }
+        ]
+      }
+    },
+    "g1-long-vowel-kite": {
+      "Charon": {
+        "file": "audio/primer/charon/g1-long-vowel-kite.mp3",
+        "duration": 39.441,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 7.99
+          },
+          {
+            "start": 7.99,
+            "end": 15.29
+          },
+          {
+            "start": 15.29,
+            "end": 26.89
+          },
+          {
+            "start": 26.89,
+            "end": 39.441
+          }
+        ]
+      },
+      "Kore": {
+        "file": "audio/primer/kore/g1-long-vowel-kite.mp3",
+        "duration": 24.491,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 5.66
+          },
+          {
+            "start": 5.66,
+            "end": 10.37
+          },
+          {
+            "start": 10.37,
+            "end": 16.83
+          },
+          {
+            "start": 16.83,
+            "end": 24.491
+          }
+        ]
+      }
+    },
+    "g2-vowel-teams-garden": {
+      "Charon": {
+        "file": "audio/primer/charon/g2-vowel-teams-garden.mp3",
+        "duration": 23.531,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 5.31
+          },
+          {
+            "start": 5.31,
+            "end": 11.52
+          },
+          {
+            "start": 11.52,
+            "end": 18.72
+          },
+          {
+            "start": 18.72,
+            "end": 23.531
+          }
+        ]
+      },
+      "Kore": {
+        "file": "audio/primer/kore/g2-vowel-teams-garden.mp3",
+        "duration": 38.771,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 6.53
+          },
+          {
+            "start": 6.53,
+            "end": 19.3
+          },
+          {
+            "start": 19.3,
+            "end": 30.58
+          },
+          {
+            "start": 30.58,
+            "end": 38.771
+          }
+        ]
+      }
+    },
+    "g3-prefixes-beaver-engineer": {
+      "Charon": {
+        "file": "audio/primer/charon/g3-prefixes-beaver-engineer.mp3",
+        "duration": 30.971,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 5.22
+          },
+          {
+            "start": 5.22,
+            "end": 13.94
+          },
+          {
+            "start": 13.94,
+            "end": 23.96
+          },
+          {
+            "start": 23.96,
+            "end": 30.971
+          }
+        ]
+      },
+      "Kore": {
+        "file": "audio/primer/kore/g3-prefixes-beaver-engineer.mp3",
+        "duration": 48.821,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 8.01
+          },
+          {
+            "start": 8.01,
+            "end": 22.36
+          },
+          {
+            "start": 22.36,
+            "end": 36.22
+          },
+          {
+            "start": 36.22,
+            "end": 48.821
+          }
+        ]
+      }
+    },
+    "g4-inference-solar-oven": {
+      "Charon": {
+        "file": "audio/primer/charon/g4-inference-solar-oven.mp3",
+        "duration": 37.771,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 8.28
+          },
+          {
+            "start": 8.28,
+            "end": 16.64
+          },
+          {
+            "start": 16.64,
+            "end": 29.85
+          },
+          {
+            "start": 29.85,
+            "end": 37.771
+          }
+        ]
+      },
+      "Kore": {
+        "file": "audio/primer/kore/g4-inference-solar-oven.mp3",
+        "duration": 52.581,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 12.18
+          },
+          {
+            "start": 12.18,
+            "end": 23.49
+          },
+          {
+            "start": 23.49,
+            "end": 42.01
+          },
+          {
+            "start": 42.01,
+            "end": 52.581
+          }
+        ]
+      }
+    },
+    "g5-synthesis-printing-press": {
+      "Charon": {
+        "file": "audio/primer/charon/g5-synthesis-printing-press.mp3",
+        "duration": 48.411,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 12.04
+          },
+          {
+            "start": 12.04,
+            "end": 26.89
+          },
+          {
+            "start": 26.89,
+            "end": 37.49
+          },
+          {
+            "start": 37.49,
+            "end": 48.411
+          }
+        ]
+      },
+      "Kore": {
+        "file": "audio/primer/kore/g5-synthesis-printing-press.mp3",
+        "duration": 67.571,
+        "cues": [
+          {
+            "start": 0.0,
+            "end": 17.61
+          },
+          {
+            "start": 17.61,
+            "end": 38.35
+          },
+          {
+            "start": 38.35,
+            "end": 53.25
+          },
+          {
+            "start": 53.25,
+            "end": 67.571
+          }
+        ]
+      }
+    }
+  }
+}

@@ -289,7 +289,7 @@ export async function clearSchoolAiConfig() {
   });
 }
 
-export async function askSchoolTutor({ prompt, history, pageContext, model, joinCode, agentId }) {
+export async function askSchoolTutor({ prompt, history, pageContext, model, joinCode, agentId, signal }) {
   const code = joinCode || getActiveJoinCode();
   const headers = {};
   if (code) headers['X-Classroom-Code'] = code;
@@ -297,7 +297,20 @@ export async function askSchoolTutor({ prompt, history, pageContext, model, join
   return request('/api/tutor', {
     method: 'POST',
     headers,
+    signal,
     body: JSON.stringify({ prompt, history, pageContext, model, joinCode: code, agentId }),
+  });
+}
+
+export async function requestSchoolTts({ text, voice, style, joinCode }) {
+  const code = joinCode || getActiveJoinCode();
+  const headers = {};
+  if (code) headers['X-Classroom-Code'] = code;
+
+  return request('/api/tts', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ text, voice, style, joinCode: code }),
   });
 }
 

@@ -13,8 +13,18 @@ import {
   selectRecommendedPassage,
 } from '../../lib/primerEngine.js';
 import { runAgents } from '../../lib/agentRunner.js';
+import {
+  GEMINI_VOICES,
+  getSavedReaderSpeed,
+  getSavedReaderVoice,
+  loadPrimerAudioManifest,
+  pickBestBrowserVoice,
+  setSavedReaderSpeed,
+  setSavedReaderVoice,
+  synthesizeGeminiSpeech,
+} from '../../lib/naturalTts.js';
 import { newId } from '../../state/model.js';
-import { Button, Card, LearnerSelect, NeedsLearner, PageHeader, Stat } from '../../components/AppUI.jsx';
+import { Button, Card, LearnerSelect, NeedsLearner, PageHeader, Select, Stat } from '../../components/AppUI.jsx';
 
 export default function Primer() {
   const { data, student, dispatch } = useClassroom();
@@ -45,9 +55,15 @@ export default function Primer() {
 
   // Read-aloud synthesis state
   const [speakingIndex, setSpeakingIndex] = useState(-1);
-  const [speechRate, setSpeechRate] = useState(0.95);
+  const [speechRate, setSpeechRate] = useState(() => getSavedReaderSpeed());
+  const [voiceId, setVoiceId] = useState(() => getSavedReaderVoice());
+  const [audioManifest, setAudioManifest] = useState(null);
+  const [loadingAudio, setLoadingAudio] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState('');
   const [readAloudUsed, setReadAloudUsed] = useState(false);
   const [activeWordCard, setActiveWordCard] = useState(null);
+  const audioRef = useRef(null);
+  const playTokenRef = useRef(0);
 
   // Voice Recognition / Self-check state
   const speechSupported = typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -86,35 +102,64 @@ export default function Primer() {
     setStatusMessage('');
   }, [passage.id, student?.id]);
 
-  useEffect(() => () => {
-    stopSpeaking();
-    stopListening();
+  useEffect(() => {
+    let active = true;
+    loadPrimerAudioManifest(import.meta.env.BASE_URL).then(manifest => {
+      if (active && manifest) setAudioManifest(manifest);
+    });
+    return () => {
+      active = false;
+      stopSpeaking();
+      stopListening();
+    };
   }, []);
 
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = speechRate;
+    }
+  }, [speechRate]);
+
   function stopSpeaking() {
+    playTokenRef.current += 1;
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      } catch {
+        // ignore audio teardown errors
+      }
+      audioRef.current = null;
+    }
     if (ttsSupported) {
       window.speechSynthesis.cancel();
     }
+    setLoadingAudio(false);
     setSpeakingIndex(-1);
   }
 
-  function speakText(text, rate = speechRate, onEnd) {
+  function speakBrowserText(text, rate = speechRate, onEnd) {
     if (!ttsSupported || !text) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
+    const bestVoice = pickBestBrowserVoice(window.speechSynthesis.getVoices());
+    if (bestVoice) utter.voice = bestVoice;
     utter.rate = rate;
     utter.pitch = 1.02;
     if (onEnd) utter.onend = onEnd;
     window.speechSynthesis.speak(utter);
   }
 
-  function playFullStory() {
-    if (!ttsSupported) return;
-    stopSpeaking();
-    setReadAloudUsed(true);
+  function playBrowserStory(token, notice = '') {
+    if (!ttsSupported || playTokenRef.current !== token) {
+      setSpeakingIndex(-1);
+      return;
+    }
+    if (notice) setVoiceStatus(notice);
     let idx = 0;
+    const bestVoice = pickBestBrowserVoice(window.speechSynthesis.getVoices());
     const nextSentence = () => {
-      if (idx >= passage.sentences.length) {
+      if (playTokenRef.current !== token || idx >= passage.sentences.length) {
         setSpeakingIndex(-1);
         return;
       }
@@ -122,18 +167,132 @@ export default function Primer() {
       const sentence = passage.sentences[idx];
       idx += 1;
       const utter = new SpeechSynthesisUtterance(sentence);
+      if (bestVoice) utter.voice = bestVoice;
       utter.rate = speechRate;
       utter.pitch = 1.02;
       utter.onend = nextSentence;
+      utter.onerror = () => setSpeakingIndex(-1);
       window.speechSynthesis.speak(utter);
     };
     nextSentence();
   }
 
-  function inspectTargetWord(wordObj) {
+  function computeProportionalCues(sentences, duration) {
+    if (!duration || !Number.isFinite(duration) || sentences.length <= 1) {
+      return sentences.map(() => ({ start: 0, end: duration || 999 }));
+    }
+    const lengths = sentences.map(s => Math.max(1, s.length));
+    const total = lengths.reduce((a, b) => a + b, 0);
+    let acc = 0;
+    return lengths.map(len => {
+      const start = (acc / total) * duration;
+      acc += len;
+      return { start, end: (acc / total) * duration };
+    });
+  }
+
+  function playAudioUrl(url, token, cues, onFailure) {
+    const audio = new Audio(url);
+    audio.playbackRate = speechRate;
+    audioRef.current = audio;
+    setSpeakingIndex(0);
+
+    audio.addEventListener('timeupdate', () => {
+      if (playTokenRef.current !== token) return;
+      const activeCues = cues || computeProportionalCues(passage.sentences, audio.duration);
+      const t = audio.currentTime;
+      const found = activeCues.findIndex(c => t >= c.start && t < c.end);
+      if (found >= 0) {
+        setSpeakingIndex(found);
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      if (playTokenRef.current !== token) return;
+      audioRef.current = null;
+      setSpeakingIndex(-1);
+    });
+
+    audio.addEventListener('error', () => {
+      if (playTokenRef.current !== token) return;
+      audioRef.current = null;
+      if (onFailure) onFailure();
+      else setSpeakingIndex(-1);
+    });
+
+    audio.play().catch(() => {
+      if (playTokenRef.current !== token) return;
+      audioRef.current = null;
+      if (onFailure) onFailure();
+      else setSpeakingIndex(-1);
+    });
+  }
+
+  async function playFullStory() {
+    stopSpeaking();
+    const token = playTokenRef.current;
+    setReadAloudUsed(true);
+    setVoiceStatus('');
+
+    const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+    const studioEntry = audioManifest?.passages?.[passage.id]?.[voiceId];
+    if (studioEntry?.file) {
+      setVoiceStatus(`Studio voice · ${voiceId}`);
+      playAudioUrl(`${base}${studioEntry.file}`, token, studioEntry.cues, () => {
+        playBrowserStory(token, 'Browser voice active (studio audio failed to load).');
+      });
+      return;
+    }
+
+    setLoadingAudio(true);
+    const synth = await synthesizeGeminiSpeech({
+      text: fullPassageText,
+      voice: voiceId,
+      style: 'story',
+      joinCode: data?.settings?.school?.joinCode,
+    });
+    if (playTokenRef.current !== token) return;
+    setLoadingAudio(false);
+
+    if (synth?.url) {
+      setVoiceStatus(`Natural Gemini voice · ${voiceId}`);
+      playAudioUrl(synth.url, token, null, () => {
+        playBrowserStory(token, 'Browser voice active.');
+      });
+      return;
+    }
+
+    playBrowserStory(
+      token,
+      'Browser voice active — choose Charon or Kore for instant studio audio, or add a Gemini key in AI Tutor settings.'
+    );
+  }
+
+  async function inspectTargetWord(wordObj) {
     setActiveWordCard(wordObj);
     setReadAloudUsed(true);
-    speakText(`${wordObj.word}. ${wordObj.tip}`, 0.85);
+    stopSpeaking();
+    const token = playTokenRef.current;
+    const text = `${wordObj.word}. ${wordObj.tip}`;
+
+    const synth = await synthesizeGeminiSpeech({
+      text,
+      voice: voiceId,
+      style: 'phonics',
+      joinCode: data?.settings?.school?.joinCode,
+    });
+    if (playTokenRef.current !== token) return;
+    if (synth?.url) {
+      const audio = new Audio(synth.url);
+      audio.playbackRate = Math.min(1, speechRate);
+      audioRef.current = audio;
+      audio.addEventListener('ended', () => {
+        if (audioRef.current === audio) audioRef.current = null;
+      });
+      audio.play().catch(() => speakBrowserText(text, 0.85));
+      return;
+    }
+    speakBrowserText(text, 0.85);
   }
 
   function startListening(target = 'passage') {
@@ -336,23 +495,39 @@ export default function Primer() {
 
             {/* Read-aloud controls */}
             <div className="button-row">
-              {ttsSupported && (
-                <>
-                  <Button type="button" variant="primary" onClick={playFullStory}>
-                    🔊 Read Story to Me
-                  </Button>
-                  <Button type="button" variant="secondary" onClick={stopSpeaking} disabled={speakingIndex < 0}>
-                    Stop Audio
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setSpeechRate(r => (r === 0.95 ? 0.75 : 0.95))}
-                  >
-                    Speed: {speechRate < 0.9 ? 'Slow (0.75x)' : 'Natural (0.95x)'}
-                  </Button>
-                </>
-              )}
+              <Button type="button" variant="primary" onClick={playFullStory} disabled={loadingAudio}>
+                {loadingAudio ? '⏳ Loading Voice…' : '🔊 Read Story to Me'}
+              </Button>
+              <Button type="button" variant="secondary" onClick={stopSpeaking} disabled={speakingIndex < 0 && !loadingAudio}>
+                Stop Audio
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setSpeechRate(r => setSavedReaderSpeed(r === 0.95 ? 0.75 : 0.95))}
+              >
+                Speed: {speechRate < 0.9 ? 'Slow (0.75×)' : `${speechRate}×`}
+              </Button>
+              <div className="reader-voice-control">
+                <span className="reader-voice-label">Voice</span>
+                <Select
+                  aria-label="Reader voice"
+                  className="reader-voice-select"
+                  value={voiceId}
+                  onChange={e => {
+                    const next = setSavedReaderVoice(e.target.value);
+                    setVoiceId(next);
+                    stopSpeaking();
+                    setVoiceStatus('');
+                  }}
+                >
+                  {GEMINI_VOICES.map(v => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}{v.bundled ? ' ★' : ''}
+                    </option>
+                  ))}
+                </Select>
+              </div>
               {speechSupported ? (
                 listening ? (
                   <Button type="button" variant="dark" onClick={stopListening}>
@@ -369,6 +544,11 @@ export default function Primer() {
                 </span>
               )}
             </div>
+            {voiceStatus && (
+              <p className="text-xs text-ink/70" role="status">
+                {voiceStatus}
+              </p>
+            )}
 
             {/* Interactive reading surface */}
             <div

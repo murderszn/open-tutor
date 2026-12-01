@@ -1,54 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, Select } from '../AppUI.jsx';
+import { Button, Card } from '../AppUI.jsx';
 import '../../styles/study-tools.css';
 import { useClassroom } from '../../state/Classroom.jsx';
 import { getPreferences, preferenceOwner } from '../../state/preferences.js';
 import { calculateExpression } from '../../lib/studyMath.js';
 
-const MODES = { focus: { label: 'Focus', minutes: 15 }, short: { label: 'Short break', minutes: 5 }, long: { label: 'Long break', minutes: 10 } };
-const formatClock = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-
-export function Pomodoro() {
+export function FocusTimer({ inToolkit = false }) {
   const { data } = useClassroom();
-  const defaultMinutes = getPreferences(data, preferenceOwner(data)).focusMinutes;
-  const [mode, setMode] = useState('focus');
-  const [minutes, setMinutes] = useState(defaultMinutes);
-  const [remaining, setRemaining] = useState(defaultMinutes * 60);
-  const [running, setRunning] = useState(false);
-  const [note, setNote] = useState('Choose one small task. Start when you’re ready.');
-  const deadline = useRef(0);
+  const owner = preferenceOwner(data) || 'educator';
+  const { focusMinutes, reduceMotion } = getPreferences(data, owner);
+  const query = new URLSearchParams({
+    embed: '1',
+    owner,
+    minutes: String(focusMinutes),
+    motion: reduceMotion ? 'reduce' : 'system',
+  });
+  if (inToolkit) query.set('layout', 'toolkit');
+  const src = `${import.meta.env.BASE_URL}tools/focus-timer.html#${query}`;
+  const frameRef = useRef(null);
+
   useEffect(() => {
-    if (!running) return;
-    const tick = () => {
-      const next = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
-      setRemaining(next);
-      if (next === 0) { setRunning(false); setNote(mode === 'focus' ? 'Time’s up. Nice work! Take a short break.' : 'Break complete. Ready for the next small step?'); }
-    };
-    tick();
-    const interval = setInterval(tick, 250);
-    return () => clearInterval(interval);
-  }, [running, mode]);
-  function reset(nextMinutes = minutes) {
-    setRunning(false); setMinutes(nextMinutes); setRemaining(nextMinutes * 60);
-    setNote('Ready for a fresh session.');
-  }
-  function toggle() {
-    if (running) {
-      setRemaining(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
-      setRunning(false); setNote('Paused. Come back when you’re ready.');
-    } else {
-      const duration = remaining || minutes * 60;
-      deadline.current = Date.now() + duration * 1000;
-      setRemaining(duration); setRunning(true); setNote('One task at a time. You’ve got this.');
+    const frame = frameRef.current;
+    let observer;
+    function fitTimer() {
+      observer?.disconnect();
+      const timerDocument = frame.contentDocument;
+      const timer = timerDocument?.getElementById('app');
+      if (!timer) return;
+
+      const resize = () => {
+        if (timerDocument.fullscreenElement) return;
+        const height = Math.ceil(timer.getBoundingClientRect().height);
+        if (height > 0) frame.style.height = `${height}px`;
+      };
+      observer = new ResizeObserver(resize);
+      observer.observe(timer);
+      resize();
     }
-  }
-  return <Card className="focus-timer tool-body" aria-label="Focus timer">
-    <div className="tool-segments">{Object.entries(MODES).map(([key, item]) => <button type="button" key={key} aria-pressed={mode === key} onClick={() => { setMode(key); reset(key === 'focus' ? defaultMinutes : item.minutes); }}>{item.label}</button>)}</div>
-    <div className="timer-display"><span className="section-kicker">{MODES[mode].label} session</span><p role="timer" aria-live="off" aria-label={`${formatClock(remaining)} remaining`}>{formatClock(remaining)}</p><span className={`timer-state ${running ? 'is-running' : ''}`}><i aria-hidden="true" />{running ? 'In progress' : remaining === 0 ? 'Complete' : 'Ready when you are'}</span></div>
-    <div className="timer-progress" aria-hidden="true"><span style={{ width: `${100 * (1 - remaining / (minutes * 60))}%` }} /></div>
-    <div className="timer-controls"><label>Session length<Select value={minutes} disabled={running} onChange={e => reset(Number(e.target.value))}>{[5, 10, 15, 20, 25, 30].map(n => <option value={n} key={n}>{n} minutes</option>)}</Select></label><div className="button-row"><Button type="button" onClick={toggle} aria-label={running ? 'Pause timer' : 'Start timer'}>{running ? 'Pause' : remaining === 0 ? 'Start again' : 'Start session'} {running ? 'Ⅱ' : '→'}</Button><Button type="button" variant="secondary" onClick={() => reset()}>Reset</Button></div></div>
-    <p className="tool-feedback muted" role="status">{note}</p>
-  </Card>;
+    frame.addEventListener('load', fitTimer);
+    fitTimer();
+    return () => {
+      frame.removeEventListener('load', fitTimer);
+      observer?.disconnect();
+    };
+  }, [src]);
+
+  return <iframe
+    key={src}
+    ref={frameRef}
+    className="focus-timer-frame"
+    title="OpenTutor focus timer"
+    src={src}
+    allowFullScreen
+  />;
 }
 
 const KEYS = ['(', ')', '%', '⌫', '7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];

@@ -1,9 +1,18 @@
-import { Button } from './AppUI.jsx';
+import { Button, Select } from './AppUI.jsx';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useClassroom } from '../state/Classroom.jsx';
+import {
+  GEMINI_VOICES,
+  getSavedReaderSpeed,
+  getSavedReaderVoice,
+  pickBestBrowserVoice,
+  setSavedReaderVoice,
+  stripMarkdownForSpeech,
+  synthesizeGeminiSpeech,
+} from '../lib/naturalTts.js';
 import {
   createHeadingSlugger,
   documentRouteTarget,
@@ -84,8 +93,100 @@ export default function Document({ path }) {
   const [result, setResult] = useState({ path: '', body: '', error: '' });
   const [attempt, setAttempt] = useState(0);
   const [sectionNotice, setSectionNotice] = useState('');
+  const [voiceId, setVoiceId] = useState(() => getSavedReaderVoice());
+  const [speaking, setSpeaking] = useState(false);
+  const [loadingSpeech, setLoadingSpeech] = useState(false);
+  const [voiceNote, setVoiceNote] = useState('');
+  const audioRef = useRef(null);
+  const playTokenRef = useRef(0);
   const previousPath = useRef(safePath);
   const overrideBody = safePath ? data?.assignmentOverrides?.[safePath] : null;
+
+  function stopDocumentAudio() {
+    playTokenRef.current += 1;
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      } catch {
+        // ignore audio teardown errors
+      }
+      audioRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setLoadingSpeech(false);
+    setSpeaking(false);
+  }
+
+  useEffect(() => () => stopDocumentAudio(), []);
+
+  useEffect(() => {
+    stopDocumentAudio();
+    setVoiceNote('');
+  }, [safePath, overrideBody]);
+
+  async function startDocumentAudio() {
+    const cleanText = stripMarkdownForSpeech(result.body);
+    if (!cleanText) return;
+    stopDocumentAudio();
+    const token = playTokenRef.current;
+    setVoiceNote('');
+    setLoadingSpeech(true);
+
+    const synth = await synthesizeGeminiSpeech({
+      text: cleanText,
+      voice: voiceId,
+      style: 'document',
+      joinCode: data?.settings?.school?.joinCode,
+    });
+    if (playTokenRef.current !== token) return;
+    setLoadingSpeech(false);
+
+    if (synth?.url) {
+      const audio = new Audio(synth.url);
+      audio.playbackRate = getSavedReaderSpeed();
+      audioRef.current = audio;
+      setSpeaking(true);
+      setVoiceNote(`Natural Gemini voice · ${voiceId}`);
+      audio.addEventListener('ended', () => {
+        if (playTokenRef.current !== token) return;
+        audioRef.current = null;
+        setSpeaking(false);
+      });
+      audio.addEventListener('error', () => {
+        if (playTokenRef.current !== token) return;
+        audioRef.current = null;
+        setSpeaking(false);
+      });
+      audio.play().catch(() => {
+        if (playTokenRef.current !== token) return;
+        audioRef.current = null;
+        setSpeaking(false);
+      });
+      return;
+    }
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      const best = pickBestBrowserVoice(window.speechSynthesis.getVoices());
+      if (best) utter.voice = best;
+      utter.rate = getSavedReaderSpeed();
+      utter.pitch = 1.02;
+      utter.onend = () => {
+        if (playTokenRef.current === token) setSpeaking(false);
+      };
+      utter.onerror = () => {
+        if (playTokenRef.current === token) setSpeaking(false);
+      };
+      setSpeaking(true);
+      setVoiceNote('Browser voice active (add a Gemini key in AI Tutor settings for studio voices)');
+      window.speechSynthesis.speak(utter);
+    } else {
+      setVoiceNote('Speech playback is not supported in this browser.');
+    }
+  }
 
   useEffect(() => {
     if (previousPath.current !== safePath) {
@@ -152,6 +253,36 @@ export default function Document({ path }) {
   if (!safePath.toLowerCase().endsWith('.md')) return <pre className="document-data">{result.body}</pre>;
 
   return <div className="document-content">
+    <div className="document-audio-bar">
+      <button
+        type="button"
+        className="ui-button btn-outline document-listen-btn"
+        onClick={speaking || loadingSpeech ? stopDocumentAudio : startDocumentAudio}
+      >
+        {loadingSpeech ? '⏳ Loading voice…' : speaking ? '⏹ Stop audio' : '🔊 Listen'}
+      </button>
+      <div className="reader-voice-control">
+        <span className="reader-voice-label">Voice</span>
+        <Select
+          aria-label="Reader voice"
+          className="reader-voice-select"
+          value={voiceId}
+          onChange={e => {
+            const next = setSavedReaderVoice(e.target.value);
+            setVoiceId(next);
+            stopDocumentAudio();
+            setVoiceNote('');
+          }}
+        >
+          {GEMINI_VOICES.map(v => (
+            <option key={v.id} value={v.id}>
+              {v.label}
+            </option>
+          ))}
+        </Select>
+      </div>
+      {voiceNote && <span className="document-voice-note" role="status">{voiceNote}</span>}
+    </div>
     {overrideBody && (
       <div className="p-3 mb-4 rounded bg-[#f7fee7] border border-[#d9f99d] flex items-center justify-between text-xs font-sans text-[#365314]">
         <div className="flex items-center gap-2">

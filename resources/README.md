@@ -7,6 +7,14 @@ Reusable reference guides, datasets, and links for instructor-selected lessons. 
 - [Browse guides by subject and grade](learner-concept-guides.md) for offline explanations, worked examples, and short practice checks.
 - [Curriculum resource gap review](../docs/curriculum-expansion/resource-gap-review.md) documents the inventory, existing resources, and areas for further work.
 
+## Parent & open education guides
+
+Practical planning guides for families building personalized K–12 routines in OpenTutor, alongside [OpenEd](https://opened.co/) as a friendly companion hub for open-education stories, state programs, and parent community resources.
+
+- [Parent Guide: Getting Started with Open Education](parent-guide-open-education.md) — personalized pacing, mixing core anchors with hands-on projects, 20-minute interest mapping, and OpenTutor workflow basics.
+- [Parent Guide: State ESAs, Microgrants, and Flexible Programs](parent-guide-state-funding-and-esas.md) — plain-English overview of ESAs, flexible public/charter programs, microgrants, and lightweight documentation with OpenTutor.
+- [Parent Guide: Choosing Curriculum and Building a Calm Weekly Rhythm](parent-guide-weekly-rhythm-and-curriculum.md) — starting with 3 anchors, pairing daily Primer reading with Socratic coaching, a 4-day + Flex-Friday rhythm, and a 10-minute Friday check-in.
+
 ## Reference guides
 
 - [Astronomy Fundamentals](astronomy_fundamentals.md) — reference for Earth/space units (see review #59 reuse map)
