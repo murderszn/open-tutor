@@ -359,12 +359,11 @@
   .recall-lobby {
     display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(300px, .82fr);
     grid-template-areas: "main preview" "form form";
-    gap: 20px clamp(20px, 2.2vw, 38px); align-content: stretch; height: 100%;
+    gap: 20px clamp(20px, 2.2vw, 38px); align-content: start;
   }
   .recall-lobby > .recall-lobby-main { grid-area: main; }
   .recall-lobby > .recall-preview { grid-area: preview; }
   .recall-lobby > .recall-lobby-form { grid-area: form; }
-  .recall-lobby-tips { margin-top: auto; }
   .recall-mode { padding: 20px; }
 
   .recall-round {
