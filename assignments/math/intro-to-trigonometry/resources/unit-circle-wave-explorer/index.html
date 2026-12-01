@@ -1,0 +1,2258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unit Circle &amp; Wave Explorer • OpenTutor</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-alt: #f8fafd;
+        --ink: #090d18;
+        --muted: #4b5563;
+        --border: #dbe2ee;
+        --cobalt: #2146e0;
+        --cobalt-dark: #1734b3;
+        --cobalt-soft: #eef2ff;
+        --lime: #b2f522;
+        --lime-soft: #f2fce0;
+        --good: #15803d;
+        --good-soft: #ecfdf5;
+        --bad: #b91c1c;
+        --bad-soft: #fef2f2;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+        --crimson: #dc2626;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --radius: 14px;
+        --shadow: 0 8px 24px rgba(9, 13, 24, 0.06), 0 1px 2px rgba(9, 13, 24, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 18px 64px;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        border: 1px solid #c7d2fe;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+      }
+
+      .eyebrow-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime);
+        border: 1px solid var(--ink);
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(24px, 3vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        font-weight: 800;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        max-width: 660px;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .back-link:hover {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+        transform: translateY(-1px);
+      }
+
+      /* Tabs */
+      .tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(9, 13, 24, 0.04);
+      }
+
+      .tab-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .tab-btn:hover {
+        color: var(--ink);
+        background: var(--surface-alt);
+      }
+
+      .tab-btn.active {
+        background: var(--cobalt);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(33, 70, 224, 0.25);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* Cards and Layout */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-bottom: 18px;
+      }
+
+      .circle-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .wave-grid {
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      @media (max-width: 920px) {
+        .circle-grid,
+        .wave-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .control-group {
+        margin-bottom: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .control-group:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .control-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 13.5px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .control-sub {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--cobalt);
+        font-family: var(--mono);
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .snap-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+        gap: 6px;
+      }
+
+      .pill-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 7px 9px;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+        text-align: center;
+      }
+
+      .pill-btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .pill-btn.active,
+      .pill-btn.active:hover:not(:disabled) {
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
+      }
+
+      .pill-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+        background: #f1f5f9;
+        color: var(--muted);
+      }
+
+      .action-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 13px;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+
+      .action-btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .action-btn.primary {
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
+      }
+
+      .action-btn.primary:hover:not(:disabled) {
+        background: var(--cobalt-dark);
+        border-color: var(--cobalt-dark);
+        color: #ffffff;
+      }
+
+      /* Sliders */
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--cobalt);
+        cursor: pointer;
+        margin: 2px 0;
+      }
+
+      .slider-ends {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+        margin-top: 2px;
+      }
+
+      .toggle-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-top: 10px;
+      }
+
+      .toggle-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .toggle-chip input {
+        accent-color: var(--cobalt);
+        cursor: pointer;
+      }
+
+      /* SVG stages */
+      .svg-stage {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .svg-stage svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      #unit-circle-svg {
+        max-width: 440px;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      #unit-circle-svg:active {
+        cursor: grabbing;
+      }
+
+      .legend-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+      }
+
+      .swatch {
+        width: 12px;
+        height: 4px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+
+      /* Telemetry */
+      .telemetry-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .angle-hero {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        font-family: var(--mono);
+      }
+
+      .quad-badge {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: var(--cobalt-soft);
+        color: var(--cobalt);
+        border: 1px solid #c7d2fe;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .meta-tile {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 11px;
+      }
+
+      .meta-k {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      .meta-v {
+        font-size: 14px;
+        font-weight: 700;
+        font-family: var(--mono);
+        color: var(--ink);
+        margin-top: 2px;
+      }
+
+      .ratio-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 14px;
+        font-size: 13.5px;
+      }
+
+      .ratio-table th,
+      .ratio-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+      }
+
+      .ratio-table th {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        font-weight: 800;
+      }
+
+      .ratio-table td.mono {
+        font-family: var(--mono);
+        font-weight: 700;
+      }
+
+      .ratio-undef {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--amber-soft);
+        color: var(--amber);
+        border: 1px solid #fde68a;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+
+      .proof-box {
+        background: var(--good-soft);
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+
+      .proof-title {
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--good);
+        margin-bottom: 4px;
+      }
+
+      .proof-eq {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 8px;
+        word-break: break-word;
+      }
+
+      .proof-bar {
+        display: flex;
+        height: 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: #dcfce7;
+        border: 1px solid #86efac;
+      }
+
+      .proof-seg-sin {
+        background: var(--crimson);
+        transition: width 0.08s linear;
+      }
+
+      .proof-seg-cos {
+        background: var(--cobalt);
+        transition: width 0.08s linear;
+      }
+
+      /* Wave unwrapper layout */
+      .wave-stages {
+        display: grid;
+        grid-template-columns: 270px 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+
+      @media (max-width: 780px) {
+        .wave-stages {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .equation-banner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        background: var(--cobalt-soft);
+        border: 1px solid #c7d2fe;
+        border-radius: 11px;
+        padding: 11px 14px;
+        margin-bottom: 14px;
+      }
+
+      .equation-text {
+        font-family: var(--mono);
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--cobalt-dark);
+      }
+
+      .preset-caption {
+        font-size: 12.5px;
+        color: var(--muted);
+        background: var(--lime-soft);
+        border: 1px solid #bef264;
+        border-radius: 9px;
+        padding: 8px 11px;
+        margin-bottom: 12px;
+      }
+
+      .wave-stats {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      @media (max-width: 780px) {
+        .wave-stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* Practice Challenge */
+      .challenge-shell {
+        max-width: 780px;
+      }
+
+      .challenge-top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .progress-track {
+        height: 8px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--cobalt);
+        transition: width 0.2s ease;
+      }
+
+      .q-badge {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--cobalt-soft);
+        color: var(--cobalt);
+        margin-bottom: 10px;
+      }
+
+      .q-prompt {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 14px;
+        line-height: 1.45;
+      }
+
+      .q-svg-wrap {
+        margin-bottom: 16px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 8px;
+      }
+
+      .q-svg-wrap svg {
+        width: 100%;
+        max-width: 560px;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+      }
+
+      .options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      @media (max-width: 600px) {
+        .options-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .opt-btn {
+        appearance: none;
+        text-align: left;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+
+      .opt-btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .opt-btn.correct {
+        background: var(--good-soft);
+        border-color: var(--good);
+        color: var(--good);
+      }
+
+      .opt-btn.wrong {
+        background: var(--bad-soft);
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+
+      .opt-btn:disabled {
+        cursor: default;
+      }
+
+      .hint-box {
+        background: var(--amber-soft);
+        border: 1px solid #fde68a;
+        color: #92400e;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-bottom: 12px;
+      }
+
+      .feedback-box {
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 13.5px;
+        margin-bottom: 14px;
+      }
+
+      .feedback-box.good {
+        background: var(--good-soft);
+        border: 1px solid #bbf7d0;
+        color: #14532d;
+      }
+
+      .feedback-box.bad {
+        background: var(--bad-soft);
+        border: 1px solid #fecaca;
+        color: #7f1d1d;
+      }
+
+      .note-box {
+        margin-top: 8px;
+        padding: 9px 11px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> OpenTutor • Trigonometry Lab</div>
+          <h1>Unit Circle &amp; Wave Explorer</h1>
+          <p class="subtitle">
+            Explore standard-position angles from $-360^\circ$ to $720^\circ$, unwrap circular motion into sine, cosine, and tangent waves, and test your mastery offline.
+          </p>
+        </div>
+        <a class="back-link" href="../../README.md">&larr; Unit Overview</a>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Explorer sections">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="circle">1. Unit Circle &amp; Triangle</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="wave">2. Wave Unwrapper &amp; Modeling</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="challenge">3. Trig Practice Challenge</button>
+      </nav>
+
+      <!-- TAB 1: UNIT CIRCLE & TRIANGLE -->
+      <section id="tab-circle" class="tab-panel active" role="tabpanel">
+        <div class="circle-grid">
+          <div class="card">
+            <div class="control-group">
+              <div class="control-label">
+                <span>Angle &theta; (drag circle, slide, or snap)</span>
+                <span class="control-sub" id="uc-slider-readout">30° = π/6 rad</span>
+              </div>
+              <input id="uc-angle-slider" type="range" min="-360" max="720" step="1" value="30" />
+              <div class="slider-ends">
+                <span>-360° (-2π)</span>
+                <span>0°</span>
+                <span>360° (2π)</span>
+                <span>720° (4π)</span>
+              </div>
+              <div class="toggle-row">
+                <label class="toggle-chip">
+                  <input id="uc-show-ref" type="checkbox" checked />
+                  Reference angle &amp; triangle
+                </label>
+                <label class="toggle-chip">
+                  <input id="uc-show-tan" type="checkbox" />
+                  Tangent line (x = 1)
+                </label>
+                <button class="action-btn" id="uc-minus360" type="button">&minus;360°</button>
+                <button class="action-btn" id="uc-plus360" type="button">+360°</button>
+              </div>
+            </div>
+
+            <div class="svg-stage">
+              <svg id="unit-circle-svg" viewBox="0 0 440 440" role="img" aria-label="Interactive unit circle"></svg>
+            </div>
+
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background: var(--cobalt);"></span>cos &theta; (x-leg)</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--crimson);"></span>sin &theta; (y-leg)</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--good);"></span>Reference &theta;<sub>ref</sub></span>
+              <span class="legend-item"><span class="swatch" style="background: var(--amber);"></span>tan &theta; on x = 1</span>
+            </div>
+
+            <div class="control-group" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+              <div class="control-label">
+                <span>Snap to standard unit circle angles</span>
+                <span class="control-sub">0 to 2π</span>
+              </div>
+              <div class="snap-grid" id="uc-snap-pills"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Live Angle Telemetry</div>
+            <div class="telemetry-header">
+              <div class="angle-hero" id="uc-hero-angle">30°</div>
+              <div class="quad-badge" id="uc-quad-badge">Quadrant I (+, +) • ALL &gt; 0</div>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-tile">
+                <div class="meta-k">Exact Radians</div>
+                <div class="meta-v" id="uc-rad-exact">π/6</div>
+              </div>
+              <div class="meta-tile">
+                <div class="meta-k">Decimal Radians</div>
+                <div class="meta-v" id="uc-rad-dec">0.5236 rad</div>
+              </div>
+              <div class="meta-tile">
+                <div class="meta-k">Reference Angle</div>
+                <div class="meta-v" id="uc-ref-angle">30° (π/6)</div>
+              </div>
+              <div class="meta-tile">
+                <div class="meta-k">Coterminal [0°, 360°)</div>
+                <div class="meta-v" id="uc-coterm">30°</div>
+              </div>
+            </div>
+
+            <table class="ratio-table">
+              <thead>
+                <tr>
+                  <th>Ratio</th>
+                  <th>Exact Value</th>
+                  <th>Decimal</th>
+                </tr>
+              </thead>
+              <tbody id="uc-ratio-tbody"></tbody>
+            </table>
+
+            <div class="proof-box">
+              <div class="proof-title">Pythagorean Identity Proof Meter</div>
+              <div class="proof-eq" id="uc-pyth-eq">sin²(30°) + cos²(30°) = 0.2500 + 0.7500 = 1.0000</div>
+              <div class="proof-bar">
+                <div class="proof-seg-sin" id="uc-bar-sin" style="width: 25%;"></div>
+                <div class="proof-seg-cos" id="uc-bar-cos" style="width: 75%;"></div>
+              </div>
+            </div>
+
+            <div class="note-box">
+              <strong>Tip:</strong> Drag directly around the circle or jump by <strong>&plusmn;360°</strong> to verify that coterminal angles produce identical coordinates and trig values.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WAVE UNWRAPPER & MODELING -->
+      <section id="tab-wave" class="tab-panel" role="tabpanel">
+        <div class="wave-grid">
+          <div class="card">
+            <div class="section-title">Wave &amp; Model Controls</div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Function</span></div>
+              <div class="pill-row" id="wv-fn-pills">
+                <button class="pill-btn active" data-fn="sin" type="button">sin</button>
+                <button class="pill-btn" data-fn="cos" type="button">cos</button>
+                <button class="pill-btn" data-fn="tan" type="button">tan</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Real-World Presets</span></div>
+              <div class="pill-row" id="wv-preset-pills">
+                <button class="pill-btn active" data-preset="standard" type="button">Standard Radians</button>
+                <button class="pill-btn" data-preset="ferris" type="button">Ferris Wheel</button>
+                <button class="pill-btn" data-preset="tide" type="button">Ocean Tide</button>
+                <button class="pill-btn" data-preset="daylight" type="button">Daylight Hours</button>
+              </div>
+            </div>
+
+            <div class="control-group" id="wv-domain-group">
+              <div class="control-label"><span>Plot Domain</span></div>
+              <div class="pill-row" id="wv-domain-pills">
+                <button class="pill-btn active" data-dom="0_4pi" type="button">0 to 4π</button>
+                <button class="pill-btn" data-dom="-2pi_2pi" type="button">-2π to 2π</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>A (Amplitude / Stretch)</span>
+                <span class="control-sub" id="wv-val-a">1.00</span>
+              </div>
+              <input id="wv-slider-a" type="range" min="-3" max="3" step="0.25" value="1" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>B (Frequency Factor)</span>
+                <span class="control-sub" id="wv-val-b">1.00</span>
+              </div>
+              <input id="wv-slider-b" type="range" min="0.5" max="4" step="0.25" value="1" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>C (Phase Shift)</span>
+                <span class="control-sub" id="wv-val-c">0</span>
+              </div>
+              <input id="wv-slider-c" type="range" min="-12" max="12" step="1" value="0" />
+              <div class="slider-ends">
+                <span>-π</span>
+                <span>0</span>
+                <span>+π</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>D (Midline / Vertical Shift)</span>
+                <span class="control-sub" id="wv-val-d">0.00</span>
+              </div>
+              <input id="wv-slider-d" type="range" min="-3" max="3" step="0.25" value="0" />
+            </div>
+
+            <div class="pill-row">
+              <button class="action-btn primary" id="wv-play-btn" type="button">&#9654; Play Sweep</button>
+              <button class="action-btn" id="wv-reset-btn" type="button">Reset Parent</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="equation-banner">
+              <div class="equation-text" id="wv-eq-display">y = sin(x)</div>
+              <span class="quad-badge" id="wv-phase-readout">Phase x = 0.00 rad</span>
+            </div>
+
+            <div class="preset-caption" id="wv-preset-caption" style="display: none;"></div>
+
+            <div class="control-group" style="margin-bottom: 12px; padding-bottom: 10px;">
+              <div class="control-label">
+                <span>Trace Position Along Wave</span>
+                <span class="control-sub" id="wv-sweep-label">x = 0.00</span>
+              </div>
+              <input id="wv-sweep-slider" type="range" min="0" max="1000" step="1" value="167" />
+            </div>
+
+            <div class="wave-stages">
+              <div class="svg-stage">
+                <svg id="wv-circle-svg" viewBox="0 0 270 300" role="img" aria-label="Synchronized phase circle"></svg>
+              </div>
+              <div class="svg-stage">
+                <svg id="wv-plot-svg" viewBox="0 0 580 310" role="img" aria-label="Wave graph"></svg>
+              </div>
+            </div>
+
+            <div class="wave-stats">
+              <div class="meta-tile">
+                <div class="meta-k">Amplitude</div>
+                <div class="meta-v" id="wv-stat-amp">1.00</div>
+              </div>
+              <div class="meta-tile">
+                <div class="meta-k">Period (T)</div>
+                <div class="meta-v" id="wv-stat-per">2π (6.28)</div>
+              </div>
+              <div class="meta-tile">
+                <div class="meta-k">Frequency</div>
+                <div class="meta-v" id="wv-stat-freq">0.159 / rad</div>
+              </div>
+              <div class="meta-tile">
+                <div class="meta-k">Midline</div>
+                <div class="meta-v" id="wv-stat-mid">y = 0.00</div>
+              </div>
+              <div class="meta-tile">
+                <div class="meta-k">Range</div>
+                <div class="meta-v" id="wv-stat-rng">[-1.00, 1.00]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TRIG PRACTICE CHALLENGE -->
+      <section id="tab-challenge" class="tab-panel" role="tabpanel">
+        <div class="card challenge-shell">
+          <div class="challenge-top">
+            <div>
+              <div class="section-title" style="margin-bottom: 2px;">Interactive Practice</div>
+              <div style="font-weight: 800; font-size: 18px;" id="ch-counter">Question 1 of 8</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span class="quad-badge" id="ch-score-badge">Score: 0 / 8</span>
+              <button class="action-btn" id="ch-restart-btn" type="button">Restart</button>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="ch-progress" style="width: 12.5%;"></div>
+          </div>
+
+          <div id="ch-body"></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const PI = Math.PI;
+        const TAU = 2 * PI;
+
+        // Clean plain-text math formatting so title/caption stay consistent
+        document.querySelector(".subtitle").innerHTML =
+          "Explore standard-position angles from &minus;360&deg; to 720&deg;, unwrap circular motion into sine, cosine, and tangent waves, and test your mastery offline.";
+
+        function el(tag, attrs = {}, text = "") {
+          const node = document.createElementNS(SVG_NS, tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+          if (text !== "") node.textContent = text;
+          return node;
+        }
+
+        function fmtNum(v, decimals = 4) {
+          if (Math.abs(v) < 1e-10) return (0).toFixed(decimals);
+          return v.toFixed(decimals);
+        }
+
+        function gcd(a, b) {
+          a = Math.abs(a);
+          b = Math.abs(b);
+          while (b) {
+            const t = b;
+            b = a % b;
+            a = t;
+          }
+          return a || 1;
+        }
+
+        function formatPiFraction(num, den) {
+          if (num === 0) return "0";
+          const sign = num < 0 ? "−" : "";
+          const absN = Math.abs(num);
+          const g = gcd(absN, den);
+          const n = absN / g;
+          const d = den / g;
+          const nStr = n === 1 ? "" : String(n);
+          return d === 1 ? `${sign}${nStr}π` : `${sign}${nStr}π/${d}`;
+        }
+
+        function mod360(deg) {
+          return ((deg % 360) + 360) % 360;
+        }
+
+        // Exact trig lookup for multiples of 15° (Wait: we give exact for all 30° & 45° multiples!)
+        const EXACT_TABLE = {
+          0:   { sin: "0",      cos: "1",      tan: "0",       csc: null,     sec: "1",      cot: null },
+          30:  { sin: "1/2",    cos: "√3/2",   tan: "√3/3",    csc: "2",      sec: "2√3/3",  cot: "√3" },
+          45:  { sin: "√2/2",   cos: "√2/2",   tan: "1",       csc: "√2",     sec: "√2",     cot: "1" },
+          60:  { sin: "√3/2",   cos: "1/2",    tan: "√3",      csc: "2√3/3",  sec: "2",      cot: "√3/3" },
+          90:  { sin: "1",      cos: "0",      tan: null,      csc: "1",      sec: null,     cot: "0" },
+          120: { sin: "√3/2",   cos: "−1/2",   tan: "−√3",     csc: "2√3/3",  sec: "−2",     cot: "−√3/3" },
+          135: { sin: "√2/2",   cos: "−√2/2",  tan: "−1",      csc: "√2",     sec: "−√2",    cot: "−1" },
+          150: { sin: "1/2",    cos: "−√3/2",  tan: "−√3/3",   csc: "2",      sec: "−2√3/3", cot: "−√3" },
+          180: { sin: "0",      cos: "−1",     tan: "0",       csc: null,     sec: "−1",     cot: null },
+          210: { sin: "−1/2",   cos: "−√3/2",  tan: "√3/3",    csc: "−2",     sec: "−2√3/3", cot: "√3" },
+          225: { sin: "−√2/2",  cos: "−√2/2",  tan: "1",       csc: "−√2",    sec: "−√2",    cot: "1" },
+          240: { sin: "−√3/2",  cos: "−1/2",   tan: "√3",      csc: "−2√3/3", sec: "−2",     cot: "√3/3" },
+          270: { sin: "−1",     cos: "0",      tan: null,      csc: "−1",     sec: null,     cot: "0" },
+          300: { sin: "−√3/2",  cos: "1/2",    tan: "−√3",     csc: "−2√3/3", sec: "2",      cot: "−√3/3" },
+          315: { sin: "−√2/2",  cos: "√2/2",   tan: "−1",      csc: "−√2",    sec: "√2",     cot: "−1" },
+          330: { sin: "−1/2",   cos: "√3/2",   tan: "−√3/3",   csc: "−2",     sec: "2√3/3",  cot: "−√3" }
+        };
+
+        const SNAP_ANGLES = [
+          { deg: 0, label: "0" },
+          { deg: 30, label: "π/6" },
+          { deg: 45, label: "π/4" },
+          { deg: 60, label: "π/3" },
+          { deg: 90, label: "π/2" },
+          { deg: 120, label: "2π/3" },
+          { deg: 135, label: "3π/4" },
+          { deg: 150, label: "5π/6" },
+          { deg: 180, label: "π" },
+          { deg: 210, label: "7π/6" },
+          { deg: 225, label: "5π/4" },
+          { deg: 240, label: "4π/3" },
+          { deg: 270, label: "3π/2" },
+          { deg: 300, label: "5π/3" },
+          { deg: 315, label: "7π/4" },
+          { deg: 330, label: "11π/6" },
+          { deg: 360, label: "2π" }
+        ];
+
+        // ============================================================
+        // TAB SWITCHING
+        // ============================================================
+        const tabBtns = document.querySelectorAll(".tab-btn");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+        tabBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.tab;
+            tabBtns.forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            tabPanels.forEach((p) => {
+              p.classList.toggle("active", p.id === `tab-${target}`);
+            });
+          });
+        });
+
+        // ============================================================
+        // TAB 1: UNIT CIRCLE & TRIANGLE
+        // ============================================================
+        const ucState = {
+          deg: 30,
+          showRef: true,
+          showTan: false
+        };
+
+        const ucSlider = document.getElementById("uc-angle-slider");
+        const ucSvg = document.getElementById("unit-circle-svg");
+        const ucSnapWrap = document.getElementById("uc-snap-pills");
+
+        SNAP_ANGLES.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill-btn";
+          btn.dataset.deg = String(item.deg);
+          btn.textContent = item.label;
+          btn.addEventListener("click", () => {
+            ucState.deg = item.deg;
+            ucSlider.value = String(item.deg);
+            renderUnitCircle();
+          });
+          ucSnapWrap.appendChild(btn);
+        });
+
+        ucSlider.addEventListener("input", () => {
+          ucState.deg = Number(ucSlider.value);
+          renderUnitCircle();
+        });
+
+        document.getElementById("uc-show-ref").addEventListener("change", (e) => {
+          ucState.showRef = e.target.checked;
+          renderUnitCircle();
+        });
+
+        document.getElementById("uc-show-tan").addEventListener("change", (e) => {
+          ucState.showTan = e.target.checked;
+          renderUnitCircle();
+        });
+
+        document.getElementById("uc-minus360").addEventListener("click", () => {
+          ucState.deg = Math.max(-360, ucState.deg - 360);
+          ucSlider.value = String(ucState.deg);
+          renderUnitCircle();
+        });
+
+        document.getElementById("uc-plus360").addEventListener("click", () => {
+          ucState.deg = Math.min(720, ucState.deg + 360);
+          ucSlider.value = String(ucState.deg);
+          renderUnitCircle();
+        });
+
+        // Drag directly on SVG unit circle
+        let isDraggingCircle = false;
+        function updateAngleFromPointer(evt) {
+          const rect = ucSvg.getBoundingClientRect();
+          const svgX = ((evt.clientX - rect.left) / rect.width) * 440;
+          const svgY = ((evt.clientY - rect.top) / rect.height) * 440;
+          const dx = svgX - 220;
+          const dy = 220 - svgY;
+          if (Math.hypot(dx, dy) < 12) return;
+          let angleDeg = Math.round((Math.atan2(dy, dx) * 180) / PI);
+          if (angleDeg < 0) angleDeg += 360;
+          // Preserve current full-turn offset if > 360 or < 0
+          const turnOffset = Math.floor(ucState.deg / 360) * 360;
+          let candidate = turnOffset + angleDeg;
+          if (candidate < -360) candidate += 360;
+          if (candidate > 720) candidate -= 360;
+          ucState.deg = candidate;
+          ucSlider.value = String(ucState.deg);
+          renderUnitCircle();
+        }
+
+        ucSvg.addEventListener("pointerdown", (e) => {
+          isDraggingCircle = true;
+          ucSvg.setPointerCapture(e.pointerId);
+          updateAngleFromPointer(e);
+        });
+        ucSvg.addEventListener("pointermove", (e) => {
+          if (isDraggingCircle) updateAngleFromPointer(e);
+        });
+        ucSvg.addEventListener("pointerup", () => { isDraggingCircle = false; });
+        ucSvg.addEventListener("pointercancel", () => { isDraggingCircle = false; });
+
+        function getQuadrantInfo(cotermDeg) {
+          if (cotermDeg === 0) return "Positive x-axis (1, 0)";
+          if (cotermDeg === 90) return "Positive y-axis (0, 1)";
+          if (cotermDeg === 180) return "Negative x-axis (−1, 0)";
+          if (cotermDeg === 270) return "Negative y-axis (0, −1)";
+          if (cotermDeg < 90) return "Quadrant I (+, +) • ALL > 0";
+          if (cotermDeg < 180) return "Quadrant II (−, +) • SIN, CSC > 0";
+          if (cotermDeg < 270) return "Quadrant III (−, −) • TAN, COT > 0";
+          return "Quadrant IV (+, −) • COS, SEC > 0";
+        }
+
+        function getReferenceDeg(cotermDeg) {
+          if (cotermDeg <= 90) return cotermDeg;
+          if (cotermDeg <= 180) return 180 - cotermDeg;
+          if (cotermDeg <= 270) return cotermDeg - 180;
+          return 360 - cotermDeg;
+        }
+
+        function renderUnitCircle() {
+          const deg = ucState.deg;
+          const rad = (deg * PI) / 180;
+          const coterm = mod360(deg);
+          const refDeg = getReferenceDeg(coterm);
+
+          // Exact radian fraction if integer degree divides nicely
+          const exactRadStr = formatPiFraction(deg, 180);
+          const exactRefRadStr = formatPiFraction(refDeg, 180);
+
+          document.getElementById("uc-slider-readout").textContent = `${deg}° = ${exactRadStr} rad`;
+          document.getElementById("uc-hero-angle").textContent = `${deg}°`;
+          document.getElementById("uc-quad-badge").textContent = getQuadrantInfo(coterm);
+          document.getElementById("uc-rad-exact").textContent = exactRadStr;
+          document.getElementById("uc-rad-dec").textContent = `${fmtNum(rad, 4)} rad`;
+          document.getElementById("uc-ref-angle").textContent = `${refDeg}° (${exactRefRadStr})`;
+          document.getElementById("uc-coterm").textContent = `${coterm}°`;
+
+          // Update active snap pill
+          ucSnapWrap.querySelectorAll(".pill-btn").forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.deg) === deg);
+          });
+
+          // Trig values
+          const rawCos = Math.cos(rad);
+          const rawSin = Math.sin(rad);
+          const cosV = Math.abs(rawCos) < 1e-10 ? 0 : rawCos;
+          const sinV = Math.abs(rawSin) < 1e-10 ? 0 : rawSin;
+          const tanV = cosV === 0 ? null : sinV / cosV;
+          const cscV = sinV === 0 ? null : 1 / sinV;
+          const secV = cosV === 0 ? null : 1 / cosV;
+          const cotV = sinV === 0 ? null : cosV / sinV;
+
+          const exactRow = EXACT_TABLE[coterm] || null;
+          const ratios = [
+            { name: "sin θ", key: "sin", val: sinV, color: "var(--crimson)" },
+            { name: "cos θ", key: "cos", val: cosV, color: "var(--cobalt)" },
+            { name: "tan θ", key: "tan", val: tanV, color: "var(--amber)" },
+            { name: "csc θ", key: "csc", val: cscV, color: "var(--muted)" },
+            { name: "sec θ", key: "sec", val: secV, color: "var(--muted)" },
+            { name: "cot θ", key: "cot", val: cotV, color: "var(--muted)" }
+          ];
+
+          const tbody = document.getElementById("uc-ratio-tbody");
+          tbody.innerHTML = "";
+          ratios.forEach((r) => {
+            const tr = document.createElement("tr");
+            const tdName = document.createElement("td");
+            tdName.innerHTML = `<strong style="color:${r.color}">${r.name}</strong>`;
+            const tdExact = document.createElement("td");
+            tdExact.className = "mono";
+            const tdDec = document.createElement("td");
+            tdDec.className = "mono";
+
+            if (r.val === null) {
+              tdExact.innerHTML = `<span class="ratio-undef">undefined</span>`;
+              tdDec.textContent = "—";
+            } else {
+              tdExact.textContent = exactRow ? exactRow[r.key] : "approx.";
+              if (!exactRow) tdExact.style.color = "var(--muted)";
+              tdDec.textContent = fmtNum(r.val, 4);
+            }
+            tr.append(tdName, tdExact, tdDec);
+            tbody.appendChild(tr);
+          });
+
+          // Pythagorean proof meter
+          const s2 = sinV * sinV;
+          const c2 = cosV * cosV;
+          const sum2 = s2 + c2;
+          document.getElementById("uc-pyth-eq").textContent =
+            `sin²(${deg}°) + cos²(${deg}°) = ${s2.toFixed(4)} + ${c2.toFixed(4)} = ${sum2.toFixed(4)}`;
+          document.getElementById("uc-bar-sin").style.width = `${(s2 * 100).toFixed(2)}%`;
+          document.getElementById("uc-bar-cos").style.width = `${(c2 * 100).toFixed(2)}%`;
+
+          // Draw SVG Unit Circle
+          const cx = 220, cy = 220, R = 148;
+          ucSvg.innerHTML = "";
+
+          // Light subtle grid
+          const gridG = el("g", { stroke: "#e2e8f0", "stroke-width": 1 });
+          [-1, -0.5, 0.5, 1].forEach((f) => {
+            gridG.appendChild(el("line", { x1: 42, y1: cy - f * R, x2: 398, y2: cy - f * R, "stroke-dasharray": "3 3" }));
+            gridG.appendChild(el("line", { x1: cx + f * R, y1: 42, x2: cx + f * R, y2: 398, "stroke-dasharray": "3 3" }));
+          });
+          ucSvg.appendChild(gridG);
+
+          // Quadrant corner labels
+          const qLabels = [
+            { x: 356, y: 54, txt: "I (+, +)" },
+            { x: 84,  y: 54, txt: "II (−, +)" },
+            { x: 84,  y: 394, txt: "III (−, −)" },
+            { x: 356, y: 394, txt: "IV (+, −)" }
+          ];
+          qLabels.forEach((q) => {
+            ucSvg.appendChild(el("text", {
+              x: q.x, y: q.y, "text-anchor": "middle",
+              "font-family": "var(--sans)", "font-size": 11.5, "font-weight": 700, fill: "#64748b"
+            }, q.txt));
+          });
+
+          // Axes
+          ucSvg.appendChild(el("line", { x1: 36, y1: cy, x2: 404, y2: cy, stroke: "#94a3b8", "stroke-width": 1.6 }));
+          ucSvg.appendChild(el("line", { x1: cx, y1: 36, x2: cx, y2: 404, stroke: "#94a3b8", "stroke-width": 1.6 }));
+
+          // Axis labels
+          const axisPts = [
+            { x: cx + R + 20, y: cy + 14, txt: "(1, 0)" },
+            { x: cx - R - 22, y: cy + 14, txt: "(−1, 0)" },
+            { x: cx + 22, y: cy - R - 10, txt: "(0, 1)" },
+            { x: cx + 26, y: cy + R + 16, txt: "(0, −1)" }
+          ];
+          axisPts.forEach((ap) => {
+            ucSvg.appendChild(el("text", {
+              x: ap.x, y: ap.y, "text-anchor": "middle",
+              "font-family": "var(--mono)", "font-size": 11, "font-weight": 700, fill: "#475569"
+            }, ap.txt));
+          });
+
+          // Unit circle outline
+          ucSvg.appendChild(el("circle", {
+            cx, cy, r: R, fill: "none", stroke: "#0f172a", "stroke-width": 2
+          }));
+
+          // Angle sweep arc (supports multi-turn and negative angles smoothly as a subtle spiral)
+          if (deg !== 0) {
+            const steps = Math.max(12, Math.round(Math.abs(deg) / 4));
+            let dPath = "";
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              const a = rad * t;
+              const rArc = 26 + 10 * (Math.abs(a) / TAU);
+              const px = cx + rArc * Math.cos(a);
+              const py = cy - rArc * Math.sin(a);
+              dPath += (i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+            }
+            ucSvg.appendChild(el("path", {
+              d: dPath, fill: "none", stroke: "#6366f1", "stroke-width": 2.2, opacity: 0.85
+            }));
+          }
+
+          const px = cx + R * cosV;
+          const py = cy - R * sinV;
+
+          // Reference angle sector & triangle legs
+          if (ucState.showRef && Math.abs(cosV) > 0.01 && Math.abs(sinV) > 0.01) {
+            // Shaded reference triangle fill
+            ucSvg.appendChild(el("polygon", {
+              points: `${cx},${cy} ${px.toFixed(1)},${cy} ${px.toFixed(1)},${py.toFixed(1)}`,
+              fill: "rgba(33, 70, 224, 0.07)"
+            }));
+
+            // Right angle marker at (px, cy)
+            const sq = 9;
+            const sx = cosV > 0 ? -sq : sq;
+            const sy = sinV > 0 ? -sq : sq;
+            ucSvg.appendChild(el("path", {
+              d: `M ${(px + sx).toFixed(1)} ${cy} L ${(px + sx).toFixed(1)} ${(cy + sy).toFixed(1)} L ${px.toFixed(1)} ${(cy + sy).toFixed(1)}`,
+              fill: "none", stroke: "#64748b", "stroke-width": 1.3
+            }));
+
+            // Reference angle arc from nearest x-axis to terminal ray
+            const xAxisRad = cosV >= 0 ? 0 : PI;
+            const termRad = Math.atan2(sinV, cosV);
+            let diff = termRad - xAxisRad;
+            while (diff > PI) diff -= TAU;
+            while (diff < -PI) diff += TAU;
+            const rRef = 44;
+            let refPath = "";
+            for (let i = 0; i <= 16; i++) {
+              const a = xAxisRad + diff * (i / 16);
+              const ax = cx + rRef * Math.cos(a);
+              const ay = cy - rRef * Math.sin(a);
+              refPath += (i === 0 ? `M ${ax.toFixed(1)} ${ay.toFixed(1)}` : ` L ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+            }
+            ucSvg.appendChild(el("path", {
+              d: refPath, fill: "none", stroke: "var(--good)", "stroke-width": 2.5
+            }));
+          }
+
+          // Tangent line projection at x = 1 (x = cx + R)
+          if (ucState.showTan) {
+            const tx = cx + R;
+            ucSvg.appendChild(el("line", {
+              x1: tx, y1: 30, x2: tx, y2: 410,
+              stroke: "#cbd5e1", "stroke-width": 1.5, "stroke-dasharray": "4 4"
+            }));
+            if (tanV !== null && Math.abs(tanV) <= 1.75) {
+              const ty = cy - R * tanV;
+              // Extended ray from origin (or through origin) to (tx, ty)
+              ucSvg.appendChild(el("line", {
+                x1: cx, y1: cy, x2: tx, y2: ty.toFixed(1),
+                stroke: "#94a3b8", "stroke-width": 1.4, "stroke-dasharray": "4 3"
+              }));
+              // Highlighted tangent segment on x = 1
+              ucSvg.appendChild(el("line", {
+                x1: tx, y1: cy, x2: tx, y2: ty.toFixed(1),
+                stroke: "var(--amber)", "stroke-width": 4, "stroke-linecap": "round"
+              }));
+              ucSvg.appendChild(el("circle", {
+                cx: tx, cy: ty.toFixed(1), r: 4.5, fill: "var(--amber)", stroke: "#fff", "stroke-width": 1.5
+              }));
+            }
+          }
+
+          // Color-coded cos (x) and sin (y) legs
+          ucSvg.appendChild(el("line", {
+            x1: cx, y1: cy, x2: px.toFixed(1), y2: cy,
+            stroke: "var(--cobalt)", "stroke-width": 3.5, "stroke-linecap": "round"
+          }));
+          ucSvg.appendChild(el("line", {
+            x1: px.toFixed(1), y1: cy, x2: px.toFixed(1), y2: py.toFixed(1),
+            stroke: "var(--crimson)", "stroke-width": 3.5, "stroke-linecap": "round"
+          }));
+
+          // Radius vector
+          ucSvg.appendChild(el("line", {
+            x1: cx, y1: cy, x2: px.toFixed(1), y2: py.toFixed(1),
+            stroke: "#090d18", "stroke-width": 2.6, "stroke-linecap": "round"
+          }));
+
+          // Point marker
+          ucSvg.appendChild(el("circle", {
+            cx: px.toFixed(1), cy: py.toFixed(1), r: 7,
+            fill: "#ffffff", stroke: "var(--cobalt)", "stroke-width": 3
+          }));
+
+          // Coordinate label pill positioned radially outward
+          const outDist = R + 28;
+          let lx = cx + outDist * cosV;
+          let ly = cy - outDist * sinV;
+          lx = Math.max(66, Math.min(374, lx));
+          ly = Math.max(24, Math.min(416, ly));
+          const coordText = exactRow
+            ? `(${exactRow.cos}, ${exactRow.sin})`
+            : `(${cosV.toFixed(2)}, ${sinV.toFixed(2)})`;
+          const pillW = Math.max(82, coordText.length * 7.2 + 16);
+
+          ucSvg.appendChild(el("rect", {
+            x: (lx - pillW / 2).toFixed(1), y: (ly - 12).toFixed(1),
+            width: pillW.toFixed(1), height: 22, rx: 11,
+            fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1.2
+          }));
+          ucSvg.appendChild(el("text", {
+            x: lx.toFixed(1), y: (ly + 3).toFixed(1),
+            "text-anchor": "middle", "font-family": "var(--mono)", "font-size": 11.5, "font-weight": 700, fill: "#090d18"
+          }, coordText));
+        }
+
+        // ============================================================
+        // TAB 2: WAVE UNWRAPPER & MODELING
+        // ============================================================
+        const PRESETS = {
+          standard: {
+            fn: "sin", A: 1, B: 1, cStep: 0, D: 0,
+            caption: "",
+            xLabel: "Angle x (radians)",
+            yLabel: "y",
+            isRealWorld: false
+          },
+          ferris: {
+            fn: "cos", A: -12, B: PI / 3, cStep: 0, D: 14,
+            xMin: 0, xMax: 12, yMin: 0, yMax: 28,
+            xTicks: [0, 3, 6, 9, 12],
+            yTicks: [0, 7, 14, 21, 28],
+            xLabel: "Time t (minutes)",
+            yLabel: "Height (m)",
+            unitX: "min", unitY: "m",
+            eqStr: "h(t) = −12 cos((π/3)t) + 14",
+            perStr: "6 min",
+            freqStr: "1/6 rev/min",
+            caption: "Ferris Wheel Preset: Diameter 24 m (radius 12 m), axle at 14 m, full turn every 6 min. Rider boards at bottom (2 m) at t = 0."
+          },
+          tide: {
+            fn: "cos", A: 1.7, B: PI / 6, Cval: 9, D: 2.8,
+            xMin: 0, xMax: 24, yMin: 0, yMax: 5.5,
+            xTicks: [0, 3, 6, 9, 12, 15, 18, 21, 24],
+            yTicks: [0, 1, 2, 3, 4, 5],
+            xLabel: "Time t (hours)",
+            yLabel: "Water depth (m)",
+            unitX: "h", unitY: "m",
+            eqStr: "d(t) = 1.7 cos((π/6)(t − 9)) + 2.8",
+            perStr: "12 h",
+            freqStr: "2 tides/day",
+            caption: "Ocean Tide Preset: Low tide 1.1 m at t = 3 h, high tide 4.5 m at t = 9 h, period 12 hours."
+          },
+          daylight: {
+            fn: "cos", A: -3.2, B: PI / 6, Cval: 0, D: 12.2,
+            xMin: 0, xMax: 12, yMin: 7, yMax: 17,
+            xTicks: [0, 3, 6, 9, 12],
+            yTicks: [8, 10, 12, 14, 16],
+            xLabel: "Month t (0 = Dec 21)",
+            yLabel: "Daylight (hours)",
+            unitX: "mo", unitY: "h",
+            eqStr: "L(t) = −3.2 cos((π/6)t) + 12.2",
+            perStr: "12 mo",
+            freqStr: "1 cyc/year",
+            caption: "Daylight Hours Preset: Shortest day 9.0 h (month 0 / Dec), longest day 15.4 h (month 6 / Jun), average 12.2 h."
+          }
+        };
+
+        const wvState = {
+          preset: "standard",
+          fn: "sin",
+          domain: "0_4pi",
+          A: 1,
+          B: 1,
+          cStep: 0, // multiples of pi/12
+          D: 0,
+          tNorm: 1 / 6, // 0..1 across x domain
+          playing: false,
+          rafId: null,
+          lastTs: null
+        };
+
+        const wvSliderA = document.getElementById("wv-slider-a");
+        const wvSliderB = document.getElementById("wv-slider-b");
+        const wvSliderC = document.getElementById("wv-slider-c");
+        const wvSliderD = document.getElementById("wv-slider-d");
+        const wvSweepSlider = document.getElementById("wv-sweep-slider");
+        const wvPlayBtn = document.getElementById("wv-play-btn");
+        const wvCircleSvg = document.getElementById("wv-circle-svg");
+        const wvPlotSvg = document.getElementById("wv-plot-svg");
+
+        function switchToCustomStandardIfPreset() {
+          if (wvState.preset !== "standard") {
+            wvState.preset = "standard";
+            document.querySelectorAll("#wv-preset-pills .pill-btn").forEach((b) => {
+              b.classList.toggle("active", b.dataset.preset === "standard");
+            });
+            document.getElementById("wv-domain-group").style.display = "block";
+            document.getElementById("wv-preset-caption").style.display = "none";
+          }
+        }
+
+        document.querySelectorAll("#wv-fn-pills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            switchToCustomStandardIfPreset();
+            wvState.fn = btn.dataset.fn;
+            document.querySelectorAll("#wv-fn-pills .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            renderWaveLab();
+          });
+        });
+
+        document.querySelectorAll("#wv-domain-pills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            wvState.domain = btn.dataset.dom;
+            document.querySelectorAll("#wv-domain-pills .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            renderWaveLab();
+          });
+        });
+
+        document.querySelectorAll("#wv-preset-pills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pKey = btn.dataset.preset;
+            wvState.preset = pKey;
+            document.querySelectorAll("#wv-preset-pills .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+
+            if (pKey === "standard") {
+              wvState.fn = "sin";
+              wvState.A = 1; wvState.B = 1; wvState.cStep = 0; wvState.D = 0;
+              wvSliderA.value = "1"; wvSliderB.value = "1"; wvSliderC.value = "0"; wvSliderD.value = "0";
+              document.getElementById("wv-domain-group").style.display = "block";
+              document.getElementById("wv-preset-caption").style.display = "none";
+            } else {
+              const p = PRESETS[pKey];
+              wvState.fn = p.fn;
+              document.getElementById("wv-domain-group").style.display = "none";
+              const cap = document.getElementById("wv-preset-caption");
+              cap.textContent = p.caption;
+              cap.style.display = "block";
+            }
+            document.querySelectorAll("#wv-fn-pills .pill-btn").forEach((b) => {
+              b.classList.toggle("active", b.dataset.fn === wvState.fn);
+            });
+            renderWaveLab();
+          });
+        });
+
+        [wvSliderA, wvSliderB, wvSliderC, wvSliderD].forEach((sl) => {
+          sl.addEventListener("input", () => {
+            switchToCustomStandardIfPreset();
+            wvState.A = Number(wvSliderA.value);
+            wvState.B = Number(wvSliderB.value);
+            wvState.cStep = Number(wvSliderC.value);
+            wvState.D = Number(wvSliderD.value);
+            renderWaveLab();
+          });
+        });
+
+        wvSweepSlider.addEventListener("input", () => {
+          wvState.tNorm = Number(wvSweepSlider.value) / 1000;
+          renderWaveLab();
+        });
+
+        document.getElementById("wv-reset-btn").addEventListener("click", () => {
+          wvState.preset = "standard";
+          wvState.fn = "sin";
+          wvState.A = 1; wvState.B = 1; wvState.cStep = 0; wvState.D = 0;
+          wvSliderA.value = "1"; wvSliderB.value = "1"; wvSliderC.value = "0"; wvSliderD.value = "0";
+          document.querySelectorAll("#wv-preset-pills .pill-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.preset === "standard");
+          });
+          document.querySelectorAll("#wv-fn-pills .pill-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.fn === "sin");
+          });
+          document.getElementById("wv-domain-group").style.display = "block";
+          document.getElementById("wv-preset-caption").style.display = "none";
+          renderWaveLab();
+        });
+
+        function stepSweep(ts) {
+          if (!wvState.playing) return;
+          if (wvState.lastTs !== null) {
+            const dt = (ts - wvState.lastTs) / 1000;
+            wvState.tNorm = (wvState.tNorm + dt * 0.14) % 1;
+            wvSweepSlider.value = String(Math.round(wvState.tNorm * 1000));
+            renderWaveLab();
+          }
+          wvState.lastTs = ts;
+          wvState.rafId = requestAnimationFrame(stepSweep);
+        }
+
+        wvPlayBtn.addEventListener("click", () => {
+          wvState.playing = !wvState.playing;
+          wvPlayBtn.textContent = wvState.playing ? "⏸ Pause Sweep" : "▶ Play Sweep";
+          if (wvState.playing) {
+            wvState.lastTs = null;
+            wvState.rafId = requestAnimationFrame(stepSweep);
+          } else if (wvState.rafId) {
+            cancelAnimationFrame(wvState.rafId);
+          }
+        });
+
+        function formatPeriodRad(B, isTan) {
+          // B is in step 0.25 (quarters)
+          const num = isTan ? 4 : 8; // numerator over 4*B
+          const den = Math.round(B * 4);
+          return formatPiFraction(num, den);
+        }
+
+        function renderWaveLab() {
+          const isPreset = wvState.preset !== "standard";
+          const p = isPreset ? PRESETS[wvState.preset] : null;
+
+          const fn = isPreset ? p.fn : wvState.fn;
+          const A = isPreset ? p.A : wvState.A;
+          const B = isPreset ? p.B : wvState.B;
+          const C = isPreset ? (p.Cval || 0) : (wvState.cStep * PI) / 12;
+          const D = isPreset ? p.D : wvState.D;
+
+          // Update slider readouts
+          document.getElementById("wv-val-a").textContent = A.toFixed(2);
+          document.getElementById("wv-val-b").textContent = B.toFixed(2);
+          document.getElementById("wv-val-c").textContent = formatPiFraction(wvState.cStep, 12);
+          document.getElementById("wv-val-d").textContent = D.toFixed(2);
+
+          // Domain & Range
+          let xMin, xMax, yMin, yMax, xTicks, yTicks, xLabel, yLabel;
+          if (isPreset) {
+            xMin = p.xMin; xMax = p.xMax;
+            yMin = p.yMin; yMax = p.yMax;
+            xTicks = p.xTicks.map((v) => ({ val: v, label: String(v) }));
+            yTicks = p.yTicks.map((v) => ({ val: v, label: String(v) }));
+            xLabel = p.xLabel; yLabel = p.yLabel;
+          } else {
+            if (wvState.domain === "0_4pi") {
+              xMin = 0; xMax = 4 * PI;
+              xTicks = [
+                { val: 0, label: "0" }, { val: PI, label: "π" },
+                { val: 2 * PI, label: "2π" }, { val: 3 * PI, label: "3π" }, { val: 4 * PI, label: "4π" }
+              ];
+            } else {
+              xMin = -2 * PI; xMax = 2 * PI;
+              xTicks = [
+                { val: -2 * PI, label: "−2π" }, { val: -PI, label: "−π" },
+                { val: 0, label: "0" }, { val: PI, label: "π" }, { val: 2 * PI, label: "2π" }
+              ];
+            }
+            yMin = -4; yMax = 4;
+            yTicks = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((v) => ({ val: v, label: String(v) }));
+            xLabel = "Angle x (radians)"; yLabel = "y";
+          }
+
+          const curX = xMin + wvState.tNorm * (xMax - xMin);
+          const phase = B * (curX - C);
+          const evalFn = (x) => {
+            const ph = B * (x - C);
+            if (fn === "sin") return A * Math.sin(ph) + D;
+            if (fn === "cos") return A * Math.cos(ph) + D;
+            return A * Math.tan(ph) + D;
+          };
+          const curY = evalFn(curX);
+
+          // Equation & telemetry
+          if (isPreset) {
+            document.getElementById("wv-eq-display").textContent = p.eqStr;
+            document.getElementById("wv-phase-readout").textContent = `t = ${curX.toFixed(2)} ${p.unitX} • ${curY.toFixed(2)} ${p.unitY}`;
+            document.getElementById("wv-sweep-label").textContent = `t = ${curX.toFixed(2)} ${p.unitX}`;
+            document.getElementById("wv-stat-amp").textContent = `${Math.abs(A).toFixed(1)} ${p.unitY}`;
+            document.getElementById("wv-stat-per").textContent = p.perStr;
+            document.getElementById("wv-stat-freq").textContent = p.freqStr;
+            document.getElementById("wv-stat-mid").textContent = `y = ${D.toFixed(1)} ${p.unitY}`;
+            document.getElementById("wv-stat-rng").textContent = `[${(D - Math.abs(A)).toFixed(1)}, ${(D + Math.abs(A)).toFixed(1)}]`;
+          } else {
+            const cFrac = formatPiFraction(wvState.cStep, 12);
+            const inner = wvState.cStep === 0
+              ? (B === 1 ? "x" : `${B}x`)
+              : (B === 1 ? `(x ${wvState.cStep > 0 ? "−" : "+"} ${formatPiFraction(Math.abs(wvState.cStep), 12)})`
+                         : `${B}(x ${wvState.cStep > 0 ? "−" : "+"} ${formatPiFraction(Math.abs(wvState.cStep), 12)})`);
+            const aPart = A === 1 ? "" : (A === -1 ? "−" : `${A} `);
+            const dPart = D === 0 ? "" : (D > 0 ? ` + ${D}` : ` − ${Math.abs(D)}`);
+            document.getElementById("wv-eq-display").textContent = `y = ${aPart}${fn}(${inner})${dPart}`;
+            document.getElementById("wv-phase-readout").textContent = `x = ${curX.toFixed(2)} rad • y = ${Math.abs(curY) > 99 ? "±∞" : curY.toFixed(2)}`;
+            document.getElementById("wv-sweep-label").textContent = `x = ${curX.toFixed(2)} rad`;
+
+            if (fn === "tan") {
+              const pFrac = formatPeriodRad(B, true);
+              const perNum = PI / B;
+              document.getElementById("wv-stat-amp").textContent = "N/A (unbounded)";
+              document.getElementById("wv-stat-per").textContent = `${pFrac} (${perNum.toFixed(2)})`;
+              document.getElementById("wv-stat-freq").textContent = `${(1 / perNum).toFixed(3)} / rad`;
+              document.getElementById("wv-stat-mid").textContent = `y = ${D.toFixed(2)}`;
+              document.getElementById("wv-stat-rng").textContent = "(−∞, ∞)";
+            } else {
+              const pFrac = formatPeriodRad(B, false);
+              const perNum = TAU / B;
+              document.getElementById("wv-stat-amp").textContent = Math.abs(A).toFixed(2);
+              document.getElementById("wv-stat-per").textContent = `${pFrac} (${perNum.toFixed(2)})`;
+              document.getElementById("wv-stat-freq").textContent = `${(1 / perNum).toFixed(3)} / rad`;
+              document.getElementById("wv-stat-mid").textContent = `y = ${D.toFixed(2)}`;
+              document.getElementById("wv-stat-rng").textContent = `[${(D - Math.abs(A)).toFixed(2)}, ${(D + Math.abs(A)).toFixed(2)}]`;
+            }
+          }
+
+          // --- Left SVG: Synchronized Phase Circle ---
+          wvCircleSvg.innerHTML = "";
+          const ccx = 135, ccy = 148, cR = 96;
+          wvCircleSvg.appendChild(el("text", {
+            x: ccx, y: 24, "text-anchor": "middle",
+            "font-family": "var(--sans)", "font-size": 12.5, "font-weight": 800, fill: "#334155"
+          }, isPreset && wvState.preset === "ferris" ? "Ferris Wheel Rotor" : "Unit Circle Phase θ"));
+
+          wvCircleSvg.appendChild(el("line", { x1: 22, y1: ccy, x2: 248, y2: ccy, stroke: "#cbd5e1", "stroke-width": 1.3 }));
+          wvCircleSvg.appendChild(el("line", { x1: ccx, y1: 36, x2: ccx, y2: 260, stroke: "#cbd5e1", "stroke-width": 1.3 }));
+          wvCircleSvg.appendChild(el("circle", { cx: ccx, cy: ccy, r: cR, fill: "none", stroke: "#0f172a", "stroke-width": 2 }));
+
+          // Note: For A < 0 (like Ferris Wheel -cos), phase angle on physical wheel corresponds to A*cos(phase) or standard phase
+          const uCos = Math.cos(phase);
+          const uSin = Math.sin(phase);
+          // For Ferris wheel preset, show physical cabin position at bottom when t=0: (sin(phase), -cos(phase)) so height matches y!
+          let dotX, dotY, projColor;
+          if (isPreset && wvState.preset === "ferris") {
+            dotX = ccx + cR * uSin;
+            dotY = ccy - cR * (-uCos);
+            projColor = "var(--crimson)";
+          } else {
+            dotX = ccx + cR * uCos;
+            dotY = ccy - cR * uSin;
+            projColor = fn === "cos" ? "var(--cobalt)" : (fn === "tan" ? "var(--amber)" : "var(--crimson)");
+          }
+
+          wvCircleSvg.appendChild(el("line", {
+            x1: ccx, y1: ccy, x2: dotX.toFixed(1), y2: dotY.toFixed(1),
+            stroke: "#090d18", "stroke-width": 2.4
+          }));
+
+          if (fn === "cos" && !(isPreset && wvState.preset === "ferris")) {
+            wvCircleSvg.appendChild(el("line", {
+              x1: ccx, y1: ccy, x2: dotX.toFixed(1), y2: ccy,
+              stroke: "var(--cobalt)", "stroke-width": 4, "stroke-linecap": "round"
+            }));
+          } else {
+            wvCircleSvg.appendChild(el("line", {
+              x1: dotX.toFixed(1), y1: ccy, x2: dotX.toFixed(1), y2: dotY.toFixed(1),
+              stroke: projColor, "stroke-width": 4, "stroke-linecap": "round"
+            }));
+          }
+
+          wvCircleSvg.appendChild(el("circle", {
+            cx: dotX.toFixed(1), cy: dotY.toFixed(1), r: 6.5,
+            fill: "#ffffff", stroke: projColor, "stroke-width": 3
+          }));
+
+          wvCircleSvg.appendChild(el("text", {
+            x: ccx, y: 284, "text-anchor": "middle",
+            "font-family": "var(--mono)", "font-size": 11.5, "font-weight": 700, fill: "#475569"
+          }, `θ = ${phase.toFixed(2)} rad`));
+
+          // --- Right SVG: Wave Plot with generous margins ---
+          // left >= 56 (use 62), right >= 24 (use 26), top >= 24 (use 26), bottom >= 40 (use 48)
+          wvPlotSvg.innerHTML = "";
+          const W = 580, H = 310;
+          const mL = 62, mR = 26, mT = 26, mB = 48;
+          const pW = W - mL - mR;
+          const pH = H - mT - mB;
+          const mapX = (x) => mL + ((x - xMin) / (xMax - xMin)) * pW;
+          const mapY = (y) => mT + ((yMax - y) / (yMax - yMin)) * pH;
+
+          // Clip path for curve inside plot area
+          const defs = el("defs");
+          const clip = el("clipPath", { id: "wv-clip" });
+          clip.appendChild(el("rect", { x: mL, y: mT, width: pW, height: pH }));
+          defs.appendChild(clip);
+          wvPlotSvg.appendChild(defs);
+
+          // Grid & Ticks
+          const grid = el("g", { stroke: "#e2e8f0", "stroke-width": 1 });
+          xTicks.forEach((tk) => {
+            const gx = mapX(tk.val);
+            grid.appendChild(el("line", { x1: gx, y1: mT, x2: gx, y2: mT + pH }));
+            wvPlotSvg.appendChild(el("text", {
+              x: gx, y: mT + pH + 18, "text-anchor": "middle",
+              "font-family": "var(--mono)", "font-size": 11.5, "font-weight": 700, fill: "#475569"
+            }, tk.label));
+          });
+          yTicks.forEach((tk) => {
+            const gy = mapY(tk.val);
+            grid.appendChild(el("line", { x1: mL, y1: gy, x2: mL + pW, y2: gy }));
+            wvPlotSvg.appendChild(el("text", {
+              x: mL - 10, y: gy + 4, "text-anchor": "end",
+              "font-family": "var(--mono)", "font-size": 11.5, "font-weight": 700, fill: "#475569"
+            }, tk.label));
+          });
+          wvPlotSvg.appendChild(grid);
+
+          // Plot frame
+          wvPlotSvg.appendChild(el("rect", {
+            x: mL, y: mT, width: pW, height: pH,
+            fill: "none", stroke: "#94a3b8", "stroke-width": 1.3
+          }));
+
+          // Zero axes if inside range
+          if (xMin < 0 && xMax > 0) {
+            wvPlotSvg.appendChild(el("line", {
+              x1: mapX(0), y1: mT, x2: mapX(0), y2: mT + pH, stroke: "#64748b", "stroke-width": 1.4
+            }));
+          }
+          if (yMin < 0 && yMax > 0) {
+            wvPlotSvg.appendChild(el("line", {
+              x1: mL, y1: mapY(0), x2: mL + pW, y2: mapY(0), stroke: "#64748b", "stroke-width": 1.4
+            }));
+          }
+
+          // Axis titles (safely inside margins)
+          wvPlotSvg.appendChild(el("text", {
+            x: mL + pW / 2, y: H - 10, "text-anchor": "middle",
+            "font-family": "var(--sans)", "font-size": 12, "font-weight": 700, fill: "#334155"
+          }, xLabel));
+
+          const yTitle = el("text", {
+            x: 18, y: mT + pH / 2, "text-anchor": "middle",
+            transform: `rotate(-90 18 ${mT + pH / 2})`,
+            "font-family": "var(--sans)", "font-size": 12, "font-weight": 700, fill: "#334155"
+          }, yLabel);
+          wvPlotSvg.appendChild(yTitle);
+
+          // Midline (dashed)
+          if (D >= yMin && D <= yMax) {
+            const my = mapY(D);
+            wvPlotSvg.appendChild(el("line", {
+              x1: mL, y1: my, x2: mL + pW, y2: my,
+              stroke: "var(--amber)", "stroke-width": 1.6, "stroke-dasharray": "6 4"
+            }));
+          }
+
+          // Asymptotes for tan
+          const clippedG = el("g", { "clip-path": "url(#wv-clip)" });
+          if (fn === "tan") {
+            const kMin = Math.floor((B * (xMin - C)) / PI - 1);
+            const kMax = Math.ceil((B * (xMax - C)) / PI + 1);
+            for (let k = kMin; k <= kMax; k++) {
+              const xAsym = C + ((k + 0.5) * PI) / B;
+              if (xAsym >= xMin && xAsym <= xMax) {
+                const ax = mapX(xAsym);
+                clippedG.appendChild(el("line", {
+                  x1: ax, y1: mT, x2: ax, y2: mT + pH,
+                  stroke: "var(--crimson)", "stroke-width": 1.3, "stroke-dasharray": "4 4", opacity: 0.7
+                }));
+              }
+            }
+          }
+
+          // Curve path
+          const samples = 420;
+          let pathD = "";
+          let prevY = null;
+          for (let i = 0; i <= samples; i++) {
+            const x = xMin + (i / samples) * (xMax - xMin);
+            const y = evalFn(x);
+            const sx = mapX(x);
+            const sy = mapY(y);
+            if (!Number.isFinite(y) || Math.abs(y) > (yMax - yMin) * 3 || (prevY !== null && Math.abs(y - prevY) > (yMax - yMin) * 0.9)) {
+              prevY = null;
+              continue;
+            }
+            pathD += (prevY === null ? `M ${sx.toFixed(1)} ${sy.toFixed(1)}` : ` L ${sx.toFixed(1)} ${sy.toFixed(1)}`);
+            prevY = y;
+          }
+          clippedG.appendChild(el("path", {
+            d: pathD, fill: "none", stroke: "var(--cobalt)", "stroke-width": 2.8, "stroke-linejoin": "round"
+          }));
+
+          // Phase indicator vertical hairline & dot
+          const dotPx = mapX(curX);
+          clippedG.appendChild(el("line", {
+            x1: dotPx, y1: mT, x2: dotPx, y2: mT + pH,
+            stroke: "#94a3b8", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+          }));
+          if (Number.isFinite(curY) && curY >= yMin - 1 && curY <= yMax + 1) {
+            clippedG.appendChild(el("circle", {
+              cx: dotPx, cy: mapY(curY), r: 6,
+              fill: "var(--lime)", stroke: "var(--ink)", "stroke-width": 2
+            }));
+          }
+
+          wvPlotSvg.appendChild(clippedG);
+        }
+
+        // ============================================================
+        // TAB 3: TRIG PRACTICE CHALLENGE (8 QUESTIONS)
+        // ============================================================
+        const QUESTIONS = [
+          {
+            topic: "Degrees → Radians",
+            prompt: "Convert 225° to exact radians in terms of π.",
+            options: ["3π/4", "5π/4", "7π/6", "5π/3"],
+            answer: 1,
+            hint: "Multiply 225° by π/180°, or count by 45° (π/4) steps: 225° = 5 × 45°.",
+            explain: "225° × (π/180°) = (225/180)π = 5π/4 after dividing numerator and denominator by 45."
+          },
+          {
+            topic: "Radians → Degrees",
+            prompt: "Convert 5π/3 radians to degrees.",
+            options: ["240°", "270°", "300°", "315°"],
+            answer: 2,
+            hint: "Replace π with 180°: (5 × 180°) / 3.",
+            explain: "(5π/3) × (180°/π) = 5 × 60° = 300°, which lies in Quadrant IV."
+          },
+          {
+            topic: "Exact Unit Circle",
+            prompt: "Evaluate cos(5π/6) exactly without a calculator.",
+            options: ["−√3/2", "−1/2", "1/2", "√3/2"],
+            answer: 0,
+            hint: "5π/6 is in Quadrant II (x < 0) with reference angle π/6 (30°).",
+            explain: "In Quadrant II, cosine (x) is negative. Since cos(π/6) = √3/2, cos(5π/6) = −√3/2."
+          },
+          {
+            topic: "Quadrant Signs (ASTC)",
+            prompt: "If sin θ < 0 and tan θ > 0, in which quadrant does θ lie?",
+            options: ["Quadrant I", "Quadrant II", "Quadrant III", "Quadrant IV"],
+            answer: 2,
+            hint: "sin θ = y < 0 puts θ below the x-axis. For tan θ = y/x to be positive, x must also be negative.",
+            explain: "Quadrant III has x < 0 and y < 0, giving sin θ < 0 and tan θ = y/x > 0 (ASTC: 'Take' = Tangent positive)."
+          },
+          {
+            topic: "Reference Angles",
+            prompt: "What is the reference angle θ_ref (in degrees) for θ = 300°?",
+            options: ["30°", "45°", "60°", "120°"],
+            answer: 2,
+            hint: "Reference angles always measure the acute angle to the nearest x-axis (360° for Quadrant IV).",
+            explain: "300° is in Quadrant IV, so the acute angle to the positive x-axis (360°) is 360° − 300° = 60°."
+          },
+          {
+            topic: "Pythagorean Identity",
+            prompt: "Given sin θ = 3/5 and θ is in Quadrant II, find the exact value of cos θ.",
+            options: ["4/5", "−4/5", "−3/4", "−√34/5"],
+            answer: 1,
+            hint: "Use sin²θ + cos²θ = 1 to solve for |cos θ|, then apply the Quadrant II sign for x.",
+            explain: "(3/5)² + cos²θ = 1 → cos²θ = 16/25 → cos θ = ±4/5. In Quadrant II, x = cos θ < 0, so cos θ = −4/5."
+          },
+          {
+            topic: "Reading Wave Graphs",
+            prompt: "Read the rendered wave below: what are its amplitude and midline?",
+            svgConfig: { fn: "sin", A: 2, B: 1, D: 1, xMax: 2 * PI, xTicks: ["0", "π/2", "π", "3π/2", "2π"], yMin: -2, yMax: 4 },
+            options: ["Amp = 2, Midline y = 1", "Amp = 3, Midline y = 1", "Amp = 2, Midline y = 0", "Amp = 4, Midline y = 1"],
+            answer: 0,
+            hint: "Find the maximum (3) and minimum (−1). Midline = (max + min)/2, Amplitude = (max − min)/2.",
+            explain: "The wave oscillates from min = −1 to max = 3. Midline D = (3 + (−1))/2 = 1, and Amplitude = (3 − (−1))/2 = 2."
+          },
+          {
+            topic: "Reading Wave Period",
+            prompt: "Read the rendered cosine wave below: what is its period T?",
+            svgConfig: { fn: "cos", A: 1.5, B: 2, D: 0, xMax: 2 * PI, xTicks: ["0", "π/2", "π", "3π/2", "2π"], yMin: -2, yMax: 2 },
+            options: ["π/2", "π", "2π", "4π"],
+            answer: 1,
+            hint: "Measure the horizontal distance from one crest (at x = 0) to the very next crest.",
+            explain: "Starting at a crest at x = 0, the wave completes one full cycle and returns to its next crest at x = π, so Period T = π (two cycles fit inside 2π)."
+          }
+        ];
+
+        const chState = {
+          idx: 0,
+          answers: Array(QUESTIONS.length).fill(null),
+          showHint: false
+        };
+
+        function buildQuestionSvg(cfg) {
+          const svg = el("svg", { viewBox: "0 0 540 240", role: "img", "aria-label": "Wave graph for question" });
+          const W = 540, H = 240, mL = 58, mR = 24, mT = 24, mB = 42;
+          const pW = W - mL - mR, pH = H - mT - mB;
+          const xMin = 0, xMax = cfg.xMax, yMin = cfg.yMin, yMax = cfg.yMax;
+          const mapX = (x) => mL + ((x - xMin) / (xMax - xMin)) * pW;
+          const mapY = (y) => mT + ((yMax - y) / (yMax - yMin)) * pH;
+
+          // Grid
+          const g = el("g", { stroke: "#e2e8f0", "stroke-width": 1 });
+          cfg.xTicks.forEach((lbl, i) => {
+            const gx = mapX((i / (cfg.xTicks.length - 1)) * xMax);
+            g.appendChild(el("line", { x1: gx, y1: mT, x2: gx, y2: mT + pH }));
+            svg.appendChild(el("text", {
+              x: gx, y: mT + pH + 18, "text-anchor": "middle",
+              "font-family": "var(--mono)", "font-size": 11.5, "font-weight": 700, fill: "#475569"
+            }, lbl));
+          });
+          for (let y = yMin; y <= yMax; y += 1) {
+            const gy = mapY(y);
+            g.appendChild(el("line", { x1: mL, y1: gy, x2: mL + pW, y2: gy }));
+            svg.appendChild(el("text", {
+              x: mL - 10, y: gy + 4, "text-anchor": "end",
+              "font-family": "var(--mono)", "font-size": 11.5, "font-weight": 700, fill: "#475569"
+            }, String(y)));
+          }
+          svg.appendChild(g);
+
+          // Axes
+          svg.appendChild(el("rect", { x: mL, y: mT, width: pW, height: pH, fill: "none", stroke: "#94a3b8", "stroke-width": 1.3 }));
+          if (yMin <= 0 && yMax >= 0) {
+            svg.appendChild(el("line", { x1: mL, y1: mapY(0), x2: mL + pW, y2: mapY(0), stroke: "#64748b", "stroke-width": 1.4 }));
+          }
+
+          // Midline dashed
+          svg.appendChild(el("line", {
+            x1: mL, y1: mapY(cfg.D), x2: mL + pW, y2: mapY(cfg.D),
+            stroke: "var(--amber)", "stroke-width": 1.5, "stroke-dasharray": "5 4"
+          }));
+
+          // Curve
+          let d = "";
+          for (let i = 0; i <= 240; i++) {
+            const x = (i / 240) * xMax;
+            const y = cfg.fn === "sin" ? cfg.A * Math.sin(cfg.B * x) + cfg.D : cfg.A * Math.cos(cfg.B * x) + cfg.D;
+            d += (i === 0 ? `M ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}` : ` L ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}`);
+          }
+          svg.appendChild(el("path", { d, fill: "none", stroke: "var(--cobalt)", "stroke-width": 2.8 }));
+          return svg;
+        }
+
+        function renderChallenge() {
+          const score = chState.answers.reduce((acc, a, i) => acc + (a === QUESTIONS[i].answer ? 1 : 0), 0);
+          document.getElementById("ch-score-badge").textContent = `Score: ${score} / ${QUESTIONS.length}`;
+
+          const body = document.getElementById("ch-body");
+          body.innerHTML = "";
+
+          if (chState.idx >= QUESTIONS.length) {
+            document.getElementById("ch-counter").textContent = "Challenge Complete";
+            document.getElementById("ch-progress").style.width = "100%";
+
+            const summary = document.createElement("div");
+            summary.className = `feedback-box ${score >= 6 ? "good" : "bad"}`;
+            summary.innerHTML = `<strong>Final Score: ${score} / ${QUESTIONS.length}</strong> — ${
+              score === 8
+                ? "Perfect score! You nailed conversions, exact unit-circle values, identities, and wave parameters."
+                : score >= 6
+                ? "Strong work! Review any missed items below or test them in Tabs 1 and 2."
+                : "Good start! Revisit the Unit Circle and Wave Unwrapper tabs and try another round."
+            }`;
+            body.appendChild(summary);
+
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "action-btn primary";
+            retry.textContent = "Try Challenge Again";
+            retry.addEventListener("click", () => {
+              chState.idx = 0;
+              chState.answers = Array(QUESTIONS.length).fill(null);
+              chState.showHint = false;
+              renderChallenge();
+            });
+            body.appendChild(retry);
+            return;
+          }
+
+          const q = QUESTIONS[chState.idx];
+          const chosen = chState.answers[chState.idx];
+          const answered = chosen !== null;
+
+          document.getElementById("ch-counter").textContent = `Question ${chState.idx + 1} of ${QUESTIONS.length}`;
+          document.getElementById("ch-progress").style.width = `${((chState.idx + 1) / QUESTIONS.length) * 100}%`;
+
+          const badge = document.createElement("span");
+          badge.className = "q-badge";
+          badge.textContent = q.topic;
+          body.appendChild(badge);
+
+          const prompt = document.createElement("p");
+          prompt.className = "q-prompt";
+          prompt.textContent = q.prompt;
+          body.appendChild(prompt);
+
+          if (q.svgConfig) {
+            const wrap = document.createElement("div");
+            wrap.className = "q-svg-wrap";
+            wrap.appendChild(buildQuestionSvg(q.svgConfig));
+            body.appendChild(wrap);
+          }
+
+          const optGrid = document.createElement("div");
+          optGrid.className = "options-grid";
+          q.options.forEach((optText, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.textContent = `${String.fromCharCode(65 + i)}. ${optText}`;
+            btn.disabled = answered;
+            if (answered) {
+              if (i === q.answer) btn.classList.add("correct");
+              else if (i === chosen) btn.classList.add("wrong");
+            }
+            btn.addEventListener("click", () => {
+              chState.answers[chState.idx] = i;
+              renderChallenge();
+            });
+            optGrid.appendChild(btn);
+          });
+          body.appendChild(optGrid);
+
+          if (!answered && chState.showHint) {
+            const hb = document.createElement("div");
+            hb.className = "hint-box";
+            hb.innerHTML = `<strong>Hint:</strong> ${q.hint}`;
+            body.appendChild(hb);
+          }
+
+          if (answered) {
+            const fb = document.createElement("div");
+            const ok = chosen === q.answer;
+            fb.className = `feedback-box ${ok ? "good" : "bad"}`;
+            fb.innerHTML = `<strong>${ok ? "Correct!" : "Not quite."}</strong> ${q.explain}`;
+            body.appendChild(fb);
+          }
+
+          const navRow = document.createElement("div");
+          navRow.style.display = "flex";
+          navRow.style.justifyContent = "space-between";
+          navRow.style.gap = "10px";
+
+          const leftBtns = document.createElement("div");
+          leftBtns.style.display = "flex";
+          leftBtns.style.gap = "8px";
+
+          if (chState.idx > 0) {
+            const prevBtn = document.createElement("button");
+            prevBtn.type = "button";
+            prevBtn.className = "action-btn";
+            prevBtn.textContent = "← Previous";
+            prevBtn.addEventListener("click", () => {
+              chState.idx -= 1;
+              chState.showHint = false;
+              renderChallenge();
+            });
+            leftBtns.appendChild(prevBtn);
+          }
+
+          if (!answered) {
+            const hintBtn = document.createElement("button");
+            hintBtn.type = "button";
+            hintBtn.className = "action-btn";
+            hintBtn.textContent = chState.showHint ? "Hide Hint" : "Show Hint";
+            hintBtn.addEventListener("click", () => {
+              chState.showHint = !chState.showHint;
+              renderChallenge();
+            });
+            leftBtns.appendChild(hintBtn);
+          }
+
+          navRow.appendChild(leftBtns);
+
+          if (answered) {
+            const nextBtn = document.createElement("button");
+            nextBtn.type = "button";
+            nextBtn.className = "action-btn primary";
+            nextBtn.textContent = chState.idx === QUESTIONS.length - 1 ? "See Final Score →" : "Next Question →";
+            nextBtn.addEventListener("click", () => {
+              chState.idx += 1;
+              chState.showHint = false;
+              renderChallenge();
+            });
+            navRow.appendChild(nextBtn);
+          }
+
+          body.appendChild(navRow);
+        }
+
+        document.getElementById("ch-restart-btn").addEventListener("click", () => {
+          chState.idx = 0;
+          chState.answers = Array(QUESTIONS.length).fill(null);
+          chState.showHint = false;
+          renderChallenge();
+        });
+
+        // Initial renders
+        renderUnitCircle();
+        renderWaveLab();
+        renderChallenge();
+      })();
+    </script>
+  </body>
+</html>

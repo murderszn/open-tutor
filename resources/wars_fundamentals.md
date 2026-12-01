@@ -101,3 +101,7 @@ Note on current events: Details in the 2020s change quickly. Always check multip
 
 ---
 This guide is a simplified overview for students. For depth, follow the Wikipedia links and compare with Britannica, PBS, and university sources.
+
+## Full World History Companion (Roman Empire to Modern Era)
+
+For broader historical context connecting the Roman Republic and Empire, the Mongol Empire and Marco Polo, the Age of Exploration, Napoleon and the Age of Revolutions, New Imperialism and decolonization, and the Cold War through the 21st century, read [World History — Empires, Explorers, and the Modern World](world-history-empires-explorers-modern.md) or work through the [Six-lesson unit](../assignments/social-studies/world-history-empires-and-voyages/README.md).

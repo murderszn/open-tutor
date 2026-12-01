@@ -115,6 +115,10 @@ claim of state adoption or accreditation). Full crosswalk in
 - [Unit 02 — Polynomial Functions, Zeros, and Complex Numbers](units/unit-02-polynomial-zeros-complex-numbers/README.md) — available draft; educator review pending.
 - [Unit 03 — Rational Expressions, Functions, and Asymptotes](units/unit-03-rational-expressions-functions-asymptotes/README.md) — available draft; educator review pending.
 
+## Supplemental bridge lessons
+
+- [Intro to Trigonometry: Radians, the Unit Circle, Identities & Waves](lessons/intro-to-trigonometry.md) — optional five-session trigonometry supplement (Explain & Apply routes) with interactive Unit Circle & Wave Explorer lab, Pythagorean identities, sinusoidal graphs, and periodic models (does not replace planned core units).
+
 For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## Existing material (audit baseline)

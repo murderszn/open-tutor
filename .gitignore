@@ -8,8 +8,6 @@
 !LICENSE
 !SECURITY.md
 !CONTRIBUTING.md
-!firebase.json
-!.firebaserc
 !.github/
 !.github/**
 !.agents/
@@ -20,10 +18,6 @@
 !.opencode/**
 !skills
 !skills/**
-!render.yaml
-!server/
-!server/**
-server/node_modules/
 
 # Keep primary content folders tracked
 !assignments/

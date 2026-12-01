@@ -17,6 +17,7 @@ Practical planning guides for families building personalized K–12 routines in 
 
 ## Reference guides
 
+- [Algebra & Geometry Bridges to Trigonometry and Calculus (Grades 9–10)](algebra-geometry-bridges-to-trig-and-calc.md) — offline precursor reference covering polynomial factoring, quadratic forms & completing the square, exponent/radical rules, circle equations, radians, and embedded right triangles
 - [Astronomy Fundamentals](astronomy_fundamentals.md) — reference for Earth/space units (see review #59 reuse map)
 - [Biology Fundamentals — Water Cycle, Cells, Photosynthesis, Reproduction](biology_fundamentals.md)
 - [Black Excellence: Study Them](black_excellence_figures.md)
@@ -26,12 +27,16 @@ Practical planning guides for families building personalized K–12 routines in 
 - [Financial Tools & Principles](financial_tools_and_principles.md) — pairs with high-school economics units
 - [Franchising in America](franchising_in_america.md)
 - [U.S. Government Basics — Branches & Agencies](government_basics.md)
+- [How Power, Water, and Waste Reach Your Home (Grades 8–12)](how-power-water-and-waste-reach-home.md) — reference guide for grades 8–12; covers power grid transmission, six generation sources, grid storage, water treatment, waste streams, and home observation safety boundaries
+- [Intro to Calculus — Limits, Derivatives, and Integrals (Grade 12)](intro-to-calculus.md) — offline reference guide covering limits & continuity, secant-to-tangent slopes, derivative rules, optimization, Riemann sums, and the Fundamental Theorem of Calculus
+- [Intro to Trigonometry — Radians, the Unit Circle, Identities & Waves (Grade 11)](intro-to-trigonometry.md) — offline reference guide covering degree/radian conversion, unit circle exact values, ASTC quadrant rules, Pythagorean identities, sinusoidal waves, and periodic modeling
 - [Language Arts — Great Books & Classic Stories](language_arts_great_books_and_stories.md)
 - [Language Arts — Literary Terms & Devices](language_arts_literary_terms.md)
 - [Language Arts — Parts of Speech](language_arts_parts_of_speech.md)
 - [Language Arts — Parts of a Sentence](language_arts_sentence_structure.md)
 - [Math Fundamentals — Grades 4–7](math_fundamentals.md) — written for grades 4–7; adapt before use outside that band
 - [Micronutrients — Vitamins & Minerals](micronutrients.md) — pairs with biology/nutrition units
+- [Organic Chemistry — Hydrocarbons, Bonding, and IUPAC Naming](organic-chemistry-hydrocarbons.md) — reference guide for grades 7–12; covers alkanes, alkenes, alkynes, isomers, and everyday hydrocarbon safety
 - [Physical Activity Fundamentals](physical-activity-fundamentals.md)
 - [Physics Fundamentals — Middle School Guide](physics_fundamentals.md) — written for middle grades; adapt before use below grade 6
 - [Semester Curriculum Resource Library](semester-resource-library.md) — shared shelf; unit resource packs may link here
@@ -41,6 +46,7 @@ Practical planning guides for families building personalized K–12 routines in 
 - [Global Conflicts & State-Building — A Quick Guide](wars_fundamentals.md)
 - [Weights, Measures, and Conversions Guide](weights_and_measures.md)
 - [World Facts & ASCII Visuals](world_facts.md)
+- [World History — Empires, Explorers, Imperialism, and the Modern World (Grades 5–12)](world-history-empires-explorers-modern.md) — reference guide from the Roman Empire and Silk Road through the Age of Exploration, Napoleon, industrial imperialism, decolonization, and the Cold War, with balanced-perspectives guidance
 
 ## Optional enrichment (separate from the four core courses)
 

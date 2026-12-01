@@ -106,6 +106,10 @@ School conceptual categories (verified against the official framework
 - [Unit 04 — Right-Triangle Trigonometry and Applications](units/unit-04-right-triangle-trigonometry/README.md) — available draft; educator review pending. (Unit 03 restore in PR #376, pending merge.)
 - [Unit 05 — Quadrilaterals, Polygons, and Coordinate Proofs](units/unit-05-quadrilaterals-polygons-coordinate-proofs/README.md) — available draft; educator review pending.
 
+## Supplemental bridge lessons
+
+- [Geometry Bridge: Circles, Arcs, Radians & Triangle Embeddings](lessons/geometry-circles-radians-bridge.md) — optional Geometry-route supplement connecting circle equations, chord/tangent/angle theorems, $s = r\theta$ radians, and right triangles embedded in circles (does not replace planned core units).
+
 For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## Existing material (audit baseline)

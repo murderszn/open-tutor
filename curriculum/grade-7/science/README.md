@@ -150,3 +150,7 @@ Core science draft supplements, usable without coding. The first written core-sc
 ## Electricity and circuits — optional beginner supplement
 
 [Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Explain** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.
+
+## Intro to organic chemistry — optional supplement
+
+[Introduction to organic chemistry](lessons/intro-organic-chemistry.md) provides a four-session **Explain** route with paper or household modeling, an interactive Hydrocarbon Lab, worked examples, a student notebook, a quiz, and an adult key. It covers carbon's four bonds, alkanes, alkenes, alkynes, systematic IUPAC naming, and structural isomers. This supplement does not complete the planned core units.

@@ -105,3 +105,7 @@ institutional rather than partisan: roles, rules, and evidence, not commentary.
 Supervise any field observation or interview; the audit names simulation and
 observation alternatives. Each future unit will include its own teacher guide
 and answer key.
+
+## World history: empires, voyages, and the modern world — optional supplement
+
+[World history: empires, voyages, and the modern world](lessons/world-history-empires-and-voyages.md) provides a six-session **Apply** route with comparative primary-source and trade-institution synthesis, an interactive World History Atlas, a student notebook, a quiz, and an adult key. It spans the Roman Empire and Julius Caesar, the Mongol Empire and Marco Polo, the Age of Exploration (Dias through Hudson), Napoleon and industrial imperialism, the World Wars and decolonization, and the Cold War to the modern world. This supplement does not complete the planned core units.

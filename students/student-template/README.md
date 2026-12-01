@@ -22,7 +22,8 @@ Welcome to [STUDENT_NAME]'s personal folder! This is their space to save work, e
 
 ## Grade [N] Subjects
 
-- [Math](./grade-N/math)
+- [Math](./grade-N/math) — [assignment starters](./grade-N/math/README.md)
+- [Science](./grade-N/science) — [assignment starters](./grade-N/science/README.md)
 - [STEM](./grade-N/stem)
 - [Language Arts](./grade-N/language-arts)
 - [Social Studies](./grade-N/social-studies)

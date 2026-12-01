@@ -139,3 +139,7 @@ for them yet.
 - [Review quiz](quizzes/2026-10-04_quiz.md)
 - [Teacher key and feedback guidance](answers/budget-policy-tradeoffs.md)
 - [Grade continuation plan](../continuing-learning.md) · [Resource pack](../resource-pack.md)
+
+## World history: empires, voyages, and the modern world — optional supplement
+
+[World history: empires, voyages, and the modern world](lessons/world-history-empires-and-voyages.md) provides a six-session **Explain** route with cause-and-effect map and source activities, an interactive World History Atlas, a student notebook, a quiz, and an adult key. It spans the Roman Empire and Julius Caesar, the Mongol Empire and Marco Polo, the Age of Exploration (Dias through Hudson), Napoleon and industrial imperialism, the World Wars and decolonization, and the Cold War to the modern world. This supplement does not complete the planned core units.

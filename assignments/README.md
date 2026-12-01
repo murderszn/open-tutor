@@ -4,7 +4,12 @@ Grade-specific assignments live in exactly one of the four independent grade fol
 
 ## Catalog
 
+- [Algebra & Geometry Bridges to Trigonometry and Calculus (Grades 9–10)](math/algebra-geometry-bridges/README.md) — four lessons bridging factoring, quadratics, exponents/radicals, and circle/radian geometry with **Algebra**/**Geometry** routes, notebook, and assessment.
 - [Electricity and Circuits — Introduction for Grades 5 and Up](science/electricity-and-circuits/README.md) — six lessons, safe activities, age-based routes, notebook, and assessment.
+- [How Your Home Works: Power Grid, Clean Water & Waste Systems (Grades 8–12)](science/home-systems-grid-water-waste/README.md) — five lessons, interactive Town Systems Simulator, **Explain**/**Apply** routes, notebook, and assessment.
+- [Intro to Calculus: Limits, Derivatives, and Integrals (Grade 12 / Senior)](math/intro-to-calculus/README.md) — six lessons, interactive Calculus Tangent & Area Lab, **Explain**/**Apply** routes, notebook, and assessment.
+- [Intro to Organic Chemistry — Alkanes, Alkenes, Alkynes & IUPAC Naming (Grades 7–12)](science/intro-organic-chemistry/README.md) — four lessons, interactive Hydrocarbon Lab, **Explain**/**Apply** routes, notebook, and assessment.
+- [Intro to Trigonometry: Radians, the Unit Circle, Identities & Waves (Grade 11 / Junior)](math/intro-to-trigonometry/README.md) — five lessons, interactive Unit Circle & Wave Explorer, **Explain**/**Apply** routes, notebook, and assessment.
 
 - [🖥️ STEM Assignment: Windows Command Prompt vs PowerShell](cmd-vs-powershell/README.md)
 - [🌳 STEM Assignment: Daily Outdoor Activity](daily-outdoor-activity/README.md)
@@ -31,6 +36,7 @@ Grade-specific assignments live in exactly one of the four independent grade fol
 - [🎮 STEM Assignment: Roblox Studio — Shaders & Meshes](roblox-shaders-and-meshes/README.md)
 - [🔬 Physical Science Roadmap (Accelerated Grade Track • Foundational Grade Track)](science/physical-science-roadmap/README.md)
 - [🌍 History of War — Turning Points & Institutions (Grade 8)](social-studies/history-of-war/README.md)
+- [🗺️ World History: Empires, Explorers, Imperialism, and the Modern World (Grades 5–12)](social-studies/world-history-empires-and-voyages/README.md) — six lessons (Roman Empire to present), interactive World History Atlas, **Explore**/**Explain**/**Apply** routes, notebook, and assessment.
 - [🚀 Solar System Tour](solar-system-tour/README.md)
 - [🧬 Biology — 12‑Week Thread (Index)](stem/biology/README.md)
 - [💪 STEM Assignment: Strength Training Basics](strength-training/README.md)

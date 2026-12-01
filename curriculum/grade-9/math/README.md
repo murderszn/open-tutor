@@ -97,6 +97,10 @@ claim of state adoption or accreditation). Full crosswalk in
 - [Unit 02 — Linear Functions: Graphs and Modeling](units/unit-02-linear-functions-graphs-modeling/README.md) — available draft; educator review pending.
 - [Unit 03 — Systems: Inequalities and Constraints](units/unit-03-systems-inequalities-constraints/README.md) — available draft; educator review pending.
 
+## Supplemental bridge lessons
+
+- [Algebra Bridges: Factoring, Quadratics & Exponential Growth](lessons/algebra-quadratics-exponentials-bridge.md) — optional three-session Algebra-route supplement building factoring, completing-the-square, radical/exponent, and growth-model fluency (does not replace planned core units).
+
 For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## Existing material (audit baseline)

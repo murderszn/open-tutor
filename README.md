@@ -231,7 +231,7 @@ Then open:
 - `http://localhost:8000/teachers/sites/index.html`
 - `http://localhost:8000/teachers/sites/mind-map/index.html`
 
-Firebase hosting is also preconfigured in `.github/workflows/firebase-hosting.yml` if you want automated static deployment.
+The public site is Cloudflare Pages: the [splash](https://open-tutor.pages.dev/) and the [classroom app](https://open-tutor.pages.dev/app/). Deployment steps are in the [Cloudflare guide](./scripts/cloudflare/README.md).
 
 ## Summary
 

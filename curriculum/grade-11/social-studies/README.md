@@ -127,3 +127,7 @@ elsewhere in the repository (full table in
 - [Unit 05 — Congress, Presidency, Courts, and Policy Making](units/unit-05-congress-presidency-courts-policy/README.md) — available draft; educator review pending.
 
 For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
+
+## World history: empires, voyages, and the modern world — optional supplement
+
+[World history: empires, voyages, and the modern world](lessons/world-history-empires-and-voyages.md) provides a six-session **Apply** route with comparative institutional and primary-source synthesis, an interactive World History Atlas, a student notebook, a quiz, and an adult key. It spans the Roman Empire and Julius Caesar, the Mongol Empire and Marco Polo, the Age of Exploration (Dias through Hudson), Napoleon and industrial imperialism, the World Wars and decolonization, and the Cold War to the modern world. This supplement does not complete the planned core units.

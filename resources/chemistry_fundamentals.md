@@ -106,3 +106,10 @@ Density (often used in labs)
 $$
 \rho = \frac{m}{V} \quad \big( \rho:\ \mathrm{g\!/cm^3\ or\ kg\!/m^3} \big)
 $$
+
+## Carbon Chemistry & Hydrocarbons (Grades 7+)
+
+Ready to build on covalent bonding and explore how carbon forms chains, branches, double/triple bonds, and isomers? Start with our dedicated reference guide and four-lesson module:
+
+- [Organic Chemistry — Hydrocarbons, Bonds & IUPAC Naming](organic-chemistry-hydrocarbons.md) — valence bonding, alkanes/alkenes/alkynes (`CnH2n+2`, `CnH2n`, `CnH2n-2`), `C1`–`C10` prefixes, IUPAC naming rules, structural isomers, and functional group previews.
+- [Intro to Organic Chemistry 4-lesson unit](../assignments/science/intro-organic-chemistry/README.md) — progressive lessons, interactive `Hydrocarbon Lab`, worked practice, and grade-level pathways for grades 7–12.

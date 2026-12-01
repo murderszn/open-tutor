@@ -58,3 +58,7 @@ These are YouTube searches. An adult should preview the specific result before s
 | Design an observation to check an explanation | Try it questions and USGS Infiltration |
 
 For educator planning, connect to the matching grade’s work, such as [Grade 6 measurement and models](../curriculum/grade-6/science/units/unit-01-measurement-graphing-models-investigations/README.md) or [Grade 12 atmosphere, ocean, and weather](../curriculum/grade-12/science/units/unit-03-atmosphere-ocean-weather/README.md). The paper model takes no special equipment.
+
+## Home Tap, Drain, and Infrastructure Companion (Grades 8+)
+
+Once rainwater runs off into reservoirs or infiltrates into groundwater aquifers, municipal infrastructure carries it into homes and cleans used water before returning it to the watershed. For grades 8–12 learners tracing the human-built part of the loop—intake screening, coagulation, filtration, water tower pressure, sanitary sewers, and biological wastewater treatment—continue with [How Power, Water, and Waste Reach Home](how-power-water-and-waste-reach-home.md#from-reservoir-to-tap-and-drain) and the [Five-lesson unit](../assignments/science/home-systems-grid-water-waste/README.md).

@@ -1,0 +1,2360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calculus Tangent &amp; Area Lab • OpenTutor</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-alt: #f8fafd;
+        --ink: #090d18;
+        --muted: #4b5563;
+        --border: #dbe2ee;
+        --cobalt: #2146e0;
+        --cobalt-dark: #1734b3;
+        --cobalt-soft: #eef2ff;
+        --lime: #b2f522;
+        --lime-soft: #f2fce0;
+        --good: #15803d;
+        --good-soft: #ecfdf5;
+        --bad: #b91c1c;
+        --bad-soft: #fef2f2;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --radius: 14px;
+        --shadow: 0 8px 24px rgba(9, 13, 24, 0.06), 0 1px 2px rgba(9, 13, 24, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 18px 64px;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        border: 1px solid #c7d2fe;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+      }
+
+      .eyebrow-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime);
+        border: 1px solid var(--ink);
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(24px, 3vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        font-weight: 800;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        max-width: 680px;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .back-link:hover {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+        transform: translateY(-1px);
+      }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(9, 13, 24, 0.04);
+      }
+
+      .tab-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 13.5px;
+        font-weight: 700;
+        padding: 10px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .tab-btn:hover {
+        color: var(--ink);
+        background: var(--surface-alt);
+      }
+
+      .tab-btn.active {
+        background: var(--cobalt);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(33, 70, 224, 0.25);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* Cards & Grids */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-bottom: 18px;
+      }
+
+      .lab-grid {
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .dual-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      @media (max-width: 900px) {
+        .lab-grid,
+        .dual-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .control-group {
+        margin-bottom: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .control-group:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .control-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .control-val {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        padding: 2px 7px;
+        border-radius: 6px;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .pill-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 7px 11px;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+        text-align: center;
+      }
+
+      .pill-btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .pill-btn.active,
+      .pill-btn.active:hover:not(:disabled) {
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
+      }
+
+      .pill-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .action-btn {
+        appearance: none;
+        border: 1px solid var(--cobalt);
+        background: var(--cobalt);
+        color: #ffffff;
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 9px 14px;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: background 0.12s ease, transform 0.12s ease;
+      }
+
+      .action-btn:hover:not(:disabled) {
+        background: var(--cobalt-dark);
+        transform: translateY(-1px);
+      }
+
+      .action-btn.secondary {
+        background: var(--surface-alt);
+        color: var(--ink);
+        border-color: var(--border);
+      }
+
+      .action-btn.secondary:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--cobalt);
+        cursor: pointer;
+        margin: 4px 0 2px;
+      }
+
+      .range-ticks {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .note-box {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.48;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--muted);
+      }
+
+      .note-box.info {
+        background: var(--cobalt-soft);
+        border-color: #c7d2fe;
+        color: #1e3a8a;
+      }
+
+      .note-box.warn {
+        background: var(--amber-soft);
+        border-color: #fde68a;
+        color: #92400e;
+      }
+
+      .note-box.good {
+        background: var(--good-soft);
+        border-color: #86efac;
+        color: #14532d;
+      }
+
+      .note-box.bad {
+        background: var(--bad-soft);
+        border-color: #fca5a5;
+        color: #7f1d1d;
+      }
+
+      /* SVG Stage */
+      .svg-stage {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 10px;
+        overflow-x: auto;
+        margin-bottom: 14px;
+      }
+
+      .svg-stage svg {
+        display: block;
+        margin: 0 auto;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* Telemetry cards */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .metric-box {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: var(--surface-alt);
+      }
+
+      .metric-box.accent {
+        background: var(--cobalt-soft);
+        border-color: #c7d2fe;
+      }
+
+      .metric-box.lime {
+        background: var(--lime-soft);
+        border-color: #bef264;
+      }
+
+      .metric-box .m-label {
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+
+      .metric-box .m-val {
+        font-family: var(--mono);
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .metric-box .m-sub {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* Legend */
+      .legend-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+      }
+
+      .swatch {
+        width: 16px;
+        height: 4px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+
+      /* Tables */
+      .data-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      table.data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      table.data-table th,
+      table.data-table td {
+        padding: 8px 11px;
+        border-bottom: 1px solid var(--border);
+        text-align: right;
+        font-family: var(--mono);
+      }
+
+      table.data-table th {
+        background: var(--surface-alt);
+        font-family: var(--sans);
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      table.data-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      table.data-table tr.highlight-row td {
+        background: var(--cobalt-soft);
+        color: var(--cobalt-dark);
+        font-weight: 800;
+      }
+
+      /* Challenge tab */
+      .quiz-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .score-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--lime-soft);
+        border: 1px solid #bef264;
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .q-prompt {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 14px;
+        line-height: 1.5;
+      }
+
+      .choices-list {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .choice-btn {
+        appearance: none;
+        width: 100%;
+        text-align: left;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 600;
+        padding: 11px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+
+      .choice-btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .choice-btn.selected {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+        box-shadow: inset 0 0 0 1px var(--cobalt);
+      }
+
+      .choice-btn.correct {
+        border-color: var(--good);
+        background: var(--good-soft);
+        color: #14532d;
+      }
+
+      .choice-btn.wrong {
+        border-color: var(--bad);
+        background: var(--bad-soft);
+        color: #7f1d1d;
+      }
+
+      .mono-inline {
+        font-family: var(--mono);
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        padding: 1px 5px;
+        border-radius: 5px;
+        font-size: 0.92em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Senior Intro to Calculus</div>
+          <h1>Calculus Tangent &amp; Area Lab</h1>
+          <p class="subtitle">
+            Explore limits and secant-to-tangent slopes, inspect curves alongside their derivatives and box optimization, compare Riemann sums to exact FTC integrals, and test your skills offline.
+          </p>
+        </div>
+        <a class="back-link" href="../../README.md">← Back to Unit Overview</a>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Calculus Lab Tabs">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-limits">
+          1. Limits &amp; Secant → Tangent
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-deriv">
+          2. Derivative &amp; Optimization
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-riemann">
+          3. Riemann Sums &amp; Definite Integral (FTC)
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-challenge">
+          4. Calculus Challenge
+        </button>
+      </nav>
+
+      <!-- TAB 1: LIMITS & SECANT -> TANGENT -->
+      <section id="tab-limits" class="tab-panel active" role="tabpanel">
+        <div class="lab-grid">
+          <div class="card">
+            <h2 class="section-title">Controls</h2>
+            <div class="control-group">
+              <div class="control-label"><span>Function f(x)</span></div>
+              <div class="pill-row" id="t1-fn-pills"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Base point x₀</span>
+                <span class="control-val" id="t1-x0-val">1.00</span>
+              </div>
+              <input id="t1-x0" type="range" min="-2.5" max="2.5" step="0.1" value="1.0" />
+              <div class="range-ticks"><span>−2.5</span><span>0</span><span>+2.5</span></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Step h (Δx)</span>
+                <span class="control-val" id="t1-h-val">1.000</span>
+              </div>
+              <input id="t1-h" type="range" min="-2.0" max="2.0" step="0.01" value="1.0" />
+              <div class="range-ticks"><span>−2.0</span><span>0 (snaps ±0.001)</span><span>+2.0</span></div>
+              <div class="pill-row" style="margin-top: 10px">
+                <button id="t1-animate" class="action-btn" type="button">Animate h → 0</button>
+                <button id="t1-flip-h" class="action-btn secondary" type="button">Flip Sign (−h)</button>
+              </div>
+            </div>
+
+            <div id="t1-note" class="note-box info"></div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch" style="background: #090d18"></span> Curve f(x)</span>
+                <span class="legend-item"><span class="swatch" style="background: #d97706; border-bottom: 2px dashed #d97706"></span> Secant Line</span>
+                <span class="legend-item"><span class="swatch" style="background: #2146e0"></span> Tangent Line</span>
+                <span class="legend-item"><span class="swatch" style="background: #15803d"></span> Δx / Δy Triangle</span>
+              </div>
+
+              <div class="svg-stage">
+                <svg id="t1-svg" viewBox="0 0 680 390" role="img" aria-label="Secant to tangent SVG graph"></svg>
+              </div>
+
+              <div class="metrics-grid" id="t1-metrics"></div>
+
+              <h3 class="section-title" style="margin-top: 8px">Numerical Limit &amp; Difference Quotient Table</h3>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Step h</th>
+                      <th>x₀ + h</th>
+                      <th>f(x₀ + h)</th>
+                      <th>[f(x₀ + h) − f(x₀)] / h</th>
+                    </tr>
+                  </thead>
+                  <tbody id="t1-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DERIVATIVE & OPTIMIZATION -->
+      <section id="tab-deriv" class="tab-panel" role="tabpanel">
+        <div class="card" style="margin-bottom: 16px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+            <div>
+              <h2 class="section-title" style="margin-bottom: 4px">Select Exploration Mode</h2>
+              <span style="font-size: 13.5px; color: var(--muted)">Switch between synchronized f(x) / f'(x) graphing and open-top box optimization.</span>
+            </div>
+            <div class="pill-row" id="t2-mode-pills">
+              <button class="pill-btn active" data-mode="stack" type="button">Curve &amp; Derivative Stack</button>
+              <button class="pill-btn" data-mode="box" type="button">Open-Top Box Optimization</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode A: Curve & Derivative Stack -->
+        <div id="t2-stack-view" class="lab-grid">
+          <div class="card">
+            <h2 class="section-title">Stack Controls</h2>
+            <div class="control-group">
+              <div class="control-label"><span>Function f(x)</span></div>
+              <div class="pill-row" id="t2-fn-pills"></div>
+            </div>
+            <div class="control-group">
+              <div class="control-label">
+                <span>Probe position x</span>
+                <span class="control-val" id="t2-x-val">0.50</span>
+              </div>
+              <input id="t2-x" type="range" min="-3.0" max="3.5" step="0.05" value="0.5" />
+              <div class="range-ticks"><span>−3.0</span><span>0</span><span>+3.5</span></div>
+            </div>
+            <div id="t2-stack-note" class="note-box info"></div>
+          </div>
+
+          <div class="card">
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background: #2146e0"></span> f(x) &amp; Tangent</span>
+              <span class="legend-item"><span class="swatch" style="background: #15803d"></span> f'(x) &gt; 0 (Increasing)</span>
+              <span class="legend-item"><span class="swatch" style="background: #b91c1c"></span> f'(x) &lt; 0 (Decreasing)</span>
+            </div>
+            <div class="svg-stage">
+              <svg id="t2-stack-svg" viewBox="0 0 680 470" role="img" aria-label="Synchronized f(x) and f'(x) plots"></svg>
+            </div>
+            <div class="metrics-grid" id="t2-stack-metrics"></div>
+          </div>
+        </div>
+
+        <!-- Mode B: Open-Top Box Optimization -->
+        <div id="t2-box-view" style="display: none">
+          <div class="card">
+            <div class="dual-grid">
+              <div>
+                <h2 class="section-title">12 × 12 Square Sheet Cutout</h2>
+                <div class="control-group">
+                  <div class="control-label">
+                    <span>Corner cut size x (units)</span>
+                    <span class="control-val" id="t2-cut-val">2.00</span>
+                  </div>
+                  <input id="t2-cut" type="range" min="0.1" max="5.9" step="0.05" value="2.0" />
+                  <div class="range-ticks"><span>0.1</span><span>Optimal: 2.0</span><span>5.9</span></div>
+                  <div class="pill-row" style="margin-top: 10px">
+                    <button id="t2-jump-opt" class="action-btn" type="button">Jump to Optimal x = 2</button>
+                  </div>
+                </div>
+                <div class="svg-stage" style="margin-bottom: 10px">
+                  <svg id="t2-box-diagram" viewBox="0 0 360 320" role="img" aria-label="12 by 12 sheet with corner cuts"></svg>
+                </div>
+                <div class="note-box info">
+                  Cutting <strong>x × x</strong> squares from each corner yields base <strong>(12 − 2x) × (12 − 2x)</strong> and height <strong>x</strong>, so
+                  <span class="mono-inline">V(x) = x(12 − 2x)²</span> and <span class="mono-inline">V'(x) = 12(x − 2)(x − 6)</span>.
+                </div>
+              </div>
+
+              <div>
+                <h2 class="section-title">Volume V(x) &amp; Marginal Slope V'(x)</h2>
+                <div class="legend-row">
+                  <span class="legend-item"><span class="swatch" style="background: #2146e0"></span> Volume V(x)</span>
+                  <span class="legend-item"><span class="swatch" style="background: #b45309"></span> Derivative V'(x) (scaled)</span>
+                  <span class="legend-item"><span class="swatch" style="background: #15803d"></span> Peak (2, 128)</span>
+                </div>
+                <div class="svg-stage">
+                  <svg id="t2-box-plot" viewBox="0 0 540 350" role="img" aria-label="Volume V(x) and V'(x) optimization graph"></svg>
+                </div>
+                <div class="metrics-grid" id="t2-box-metrics"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RIEMANN SUMS & DEFINITE INTEGRAL (FTC) -->
+      <section id="tab-riemann" class="tab-panel" role="tabpanel">
+        <div class="lab-grid">
+          <div class="card">
+            <h2 class="section-title">Integration Controls</h2>
+            <div class="control-group">
+              <div class="control-label"><span>Function f(x)</span></div>
+              <div class="pill-row" id="t3-fn-pills"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Lower bound a</span>
+                <span class="control-val" id="t3-a-val">0.0</span>
+              </div>
+              <input id="t3-a" type="range" min="-2.0" max="2.5" step="0.5" value="0.0" />
+              <div class="range-ticks"><span>−2.0</span><span>0</span><span>2.5</span></div>
+
+              <div class="control-label" style="margin-top: 10px">
+                <span>Upper bound b</span>
+                <span class="control-val" id="t3-b-val">2.0</span>
+              </div>
+              <input id="t3-b" type="range" min="-1.5" max="3.0" step="0.5" value="2.0" />
+              <div class="range-ticks"><span>−1.5</span><span>1</span><span>3.0</span></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Riemann Method</span></div>
+              <div class="pill-row" id="t3-method-pills">
+                <button class="pill-btn active" data-method="left" type="button">Left</button>
+                <button class="pill-btn" data-method="right" type="button">Right</button>
+                <button class="pill-btn" data-method="midpoint" type="button">Midpoint</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Rectangles n</span>
+                <span class="control-val" id="t3-n-val">6</span>
+              </div>
+              <input id="t3-n" type="range" min="2" max="60" step="1" value="6" />
+              <div class="range-ticks"><span>2</span><span>30</span><span>60</span></div>
+            </div>
+
+            <div id="t3-ftc-box" class="note-box info"></div>
+          </div>
+
+          <div class="card">
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background: #2146e0"></span> Positive Rectangles (+ area)</span>
+              <span class="legend-item"><span class="swatch" style="background: #d97706"></span> Negative Rectangles (− area)</span>
+              <span class="legend-item"><span class="swatch" style="background: #090d18"></span> Curve f(x)</span>
+            </div>
+            <div class="svg-stage">
+              <svg id="t3-svg" viewBox="0 0 680 390" role="img" aria-label="Riemann sums and definite integral plot"></svg>
+            </div>
+            <div class="metrics-grid" id="t3-metrics"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CALCULUS CHALLENGE -->
+      <section id="tab-challenge" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="quiz-header">
+            <div>
+              <h2 class="section-title" style="margin-bottom: 4px">Interactive Calculus Challenge (8 Questions)</h2>
+              <span style="font-size: 13.5px; color: var(--muted)">Practice limits, tangent slopes, derivative rules, extrema, Riemann sums, and FTC integrals.</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+              <div class="score-badge" id="t4-score">Score: 0 / 8</div>
+              <button id="t4-reset" class="action-btn secondary" type="button">Reset Quiz</button>
+            </div>
+          </div>
+
+          <div class="pill-row" id="t4-nav-pills" style="margin-bottom: 16px"></div>
+
+          <div id="t4-body"></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* =========================================================
+           SHARED SVG & MATH HELPERS
+           ========================================================= */
+        const SVG_NS = "http://www.w3.org/2000/svg";
+
+        function el(tag, attrs, text) {
+          const node = document.createElementNS(SVG_NS, tag);
+          if (attrs) {
+            for (const [k, v] of Object.entries(attrs)) {
+              node.setAttribute(k, String(v));
+            }
+          }
+          if (text !== undefined) {
+            node.textContent = String(text);
+          }
+          return node;
+        }
+
+        function fmt(num, digits = 3) {
+          if (num === null || num === undefined || Number.isNaN(num) || !Number.isFinite(num)) {
+            return "undefined";
+          }
+          const rounded = Math.abs(num) < 1e-9 ? 0 : num;
+          return rounded.toFixed(digits);
+        }
+
+        function niceStep(span, targetTicks = 6) {
+          const raw = span / targetTicks;
+          const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+          const frac = raw / pow;
+          let step = 1;
+          if (frac <= 1) step = 1;
+          else if (frac <= 2) step = 2;
+          else if (frac <= 5) step = 5;
+          else step = 10;
+          return step * pow;
+        }
+
+        function createPlotFrame(svg, width, height, pad, domain, range, options = {}) {
+          svg.innerHTML = "";
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+          const [xMin, xMax] = domain;
+          const [yMin, yMax] = range;
+
+          const toPxX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+          const toPxY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+
+          const clipId = "clip-" + Math.random().toString(36).slice(2, 9);
+          const defs = el("defs");
+          const clip = el("clipPath", { id: clipId });
+          clip.appendChild(el("rect", { x: pad.left, y: pad.top, width: plotW, height: plotH }));
+          defs.appendChild(clip);
+          svg.appendChild(defs);
+
+          // Plot background
+          svg.appendChild(
+            el("rect", {
+              x: pad.left,
+              y: pad.top,
+              width: plotW,
+              height: plotH,
+              fill: "#fafcff",
+              stroke: "#dbe2ee",
+              "stroke-width": 1
+            })
+          );
+
+          // Grid lines & ticks
+          const xStep = options.xStep || niceStep(xMax - xMin, 6);
+          const yStep = options.yStep || niceStep(yMax - yMin, 5);
+
+          const xStart = Math.ceil(xMin / xStep - 1e-9) * xStep;
+          for (let xv = xStart; xv <= xMax + 1e-9; xv += xStep) {
+            const xClean = Math.abs(xv) < 1e-9 ? 0 : xv;
+            const px = toPxX(xClean);
+            svg.appendChild(
+              el("line", {
+                x1: px,
+                y1: pad.top,
+                x2: px,
+                y2: pad.top + plotH,
+                stroke: Math.abs(xClean) < 1e-9 ? "#64748b" : "#e5ebf5",
+                "stroke-width": Math.abs(xClean) < 1e-9 ? 1.5 : 1
+              })
+            );
+            svg.appendChild(
+              el(
+                "text",
+                {
+                  x: px,
+                  y: pad.top + plotH + 18,
+                  "text-anchor": "middle",
+                  "font-size": 11,
+                  "font-family": "ui-monospace, monospace",
+                  fill: "#4b5563"
+                },
+                Number.isInteger(xClean) ? String(xClean) : xClean.toFixed(1)
+              )
+            );
+          }
+
+          const yStart = Math.ceil(yMin / yStep - 1e-9) * yStep;
+          for (let yv = yStart; yv <= yMax + 1e-9; yv += yStep) {
+            const yClean = Math.abs(yv) < 1e-9 ? 0 : yv;
+            const py = toPxY(yClean);
+            svg.appendChild(
+              el("line", {
+                x1: pad.left,
+                y1: py,
+                x2: pad.left + plotW,
+                y2: py,
+                stroke: Math.abs(yClean) < 1e-9 ? "#64748b" : "#e5ebf5",
+                "stroke-width": Math.abs(yClean) < 1e-9 ? 1.5 : 1
+              })
+            );
+            svg.appendChild(
+              el(
+                "text",
+                {
+                  x: pad.left - 8,
+                  y: py + 4,
+                  "text-anchor": "end",
+                  "font-size": 11,
+                  "font-family": "ui-monospace, monospace",
+                  fill: "#4b5563"
+                },
+                Number.isInteger(yClean) ? String(yClean) : yClean.toFixed(1)
+              )
+            );
+          }
+
+          // Axis labels
+          if (options.xLabel) {
+            svg.appendChild(
+              el(
+                "text",
+                {
+                  x: pad.left + plotW / 2,
+                  y: height - 8,
+                  "text-anchor": "middle",
+                  "font-size": 12,
+                  "font-weight": 700,
+                  fill: "#374151"
+                },
+                options.xLabel
+              )
+            );
+          }
+          if (options.yLabel) {
+            svg.appendChild(
+              el(
+                "text",
+                {
+                  x: 16,
+                  y: pad.top + plotH / 2,
+                  "text-anchor": "middle",
+                  "font-size": 12,
+                  "font-weight": 700,
+                  fill: "#374151",
+                  transform: `rotate(-90 16 ${pad.top + plotH / 2})`
+                },
+                options.yLabel
+              )
+            );
+          }
+
+          const content = el("g", { "clip-path": `url(#${clipId})` });
+          svg.appendChild(content);
+
+          return { toPxX, toPxY, content, plotW, plotH };
+        }
+
+        function buildCurvePaths(fn, xMin, xMax, steps, toPxX, toPxY, discontinuityFn, maxAbsY = 40, maxJump = 12) {
+          const segments = [];
+          let current = [];
+          let prevY = null;
+          for (let i = 0; i <= steps; i++) {
+            const x = xMin + (i / steps) * (xMax - xMin);
+            if (discontinuityFn && discontinuityFn(x)) {
+              if (current.length > 1) segments.push(current);
+              current = [];
+              prevY = null;
+              continue;
+            }
+            const y = fn(x);
+            if (!Number.isFinite(y) || Math.abs(y) > maxAbsY) {
+              if (current.length > 1) segments.push(current);
+              current = [];
+              prevY = null;
+              continue;
+            }
+            if (prevY !== null && Math.abs(y - prevY) > maxJump) {
+              if (current.length > 1) segments.push(current);
+              current = [];
+            }
+            current.push(`${current.length === 0 ? "M" : "L"}${toPxX(x).toFixed(2)},${toPxY(y).toFixed(2)}`);
+            prevY = y;
+          }
+          if (current.length > 1) segments.push(current);
+          return segments.map((pts) => pts.join(" "));
+        }
+
+        /* =========================================================
+           TAB NAVIGATION
+           ========================================================= */
+        let animId = null;
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+
+        function stopAnimation() {
+          if (animId !== null) {
+            cancelAnimationFrame(animId);
+            animId = null;
+            const btn = document.getElementById("t1-animate");
+            if (btn) btn.textContent = "Animate h → 0";
+          }
+        }
+
+        tabButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            stopAnimation();
+            const target = btn.getAttribute("data-tab");
+            tabButtons.forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            tabPanels.forEach((p) => {
+              p.classList.toggle("active", p.id === target);
+            });
+          });
+        });
+
+        /* =========================================================
+           TAB 1: LIMITS & SECANT -> TANGENT
+           ========================================================= */
+        const t1Functions = [
+          {
+            id: "sq",
+            label: "x²",
+            f: (x) => x * x,
+            df: (x) => 2 * x,
+            domain: [-3.2, 3.2],
+            range: [-1.5, 9.5],
+            note: "Smooth parabola f(x) = x². Watch the secant slope [f(x₀+h) − f(x₀)] / h converge to f'(x₀) = 2x₀."
+          },
+          {
+            id: "cubic",
+            label: "0.25x³ − 1.5x",
+            f: (x) => 0.25 * x * x * x - 1.5 * x,
+            df: (x) => 0.75 * x * x - 1.5,
+            domain: [-3.5, 3.5],
+            range: [-3.5, 3.5],
+            note: "Cubic curve with horizontal tangents near x₀ = ±√2 ≈ ±1.414 where f'(x) = 0."
+          },
+          {
+            id: "sin",
+            label: "sin(x)",
+            f: (x) => Math.sin(x),
+            df: (x) => Math.cos(x),
+            domain: [-3.5, 3.5],
+            range: [-1.8, 1.8],
+            note: "Radian sine wave! Notice how the tangent slope at x₀ equals cos(x₀) (for example, slope = 1 at x₀ = 0)."
+          },
+          {
+            id: "hole",
+            label: "(x² − 1)/(x − 1) [hole at x=1]",
+            f: (x) => (Math.abs(x - 1) < 1e-6 ? NaN : (x * x - 1) / (x - 1)),
+            df: (x) => (Math.abs(x - 1) < 1e-6 ? NaN : 1),
+            hole: { x: 1, y: 2 },
+            domain: [-2.5, 3.5],
+            range: [-1.5, 5.0],
+            note: "Indeterminate 0/0 at x = 1 creates a removable hole at (1, 2). Even though f(1) is undefined, lim(x→1) f(x) = 2!"
+          },
+          {
+            id: "inv",
+            label: "1/x [asymptote]",
+            f: (x) => (Math.abs(x) < 1e-6 ? NaN : 1 / x),
+            df: (x) => (Math.abs(x) < 1e-6 ? NaN : -1 / (x * x)),
+            asymptoteX: 0,
+            domain: [-3.5, 3.5],
+            range: [-5.0, 5.0],
+            note: "Vertical asymptote at x = 0: left limit → −∞ and right limit → +∞. Elsewhere, f'(x) = −1/x² is always negative."
+          }
+        ];
+
+        const t1State = {
+          fnId: "sq",
+          x0: 1.0,
+          h: 1.0
+        };
+
+        const t1FnPills = document.getElementById("t1-fn-pills");
+        t1Functions.forEach((fnObj) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill-btn" + (fnObj.id === t1State.fnId ? " active" : "");
+          b.textContent = fnObj.label;
+          b.addEventListener("click", () => {
+            stopAnimation();
+            t1State.fnId = fnObj.id;
+            if (fnObj.id === "hole") {
+              t1State.x0 = 1.0;
+              document.getElementById("t1-x0").value = "1.0";
+            }
+            t1FnPills.querySelectorAll(".pill-btn").forEach((p) => p.classList.toggle("active", p === b));
+            renderTab1();
+          });
+          t1FnPills.appendChild(b);
+        });
+
+        const t1X0Slider = document.getElementById("t1-x0");
+        const t1HSlider = document.getElementById("t1-h");
+
+        function clampH(val) {
+          if (Math.abs(val) < 0.001) {
+            return val < 0 ? -0.001 : 0.001;
+          }
+          return val;
+        }
+
+        t1X0Slider.addEventListener("input", () => {
+          stopAnimation();
+          t1State.x0 = parseFloat(t1X0Slider.value);
+          renderTab1();
+        });
+
+        t1HSlider.addEventListener("input", () => {
+          stopAnimation();
+          t1State.h = clampH(parseFloat(t1HSlider.value));
+          renderTab1();
+        });
+
+        document.getElementById("t1-flip-h").addEventListener("click", () => {
+          stopAnimation();
+          t1State.h = -t1State.h;
+          t1HSlider.value = String(t1State.h);
+          renderTab1();
+        });
+
+        document.getElementById("t1-animate").addEventListener("click", () => {
+          const btn = document.getElementById("t1-animate");
+          if (animId !== null) {
+            stopAnimation();
+            return;
+          }
+          const sign = t1State.h < 0 ? -1 : 1;
+          if (Math.abs(t1State.h) < 0.02) {
+            t1State.h = sign * 1.4;
+          }
+          const startH = t1State.h;
+          const targetH = sign * 0.001;
+          const duration = 2200;
+          const startTime = performance.now();
+          btn.textContent = "Pause Animation";
+
+          function step(now) {
+            const p = Math.min(1, (now - startTime) / duration);
+            // Ease out cubic
+            const eased = 1 - Math.pow(1 - p, 3);
+            t1State.h = clampH(startH + (targetH - startH) * eased);
+            t1HSlider.value = String(t1State.h);
+            renderTab1();
+            if (p < 1) {
+              animId = requestAnimationFrame(step);
+            } else {
+              animId = null;
+              btn.textContent = "Animate h → 0";
+            }
+          }
+          animId = requestAnimationFrame(step);
+        });
+
+        function renderTab1() {
+          const fnObj = t1Functions.find((f) => f.id === t1State.fnId);
+          const x0 = t1State.x0;
+          const h = t1State.h;
+          const x1 = x0 + h;
+
+          document.getElementById("t1-x0-val").textContent = fmt(x0, 2);
+          document.getElementById("t1-h-val").textContent = (h >= 0 ? "+" : "") + fmt(h, 3);
+          document.getElementById("t1-note").textContent = fnObj.note;
+
+          const y0 = fnObj.f(x0);
+          const y1 = fnObj.f(x1);
+          const trueSlope = fnObj.df(x0);
+          const secSlope = Number.isFinite(y0) && Number.isFinite(y1) ? (y1 - y0) / h : NaN;
+
+          // SVG
+          const svg = document.getElementById("t1-svg");
+          const pad = { top: 28, right: 28, bottom: 44, left: 60 };
+          const frame = createPlotFrame(svg, 680, 390, pad, fnObj.domain, fnObj.range, {
+            xLabel: "x",
+            yLabel: "f(x)"
+          });
+
+          // Asymptote if present
+          if (fnObj.asymptoteX !== undefined) {
+            const ax = frame.toPxX(fnObj.asymptoteX);
+            frame.content.appendChild(
+              el("line", {
+                x1: ax,
+                y1: pad.top,
+                x2: ax,
+                y2: 390 - pad.bottom,
+                stroke: "#b91c1c",
+                "stroke-width": 1.6,
+                "stroke-dasharray": "5,5"
+              })
+            );
+          }
+
+          // Curve
+          const paths = buildCurvePaths(
+            fnObj.f,
+            fnObj.domain[0],
+            fnObj.domain[1],
+            260,
+            frame.toPxX,
+            frame.toPxY,
+            (x) =>
+              (fnObj.asymptoteX !== undefined && Math.abs(x - fnObj.asymptoteX) < 0.04) ||
+              (fnObj.hole && Math.abs(x - fnObj.hole.x) < 0.01)
+          );
+          paths.forEach((d) => {
+            frame.content.appendChild(
+              el("path", {
+                d,
+                fill: "none",
+                stroke: "#090d18",
+                "stroke-width": 2.6,
+                "stroke-linecap": "round"
+              })
+            );
+          });
+
+          // True tangent line
+          if (Number.isFinite(y0) && Number.isFinite(trueSlope)) {
+            const xa = fnObj.domain[0];
+            const xb = fnObj.domain[1];
+            const ya = y0 + trueSlope * (xa - x0);
+            const yb = y0 + trueSlope * (xb - x0);
+            frame.content.appendChild(
+              el("line", {
+                x1: frame.toPxX(xa),
+                y1: frame.toPxY(ya),
+                x2: frame.toPxX(xb),
+                y2: frame.toPxY(yb),
+                stroke: "#2146e0",
+                "stroke-width": 2.2
+              })
+            );
+          }
+
+          // Secant line & Δx / Δy triangle
+          if (Number.isFinite(y0) && Number.isFinite(y1) && Number.isFinite(secSlope)) {
+            const xa = fnObj.domain[0];
+            const xb = fnObj.domain[1];
+            const ya = y0 + secSlope * (xa - x0);
+            const yb = y0 + secSlope * (xb - x0);
+            frame.content.appendChild(
+              el("line", {
+                x1: frame.toPxX(xa),
+                y1: frame.toPxY(ya),
+                x2: frame.toPxX(xb),
+                y2: frame.toPxY(yb),
+                stroke: "#d97706",
+                "stroke-width": 2.2,
+                "stroke-dasharray": "7,5"
+              })
+            );
+
+            // Slope triangle
+            const px0 = frame.toPxX(x0);
+            const py0 = frame.toPxY(y0);
+            const px1 = frame.toPxX(x1);
+            const py1 = frame.toPxY(y1);
+            frame.content.appendChild(
+              el("path", {
+                d: `M${px0},${py0} L${px1},${py0} L${px1},${py1}`,
+                fill: "none",
+                stroke: "#15803d",
+                "stroke-width": 1.8,
+                "stroke-dasharray": "4,3"
+              })
+            );
+            if (Math.abs(px1 - px0) > 22) {
+              frame.content.appendChild(
+                el(
+                  "text",
+                  {
+                    x: (px0 + px1) / 2,
+                    y: py0 + (y1 >= y0 ? 15 : -7),
+                    "text-anchor": "middle",
+                    "font-size": 11,
+                    "font-weight": 700,
+                    "font-family": "ui-monospace, monospace",
+                    fill: "#15803d"
+                  },
+                  `Δx=${fmt(h, 2)}`
+                )
+              );
+            }
+          }
+
+          // Hole circle if applicable
+          if (fnObj.hole) {
+            frame.content.appendChild(
+              el("circle", {
+                cx: frame.toPxX(fnObj.hole.x),
+                cy: frame.toPxY(fnObj.hole.y),
+                r: 5.5,
+                fill: "#ffffff",
+                stroke: "#b91c1c",
+                "stroke-width": 2.5
+              })
+            );
+          }
+
+          // Points
+          if (Number.isFinite(y1)) {
+            frame.content.appendChild(
+              el("circle", {
+                cx: frame.toPxX(x1),
+                cy: frame.toPxY(y1),
+                r: 5,
+                fill: "#d97706",
+                stroke: "#ffffff",
+                "stroke-width": 1.8
+              })
+            );
+          }
+          if (Number.isFinite(y0)) {
+            frame.content.appendChild(
+              el("circle", {
+                cx: frame.toPxX(x0),
+                cy: frame.toPxY(y0),
+                r: 5.5,
+                fill: "#2146e0",
+                stroke: "#ffffff",
+                "stroke-width": 2
+              })
+            );
+          }
+
+          // Metrics
+          const metricsEl = document.getElementById("t1-metrics");
+          const holeMode = fnObj.hole && Math.abs(x0 - fnObj.hole.x) < 1e-6;
+          metricsEl.innerHTML = `
+            <div class="metric-box">
+              <div class="m-label">f(x₀) at x₀ = ${fmt(x0, 2)}</div>
+              <div class="m-val">${holeMode ? "undefined (hole)" : fmt(y0, 4)}</div>
+              <div class="m-sub">${holeMode ? "Removable hole at (1, 2)" : "Base curve height"}</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-label">Secant Slope (Avg Rate)</div>
+              <div class="m-val">${Number.isFinite(secSlope) ? fmt(secSlope, 4) : "undefined"}</div>
+              <div class="m-sub">Through x₀ and x₀ + h</div>
+            </div>
+            <div class="metric-box accent">
+              <div class="m-label">Tangent Slope f'(x₀)</div>
+              <div class="m-val">${holeMode ? "DNE (hole)" : Number.isFinite(trueSlope) ? fmt(trueSlope, 4) : "undefined"}</div>
+              <div class="m-sub">${holeMode ? "Two-sided limit f(x) → 2" : "Exact lim as h → 0"}</div>
+            </div>
+          `;
+
+          // Numerical table
+          const tbody = document.getElementById("t1-table-body");
+          tbody.innerHTML = "";
+          const sampleSteps = [-0.5, -0.1, -0.01, -0.001, h, 0.001, 0.01, 0.1, 0.5];
+          sampleSteps.forEach((stepH, idx) => {
+            const isCurrent = idx === 4;
+            const tr = document.createElement("tr");
+            if (isCurrent) tr.className = "highlight-row";
+            const sx = x0 + stepH;
+            const sy = fnObj.f(sx);
+            const dq = Number.isFinite(y0) && Number.isFinite(sy) ? (sy - y0) / stepH : NaN;
+            tr.innerHTML = `
+              <td>${isCurrent ? "▶ " : ""}${stepH >= 0 ? "+" : ""}${fmt(stepH, 3)}</td>
+              <td>${fmt(sx, 3)}</td>
+              <td>${Number.isFinite(sy) ? fmt(sy, 4) : "undefined"}</td>
+              <td>${Number.isFinite(dq) ? fmt(dq, 4) : holeMode ? "f(x₀) undefined" : "undefined"}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        /* =========================================================
+           TAB 2: DERIVATIVE & OPTIMIZATION
+           ========================================================= */
+        const t2Functions = [
+          {
+            id: "c1",
+            label: "0.25x³ − 1.5x",
+            f: (x) => 0.25 * x * x * x - 1.5 * x,
+            df: (x) => 0.75 * x * x - 1.5,
+            d2f: (x) => 1.5 * x,
+            crits: [-Math.SQRT2, Math.SQRT2],
+            yRange: [-3.5, 3.5],
+            dyRange: [-3.5, 6.0],
+            note: "Local max at x = −√2 ≈ −1.41, local min at x = +√2 ≈ +1.41, inflection point at x = 0."
+          },
+          {
+            id: "quad",
+            label: "x² − 2x",
+            f: (x) => x * x - 2 * x,
+            df: (x) => 2 * x - 2,
+            d2f: () => 2,
+            crits: [1],
+            yRange: [-2.5, 8.5],
+            dyRange: [-7.0, 6.0],
+            note: "Parabola with global minimum at x = 1 where f'(1) = 0. Notice f'(x) = 2x − 2 is a straight line with slope 2."
+          },
+          {
+            id: "sin",
+            label: "sin(x)",
+            f: (x) => Math.sin(x),
+            df: (x) => Math.cos(x),
+            d2f: (x) => -Math.sin(x),
+            crits: [-Math.PI / 2, Math.PI / 2],
+            yRange: [-1.5, 1.5],
+            dyRange: [-1.5, 1.5],
+            note: "Every peak/valley of sin(x) at ±π/2 lines up with a zero of cos(x), and sin(x) is steepest at x = 0 where cos(0) = 1."
+          },
+          {
+            id: "c2",
+            label: "x³ − 3x² + 2",
+            f: (x) => x * x * x - 3 * x * x + 2,
+            df: (x) => 3 * x * x - 6 * x,
+            d2f: (x) => 6 * x - 6,
+            crits: [0, 2],
+            yRange: [-4.0, 5.0],
+            dyRange: [-4.5, 9.0],
+            note: "Critical points at x = 0 (local max, y = 2) and x = 2 (local min, y = −2). Concavity flips at x = 1."
+          }
+        ];
+
+        const t2State = {
+          mode: "stack",
+          fnId: "c1",
+          x: 0.5,
+          cut: 2.0
+        };
+
+        document.querySelectorAll("#t2-mode-pills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            t2State.mode = btn.getAttribute("data-mode");
+            document.querySelectorAll("#t2-mode-pills .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            document.getElementById("t2-stack-view").style.display = t2State.mode === "stack" ? "grid" : "none";
+            document.getElementById("t2-box-view").style.display = t2State.mode === "box" ? "block" : "none";
+            if (t2State.mode === "stack") renderTab2Stack();
+            else renderTab2Box();
+          });
+        });
+
+        const t2FnPills = document.getElementById("t2-fn-pills");
+        t2Functions.forEach((fnObj) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill-btn" + (fnObj.id === t2State.fnId ? " active" : "");
+          b.textContent = fnObj.label;
+          b.addEventListener("click", () => {
+            t2State.fnId = fnObj.id;
+            t2FnPills.querySelectorAll(".pill-btn").forEach((p) => p.classList.toggle("active", p === b));
+            renderTab2Stack();
+          });
+          t2FnPills.appendChild(b);
+        });
+
+        const t2XSlider = document.getElementById("t2-x");
+        t2XSlider.addEventListener("input", () => {
+          t2State.x = parseFloat(t2XSlider.value);
+          renderTab2Stack();
+        });
+
+        const t2CutSlider = document.getElementById("t2-cut");
+        t2CutSlider.addEventListener("input", () => {
+          t2State.cut = parseFloat(t2CutSlider.value);
+          renderTab2Box();
+        });
+
+        document.getElementById("t2-jump-opt").addEventListener("click", () => {
+          t2State.cut = 2.0;
+          t2CutSlider.value = "2.0";
+          renderTab2Box();
+        });
+
+        function renderTab2Stack() {
+          const fnObj = t2Functions.find((f) => f.id === t2State.fnId);
+          const x = t2State.x;
+          const y = fnObj.f(x);
+          const dy = fnObj.df(x);
+          const d2y = fnObj.d2f(x);
+
+          document.getElementById("t2-x-val").textContent = fmt(x, 2);
+          document.getElementById("t2-stack-note").textContent = fnObj.note;
+
+          const svg = document.getElementById("t2-stack-svg");
+          svg.innerHTML = "";
+          const W = 680;
+          const domain = [-3.0, 3.5];
+
+          // Top panel: f(x) (y: 12..225)
+          // Bottom panel: f'(x) (y: 250..455)
+          const padTop = { top: 24, right: 28, bottom: 260, left: 60 };
+          const topH = 225;
+          const botTop = 250;
+          const botH = 455;
+
+          const topGroup = el("g");
+          svg.appendChild(topGroup);
+          const topFrame = drawSubPlot(svg, W, 232, { top: 24, right: 28, bottom: 32, left: 60 }, 0, domain, fnObj.yRange, "x", "f(x)");
+          const botFrame = drawSubPlot(svg, W, 225, { top: 24, right: 28, bottom: 42, left: 60 }, 242, domain, fnObj.dyRange, "x", "f'(x)");
+
+          // Sign intervals on f'(x)
+          const steps = 160;
+          for (let i = 0; i < steps; i++) {
+            const xa = domain[0] + (i / steps) * (domain[1] - domain[0]);
+            const xb = domain[0] + ((i + 1) / steps) * (domain[1] - domain[0]);
+            const mid = (xa + xb) / 2;
+            const val = fnObj.df(mid);
+            const pxa = botFrame.toPxX(xa);
+            const pxb = botFrame.toPxX(xb);
+            const py0 = botFrame.toPxY(0);
+            const pyv = botFrame.toPxY(val);
+            const yRect = Math.min(py0, pyv);
+            const hRect = Math.abs(pyv - py0);
+            botFrame.content.appendChild(
+              el("rect", {
+                x: pxa,
+                y: yRect,
+                width: Math.max(1, pxb - pxa + 0.5),
+                height: hRect,
+                fill: val >= 0 ? "rgba(21, 128, 61, 0.16)" : "rgba(185, 28, 28, 0.15)"
+              })
+            );
+          }
+
+          // Curves
+          buildCurvePaths(fnObj.f, domain[0], domain[1], 220, topFrame.toPxX, topFrame.toPxY).forEach((d) => {
+            topFrame.content.appendChild(el("path", { d, fill: "none", stroke: "#090d18", "stroke-width": 2.5 }));
+          });
+          buildCurvePaths(fnObj.df, domain[0], domain[1], 220, botFrame.toPxX, botFrame.toPxY).forEach((d) => {
+            botFrame.content.appendChild(el("path", { d, fill: "none", stroke: "#2146e0", "stroke-width": 2.4 }));
+          });
+
+          // Critical points
+          fnObj.crits.forEach((cx) => {
+            if (cx >= domain[0] && cx <= domain[1]) {
+              const cy = fnObj.f(cx);
+              topFrame.content.appendChild(
+                el("circle", {
+                  cx: topFrame.toPxX(cx),
+                  cy: topFrame.toPxY(cy),
+                  r: 4.5,
+                  fill: "#b2f522",
+                  stroke: "#090d18",
+                  "stroke-width": 1.6
+                })
+              );
+              botFrame.content.appendChild(
+                el("circle", {
+                  cx: botFrame.toPxX(cx),
+                  cy: botFrame.toPxY(0),
+                  r: 4.5,
+                  fill: "#b2f522",
+                  stroke: "#090d18",
+                  "stroke-width": 1.6
+                })
+              );
+            }
+          });
+
+          // Tangent at probe on top plot
+          const span = 1.0;
+          topFrame.content.appendChild(
+            el("line", {
+              x1: topFrame.toPxX(x - span),
+              y1: topFrame.toPxY(y - dy * span),
+              x2: topFrame.toPxX(x + span),
+              y2: topFrame.toPxY(y + dy * span),
+              stroke: "#2146e0",
+              "stroke-width": 2.4
+            })
+          );
+
+          // Synchronized vertical crosshair
+          const cxPx = topFrame.toPxX(x);
+          svg.appendChild(
+            el("line", {
+              x1: cxPx,
+              y1: 24,
+              x2: cxPx,
+              y2: 425,
+              stroke: "#64748b",
+              "stroke-width": 1.4,
+              "stroke-dasharray": "4,4"
+            })
+          );
+
+          topFrame.content.appendChild(
+            el("circle", { cx: topFrame.toPxX(x), cy: topFrame.toPxY(y), r: 5.5, fill: "#2146e0", stroke: "#fff", "stroke-width": 2 })
+          );
+          botFrame.content.appendChild(
+            el("circle", {
+              cx: botFrame.toPxX(x),
+              cy: botFrame.toPxY(dy),
+              r: 5.5,
+              fill: dy >= 0 ? "#15803d" : "#b91c1c",
+              stroke: "#fff",
+              "stroke-width": 2
+            })
+          );
+
+          const slopeState = Math.abs(dy) < 0.08 ? "≈ 0 (Critical / Flat)" : dy > 0 ? "f' > 0 (Increasing)" : "f' < 0 (Decreasing)";
+          const concState = Math.abs(d2y) < 0.08 ? "≈ 0 (Inflection / Flat)" : d2y > 0 ? "f'' > 0 (Concave Up)" : "f'' < 0 (Concave Down)";
+
+          document.getElementById("t2-stack-metrics").innerHTML = `
+            <div class="metric-box">
+              <div class="m-label">Height f(${fmt(x, 2)})</div>
+              <div class="m-val">${fmt(y, 3)}</div>
+              <div class="m-sub">Top curve coordinate</div>
+            </div>
+            <div class="metric-box accent">
+              <div class="m-label">Slope f'(${fmt(x, 2)})</div>
+              <div class="m-val">${fmt(dy, 3)}</div>
+              <div class="m-sub">${slopeState}</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-label">Concavity f''(${fmt(x, 2)})</div>
+              <div class="m-val">${fmt(d2y, 3)}</div>
+              <div class="m-sub">${concState}</div>
+            </div>
+          `;
+        }
+
+        function drawSubPlot(parentSvg, width, subH, pad, yOffset, domain, range, xLabel, yLabel) {
+          const g = el("g", { transform: `translate(0, ${yOffset})` });
+          parentSvg.appendChild(g);
+          const plotW = width - pad.left - pad.right;
+          const plotH = subH - pad.top - pad.bottom;
+          const [xMin, xMax] = domain;
+          const [yMin, yMax] = range;
+          const toPxX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+          const toPxY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+
+          const clipId = "clip-sub-" + Math.random().toString(36).slice(2, 9);
+          const defs = el("defs");
+          const clip = el("clipPath", { id: clipId });
+          clip.appendChild(el("rect", { x: pad.left, y: pad.top, width: plotW, height: plotH }));
+          defs.appendChild(clip);
+          g.appendChild(defs);
+
+          g.appendChild(el("rect", { x: pad.left, y: pad.top, width: plotW, height: plotH, fill: "#fafcff", stroke: "#dbe2ee" }));
+
+          const xStep = niceStep(xMax - xMin, 6);
+          const yStep = niceStep(yMax - yMin, 4);
+
+          for (let xv = Math.ceil(xMin / xStep) * xStep; xv <= xMax + 1e-9; xv += xStep) {
+            const xc = Math.abs(xv) < 1e-9 ? 0 : xv;
+            const px = toPxX(xc);
+            g.appendChild(
+              el("line", {
+                x1: px,
+                y1: pad.top,
+                x2: px,
+                y2: pad.top + plotH,
+                stroke: Math.abs(xc) < 1e-9 ? "#64748b" : "#e5ebf5",
+                "stroke-width": Math.abs(xc) < 1e-9 ? 1.4 : 1
+              })
+            );
+            g.appendChild(
+              el(
+                "text",
+                { x: px, y: pad.top + plotH + 16, "text-anchor": "middle", "font-size": 10.5, "font-family": "ui-monospace, monospace", fill: "#4b5563" },
+                Number.isInteger(xc) ? String(xc) : xc.toFixed(1)
+              )
+            );
+          }
+
+          for (let yv = Math.ceil(yMin / yStep) * yStep; yv <= yMax + 1e-9; yv += yStep) {
+            const yc = Math.abs(yv) < 1e-9 ? 0 : yv;
+            const py = toPxY(yc);
+            g.appendChild(
+              el("line", {
+                x1: pad.left,
+                y1: py,
+                x2: pad.left + plotW,
+                y2: py,
+                stroke: Math.abs(yc) < 1e-9 ? "#64748b" : "#e5ebf5",
+                "stroke-width": Math.abs(yc) < 1e-9 ? 1.4 : 1
+              })
+            );
+            g.appendChild(
+              el(
+                "text",
+                { x: pad.left - 8, y: py + 4, "text-anchor": "end", "font-size": 10.5, "font-family": "ui-monospace, monospace", fill: "#4b5563" },
+                Number.isInteger(yc) ? String(yc) : yc.toFixed(1)
+              )
+            );
+          }
+
+          g.appendChild(
+            el("text", { x: 16, y: pad.top + plotH / 2, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#374151", transform: `rotate(-90 16 ${pad.top + plotH / 2})` }, yLabel)
+          );
+          if (yOffset > 0 && xLabel) {
+            g.appendChild(el("text", { x: pad.left + plotW / 2, y: subH - 6, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#374151" }, xLabel));
+          }
+
+          const content = el("g", { "clip-path": `url(#${clipId})` });
+          g.appendChild(content);
+          return { toPxX, toPxY, content };
+        }
+
+        function renderTab2Box() {
+          const x = t2State.cut;
+          const base = 12 - 2 * x;
+          const vol = x * base * base;
+          const dvol = 12 * (x - 2) * (x - 6);
+
+          document.getElementById("t2-cut-val").textContent = fmt(x, 2);
+
+          // Left: 2D sheet diagram
+          const diag = document.getElementById("t2-box-diagram");
+          diag.innerHTML = "";
+          const ox = 60;
+          const oy = 32;
+          const size = 240;
+          const scale = size / 12;
+          const cutPx = x * scale;
+
+          // Base sheet
+          diag.appendChild(
+            el("rect", { x: ox, y: oy, width: size, height: size, fill: "#eef2ff", stroke: "#2146e0", "stroke-width": 2 })
+          );
+
+          // Four corner cutouts
+          const corners = [
+            [ox, oy],
+            [ox + size - cutPx, oy],
+            [ox, oy + size - cutPx],
+            [ox + size - cutPx, oy + size - cutPx]
+          ];
+          corners.forEach(([cx, cy]) => {
+            diag.appendChild(
+              el("rect", {
+                x: cx,
+                y: cy,
+                width: cutPx,
+                height: cutPx,
+                fill: "#fef2f2",
+                stroke: "#b91c1c",
+                "stroke-width": 1.5,
+                "stroke-dasharray": "4,3"
+              })
+            );
+          });
+
+          // Inner fold box
+          diag.appendChild(
+            el("rect", {
+              x: ox + cutPx,
+              y: oy + cutPx,
+              width: size - 2 * cutPx,
+              height: size - 2 * cutPx,
+              fill: "#b2f522",
+              "fill-opacity": 0.35,
+              stroke: "#15803d",
+              "stroke-width": 2,
+              "stroke-dasharray": "5,4"
+            })
+          );
+
+          // Labels
+          diag.appendChild(
+            el("text", { x: ox + size / 2, y: oy - 10, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#090d18" }, "12 units")
+          );
+          if (size - 2 * cutPx > 54) {
+            diag.appendChild(
+              el(
+                "text",
+                {
+                  x: ox + size / 2,
+                  y: oy + size / 2 + 4,
+                  "text-anchor": "middle",
+                  "font-size": 12,
+                  "font-weight": 800,
+                  "font-family": "ui-monospace, monospace",
+                  fill: "#14532d"
+                },
+                `${fmt(base, 1)} × ${fmt(base, 1)}`
+              )
+            );
+          }
+          if (cutPx > 16) {
+            diag.appendChild(
+              el(
+                "text",
+                {
+                  x: ox + cutPx / 2,
+                  y: oy + cutPx / 2 + 4,
+                  "text-anchor": "middle",
+                  "font-size": 10.5,
+                  "font-weight": 700,
+                  "font-family": "ui-monospace, monospace",
+                  fill: "#b91c1c"
+                },
+                fmt(x, 1)
+              )
+            );
+          }
+
+          // Right: V(x) & scaled V'(x) plot
+          const plot = document.getElementById("t2-box-plot");
+          const pad = { top: 24, right: 24, bottom: 44, left: 60 };
+          const frame = createPlotFrame(plot, 540, 350, pad, [0, 6], [-80, 150], {
+            xStep: 1,
+            yStep: 40,
+            xLabel: "Corner cut x (units)",
+            yLabel: "Volume V(x)"
+          });
+
+          const vFn = (t) => t * Math.pow(12 - 2 * t, 2);
+          const dvFn = (t) => 12 * (t - 2) * (t - 6);
+
+          buildCurvePaths(vFn, 0, 6, 160, frame.toPxX, frame.toPxY, null, 220, 80).forEach((d) => {
+            frame.content.appendChild(el("path", { d, fill: "none", stroke: "#2146e0", "stroke-width": 2.8 }));
+          });
+          // Scaled V'(x) by 0.5 so both fit cleanly on same axes
+          buildCurvePaths((t) => 0.5 * dvFn(t), 0, 6, 160, frame.toPxX, frame.toPxY, null, 220, 80).forEach((d) => {
+            frame.content.appendChild(el("path", { d, fill: "none", stroke: "#b45309", "stroke-width": 2, "stroke-dasharray": "6,4" }));
+          });
+
+          // Peak marker at (2, 128)
+          const pxOpt = frame.toPxX(2);
+          const pyOpt = frame.toPxY(128);
+          frame.content.appendChild(
+            el("line", { x1: pxOpt, y1: pad.top, x2: pxOpt, y2: 350 - pad.bottom, stroke: "#15803d", "stroke-width": 1.3, "stroke-dasharray": "3,3" })
+          );
+          frame.content.appendChild(el("circle", { cx: pxOpt, cy: pyOpt, r: 5.5, fill: "#b2f522", stroke: "#15803d", "stroke-width": 2 }));
+          frame.content.appendChild(el("circle", { cx: pxOpt, cy: frame.toPxY(0), r: 4.5, fill: "#15803d" }));
+
+          // Current x dots
+          frame.content.appendChild(el("circle", { cx: frame.toPxX(x), cy: frame.toPxY(vol), r: 5.5, fill: "#2146e0", stroke: "#fff", "stroke-width": 2 }));
+          frame.content.appendChild(el("circle", { cx: frame.toPxX(x), cy: frame.toPxY(0.5 * dvol), r: 4.5, fill: "#b45309", stroke: "#fff", "stroke-width": 1.5 }));
+
+          document.getElementById("t2-box-metrics").innerHTML = `
+            <div class="metric-box">
+              <div class="m-label">Base (12 − 2x)</div>
+              <div class="m-val">${fmt(base, 2)} × ${fmt(base, 2)}</div>
+              <div class="m-sub">Height = ${fmt(x, 2)}</div>
+            </div>
+            <div class="metric-box lime">
+              <div class="m-label">Volume V(x)</div>
+              <div class="m-val">${fmt(vol, 2)}</div>
+              <div class="m-sub">Max = 128 at x = 2</div>
+            </div>
+            <div class="metric-box accent">
+              <div class="m-label">Derivative V'(x)</div>
+              <div class="m-val">${fmt(dvol, 2)}</div>
+              <div class="m-sub">${Math.abs(dvol) < 1.0 ? "At peak! V'(2) = 0" : dvol > 0 ? "V increasing" : "V decreasing"}</div>
+            </div>
+          `;
+        }
+
+        /* =========================================================
+           TAB 3: RIEMANN SUMS & DEFINITE INTEGRAL (FTC)
+           ========================================================= */
+        const t3Functions = [
+          {
+            id: "x2",
+            label: "x²",
+            f: (x) => x * x,
+            F: (x) => (x * x * x) / 3,
+            FText: "F(x) = x³ / 3",
+            yRange: [-1.0, 9.5]
+          },
+          {
+            id: "para",
+            label: "4 − x²",
+            f: (x) => 4 - x * x,
+            F: (x) => 4 * x - (x * x * x) / 3,
+            FText: "F(x) = 4x − x³ / 3",
+            yRange: [-5.5, 4.8]
+          },
+          {
+            id: "sinshift",
+            label: "sin(x) + 1.5",
+            f: (x) => Math.sin(x) + 1.5,
+            F: (x) => -Math.cos(x) + 1.5 * x,
+            FText: "F(x) = −cos(x) + 1.5x",
+            yRange: [-0.5, 3.2]
+          },
+          {
+            id: "lin",
+            label: "0.5x + 1",
+            f: (x) => 0.5 * x + 1,
+            F: (x) => 0.25 * x * x + x,
+            FText: "F(x) = 0.25x² + x",
+            yRange: [-1.0, 3.2]
+          }
+        ];
+
+        const t3State = {
+          fnId: "x2",
+          a: 0.0,
+          b: 2.0,
+          method: "left",
+          n: 6
+        };
+
+        const t3FnPills = document.getElementById("t3-fn-pills");
+        t3Functions.forEach((fnObj) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill-btn" + (fnObj.id === t3State.fnId ? " active" : "");
+          b.textContent = fnObj.label;
+          b.addEventListener("click", () => {
+            t3State.fnId = fnObj.id;
+            t3FnPills.querySelectorAll(".pill-btn").forEach((p) => p.classList.toggle("active", p === b));
+            renderTab3();
+          });
+          t3FnPills.appendChild(b);
+        });
+
+        document.querySelectorAll("#t3-method-pills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            t3State.method = btn.getAttribute("data-method");
+            document.querySelectorAll("#t3-method-pills .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            renderTab3();
+          });
+        });
+
+        const t3ASlider = document.getElementById("t3-a");
+        const t3BSlider = document.getElementById("t3-b");
+        const t3NSlider = document.getElementById("t3-n");
+
+        t3ASlider.addEventListener("input", () => {
+          let a = parseFloat(t3ASlider.value);
+          if (a >= t3State.b) {
+            t3State.b = Math.min(3.0, a + 0.5);
+            t3BSlider.value = String(t3State.b);
+            if (a >= t3State.b) {
+              a = t3State.b - 0.5;
+              t3ASlider.value = String(a);
+            }
+          }
+          t3State.a = a;
+          renderTab3();
+        });
+
+        t3BSlider.addEventListener("input", () => {
+          let b = parseFloat(t3BSlider.value);
+          if (b <= t3State.a) {
+            t3State.a = Math.max(-2.0, b - 0.5);
+            t3ASlider.value = String(t3State.a);
+            if (b <= t3State.a) {
+              b = t3State.a + 0.5;
+              t3BSlider.value = String(b);
+            }
+          }
+          t3State.b = b;
+          renderTab3();
+        });
+
+        t3NSlider.addEventListener("input", () => {
+          t3State.n = parseInt(t3NSlider.value, 10);
+          renderTab3();
+        });
+
+        function renderTab3() {
+          const fnObj = t3Functions.find((f) => f.id === t3State.fnId);
+          const { a, b, method, n } = t3State;
+          const dx = (b - a) / n;
+
+          document.getElementById("t3-a-val").textContent = fmt(a, 1);
+          document.getElementById("t3-b-val").textContent = fmt(b, 1);
+          document.getElementById("t3-n-val").textContent = String(n);
+
+          const svg = document.getElementById("t3-svg");
+          const pad = { top: 28, right: 28, bottom: 44, left: 60 };
+          const frame = createPlotFrame(svg, 680, 390, pad, [-2.5, 3.5], fnObj.yRange, {
+            xLabel: "x",
+            yLabel: "f(x)"
+          });
+
+          // Exact shaded region under curve on [a, b]
+          const areaPts = [`M${frame.toPxX(a).toFixed(2)},${frame.toPxY(0).toFixed(2)}`];
+          for (let i = 0; i <= 100; i++) {
+            const x = a + (i / 100) * (b - a);
+            areaPts.push(`L${frame.toPxX(x).toFixed(2)},${frame.toPxY(fnObj.f(x)).toFixed(2)}`);
+          }
+          areaPts.push(`L${frame.toPxX(b).toFixed(2)},${frame.toPxY(0).toFixed(2)} Z`);
+          frame.content.appendChild(
+            el("path", { d: areaPts.join(" "), fill: "rgba(178, 245, 34, 0.25)", stroke: "none" })
+          );
+
+          // Riemann rectangles
+          let riemannSum = 0;
+          const zeroY = frame.toPxY(0);
+          for (let i = 0; i < n; i++) {
+            const xLeft = a + i * dx;
+            const xRight = xLeft + dx;
+            const xSample = method === "left" ? xLeft : method === "right" ? xRight : (xLeft + xRight) / 2;
+            const h = fnObj.f(xSample);
+            riemannSum += h * dx;
+
+            const pxL = frame.toPxX(xLeft);
+            const pxR = frame.toPxX(xRight);
+            const pyH = frame.toPxY(h);
+            const topY = Math.min(zeroY, pyH);
+            const rectH = Math.abs(pyH - zeroY);
+
+            frame.content.appendChild(
+              el("rect", {
+                x: pxL,
+                y: topY,
+                width: Math.max(0.8, pxR - pxL),
+                height: rectH,
+                fill: h >= 0 ? "rgba(33, 70, 224, 0.24)" : "rgba(217, 119, 6, 0.28)",
+                stroke: h >= 0 ? "#2146e0" : "#b45309",
+                "stroke-width": n > 35 ? 0.7 : 1.3
+              })
+            );
+          }
+
+          // Curve on top
+          buildCurvePaths(fnObj.f, -2.5, 3.5, 220, frame.toPxX, frame.toPxY).forEach((d) => {
+            frame.content.appendChild(el("path", { d, fill: "none", stroke: "#090d18", "stroke-width": 2.6 }));
+          });
+
+          const exactVal = fnObj.F(b) - fnObj.F(a);
+          const errorVal = Math.abs(riemannSum - exactVal);
+
+          document.getElementById("t3-ftc-box").innerHTML = `
+            <strong>FTC Part 2 Antiderivative:</strong> <span class="mono-inline">${fnObj.FText}</span><br />
+            Exact signed area = <strong>F(${fmt(b, 1)}) − F(${fmt(a, 1)})</strong> = ${fmt(fnObj.F(b), 4)} − (${fmt(fnObj.F(a), 4)}) = <strong>${fmt(exactVal, 4)}</strong><br />
+            Subinterval width Δx = (${fmt(b, 1)} − ${fmt(a, 1)}) / ${n} = <strong>${fmt(dx, 4)}</strong>
+          `;
+
+          const methodLabel = method === "left" ? "Left Lₙ" : method === "right" ? "Right Rₙ" : "Midpoint Mₙ";
+          document.getElementById("t3-metrics").innerHTML = `
+            <div class="metric-box accent">
+              <div class="m-label">Riemann Sum (${methodLabel}, n=${n})</div>
+              <div class="m-val">${fmt(riemannSum, 4)}</div>
+              <div class="m-sub">Sum of ${n} signed rectangles</div>
+            </div>
+            <div class="metric-box lime">
+              <div class="m-label">Exact FTC Integral</div>
+              <div class="m-val">${fmt(exactVal, 4)}</div>
+              <div class="m-sub">${fnObj.FText}</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-label">Approximation Error</div>
+              <div class="m-val">${fmt(errorVal, 4)}</div>
+              <div class="m-sub">|Estimate − Exact|</div>
+            </div>
+          `;
+        }
+
+        /* =========================================================
+           TAB 4: CALCULUS CHALLENGE (8 QUESTIONS)
+           ========================================================= */
+        const questions = [
+          {
+            title: "1. Reading a Removable Hole Limit",
+            prompt: "Use the graph below of f(x) = (x² − 1)/(x − 1) with a hole at (1, 2) and a solid point redefined at (1, 4). What is lim(x → 1) f(x)?",
+            drawSvg: (svg) => {
+              const pad = { top: 24, right: 24, bottom: 40, left: 56 };
+              const f = createPlotFrame(svg, 480, 250, pad, [-1, 3], [0, 5], { xStep: 1, yStep: 1, xLabel: "x", yLabel: "f(x)" });
+              f.content.appendChild(el("line", { x1: f.toPxX(-1), y1: f.toPxY(0), x2: f.toPxX(3), y2: f.toPxY(4), stroke: "#090d18", "stroke-width": 2.5 }));
+              f.content.appendChild(el("circle", { cx: f.toPxX(1), cy: f.toPxY(2), r: 5.5, fill: "#fff", stroke: "#b91c1c", "stroke-width": 2.5 }));
+              f.content.appendChild(el("circle", { cx: f.toPxX(1), cy: f.toPxY(4), r: 5, fill: "#2146e0" }));
+            },
+            choices: ["4 (the solid dot at x = 1)", "2 (the height approached from both sides)", "Does not exist because of the hole", "0"],
+            correct: 1,
+            hint: "A limit asks what height the curve approaches as x gets close to 1 from both sides—not where the isolated dot sits.",
+            explain: "From both left and right, f(x) approaches y = 2. The isolated point (1, 4) breaks continuity, yet lim(x → 1) f(x) = 2."
+          },
+          {
+            title: "2. Jump Discontinuity & One-Sided Limits",
+            prompt: "The piecewise graph jumps from y = 1 (left of x = 2) to y = 3 (right of x = 2). Which statement is true?",
+            drawSvg: (svg) => {
+              const pad = { top: 24, right: 24, bottom: 40, left: 56 };
+              const f = createPlotFrame(svg, 480, 250, pad, [0, 4], [0, 4.5], { xStep: 1, yStep: 1, xLabel: "x", yLabel: "g(x)" });
+              f.content.appendChild(el("line", { x1: f.toPxX(0), y1: f.toPxY(1), x2: f.toPxX(2), y2: f.toPxY(1), stroke: "#090d18", "stroke-width": 2.5 }));
+              f.content.appendChild(el("line", { x1: f.toPxX(2), y1: f.toPxY(3), x2: f.toPxX(4), y2: f.toPxY(3), stroke: "#090d18", "stroke-width": 2.5 }));
+              f.content.appendChild(el("circle", { cx: f.toPxX(2), cy: f.toPxY(1), r: 5, fill: "#2146e0" }));
+              f.content.appendChild(el("circle", { cx: f.toPxX(2), cy: f.toPxY(3), r: 5, fill: "#fff", stroke: "#b91c1c", "stroke-width": 2.3 }));
+            },
+            choices: ["lim(x → 2) g(x) = 2", "lim(x → 2⁻) g(x) = 3 and lim(x → 2) g(x) = 3", "lim(x → 2⁻) g(x) = 1, lim(x → 2⁺) g(x) = 3, so lim(x → 2) g(x) DNE", "g is continuous at x = 2"],
+            correct: 2,
+            hint: "Compare the height from x < 2 against the height from x > 2.",
+            explain: "Because the left-hand limit (1) and right-hand limit (3) disagree, the two-sided limit at x = 2 does not exist (jump discontinuity)."
+          },
+          {
+            title: "3. Secant Slope vs. Tangent Slope",
+            prompt: "For f(x) = x², what is the secant slope on [1, 3] compared to the tangent slope f'(1)?",
+            drawSvg: (svg) => {
+              const pad = { top: 24, right: 24, bottom: 40, left: 56 };
+              const f = createPlotFrame(svg, 480, 250, pad, [0, 3.5], [0, 10], { xStep: 1, yStep: 2, xLabel: "x", yLabel: "x²" });
+              buildCurvePaths((x) => x * x, 0, 3.5, 100, f.toPxX, f.toPxY).forEach((d) => {
+                f.content.appendChild(el("path", { d, fill: "none", stroke: "#090d18", "stroke-width": 2.5 }));
+              });
+              f.content.appendChild(el("line", { x1: f.toPxX(1), y1: f.toPxY(1), x2: f.toPxX(3), y2: f.toPxY(9), stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+              f.content.appendChild(el("line", { x1: f.toPxX(0.2), y1: f.toPxY(1 + 2 * (0.2 - 1)), x2: f.toPxX(2.4), y2: f.toPxY(1 + 2 * (2.4 - 1)), stroke: "#2146e0", "stroke-width": 2.2 }));
+              f.content.appendChild(el("circle", { cx: f.toPxX(1), cy: f.toPxY(1), r: 5, fill: "#2146e0" }));
+              f.content.appendChild(el("circle", { cx: f.toPxX(3), cy: f.toPxY(9), r: 5, fill: "#d97706" }));
+            },
+            choices: ["Secant = 4, Tangent f'(1) = 2", "Secant = 2, Tangent f'(1) = 4", "Both equal 4", "Secant = 8, Tangent f'(1) = 2"],
+            correct: 0,
+            hint: "Secant slope is (f(3) − f(1)) / (3 − 1). Tangent slope uses f'(x) = 2x at x = 1.",
+            explain: "Secant slope = (9 − 1)/(3 − 1) = 8/2 = 4. Using f'(x) = 2x, the tangent slope at x = 1 is f'(1) = 2(1) = 2."
+          },
+          {
+            title: "4. Power & Trig Derivative Rules",
+            prompt: "Find the derivative of f(x) = 4x³ − cos(x) + 7.",
+            choices: ["12x² + sin(x)", "12x² − sin(x)", "12x² + sin(x) + 7", "4x² + sin(x)"],
+            correct: 0,
+            hint: "Remember d/dx[cos x] = −sin x, so subtracting cos x gives −(−sin x), and constants differentiate to 0.",
+            explain: "d/dx[4x³] = 12x², d/dx[−cos x] = +sin x, and d/dx[7] = 0, giving 12x² + sin(x)."
+          },
+          {
+            title: "5. Chain Rule Practice",
+            prompt: "Differentiate y = e^(3x) + (2x + 1)⁴.",
+            choices: ["e^(3x) + 4(2x + 1)³", "3e^(3x) + 4(2x + 1)³", "3e^(3x) + 8(2x + 1)³", "3xe^(3x−1) + 8(2x + 1)³"],
+            correct: 2,
+            hint: "Apply the Chain Rule to BOTH terms: multiply by the derivative of 3x (which is 3) and the derivative of 2x + 1 (which is 2).",
+            explain: "d/dx[e^(3x)] = 3e^(3x) and d/dx[(2x+1)⁴] = 4(2x+1)³ · 2 = 8(2x+1)³."
+          },
+          {
+            title: "6. Extrema & Sign of f'(x)",
+            prompt: "Based on the graph of the derivative f'(x) shown below, what happens to the original curve f(x) at x = 2?",
+            drawSvg: (svg) => {
+              const pad = { top: 24, right: 24, bottom: 40, left: 56 };
+              const f = createPlotFrame(svg, 480, 250, pad, [-0.5, 4.5], [-3, 3], { xStep: 1, yStep: 1, xLabel: "x", yLabel: "f'(x)" });
+              f.content.appendChild(el("line", { x1: f.toPxX(0), y1: f.toPxY(2), x2: f.toPxX(4), y2: f.toPxY(-2), stroke: "#2146e0", "stroke-width": 2.8 }));
+              f.content.appendChild(el("circle", { cx: f.toPxX(2), cy: f.toPxY(0), r: 5.5, fill: "#b2f522", stroke: "#090d18", "stroke-width": 1.8 }));
+            },
+            choices: [
+              "f has a local minimum at x = 2",
+              "f has a local maximum at x = 2",
+              "f has an inflection point at x = 2",
+              "f is increasing on (2, 4)"
+            ],
+            correct: 1,
+            hint: "Notice carefully: this graph shows f'(x), not f(x)! Check the sign of f'(x) to the left and right of x = 2.",
+            explain: "Left of x = 2, f'(x) > 0 (so f rises); right of x = 2, f'(x) < 0 (so f falls). Rising then falling makes x = 2 a local maximum!"
+          },
+          {
+            title: "7. Riemann Sum Estimate",
+            prompt: "Use a Left Riemann sum with n = 3 equal subintervals (L₃) to approximate ∫₀³ (x² + 1) dx.",
+            choices: ["8", "12", "17", "10"],
+            correct: 0,
+            hint: "Δx = (3 − 0)/3 = 1, and left endpoints are x = 0, 1, 2.",
+            explain: "Heights at x = 0, 1, 2 are 1, 2, 5. Thus L₃ = 1 · (1 + 2 + 5) = 8."
+          },
+          {
+            title: "8. Fundamental Theorem of Calculus (FTC)",
+            prompt: "Evaluate ∫₁³ (3x² − 2) dx using FTC Part 2.",
+            choices: ["22", "26", "24", "18"],
+            correct: 0,
+            hint: "Find an antiderivative F(x) of 3x² − 2, then compute F(3) − F(1).",
+            explain: "An antiderivative is F(x) = x³ − 2x. Then F(3) − F(1) = (27 − 6) − (1 − 2) = 21 − (−1) = 22."
+          }
+        ];
+
+        const t4State = {
+          current: 0,
+          selected: Array(questions.length).fill(null),
+          checked: Array(questions.length).fill(false),
+          hintOpen: Array(questions.length).fill(false)
+        };
+
+        function renderTab4() {
+          const score = questions.reduce((acc, q, idx) => acc + (t4State.checked[idx] && t4State.selected[idx] === q.correct ? 1 : 0), 0);
+          document.getElementById("t4-score").textContent = `Score: ${score} / ${questions.length}`;
+
+          const nav = document.getElementById("t4-nav-pills");
+          nav.innerHTML = "";
+          questions.forEach((q, idx) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "pill-btn" + (idx === t4State.current ? " active" : "");
+            const mark = t4State.checked[idx] ? (t4State.selected[idx] === q.correct ? " ✓" : " ✗") : "";
+            b.textContent = `Q${idx + 1}${mark}`;
+            b.addEventListener("click", () => {
+              t4State.current = idx;
+              renderTab4();
+            });
+            nav.appendChild(b);
+          });
+
+          const q = questions[t4State.current];
+          const idx = t4State.current;
+          const body = document.getElementById("t4-body");
+          body.innerHTML = "";
+
+          const title = document.createElement("h3");
+          title.className = "section-title";
+          title.textContent = q.title;
+          body.appendChild(title);
+
+          const prompt = document.createElement("p");
+          prompt.className = "q-prompt";
+          prompt.textContent = q.prompt;
+          body.appendChild(prompt);
+
+          if (q.drawSvg) {
+            const stage = document.createElement("div");
+            stage.className = "svg-stage";
+            const svg = el("svg", { viewBox: "0 0 480 250", style: "max-width: 520px" });
+            q.drawSvg(svg);
+            stage.appendChild(svg);
+            body.appendChild(stage);
+          }
+
+          const choicesDiv = document.createElement("div");
+          choicesDiv.className = "choices-list";
+          q.choices.forEach((cText, cIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.textContent = cText;
+            if (t4State.checked[idx]) {
+              btn.disabled = true;
+              if (cIdx === q.correct) btn.classList.add("correct");
+              else if (cIdx === t4State.selected[idx]) btn.classList.add("wrong");
+            } else if (cIdx === t4State.selected[idx]) {
+              btn.classList.add("selected");
+            }
+            btn.addEventListener("click", () => {
+              t4State.selected[idx] = cIdx;
+              renderTab4();
+            });
+            choicesDiv.appendChild(btn);
+          });
+          body.appendChild(choicesDiv);
+
+          const btnRow = document.createElement("div");
+          btnRow.className = "pill-row";
+
+          const checkBtn = document.createElement("button");
+          checkBtn.type = "button";
+          checkBtn.className = "action-btn";
+          checkBtn.textContent = t4State.checked[idx] ? "Checked" : "Check Answer";
+          checkBtn.disabled = t4State.checked[idx] || t4State.selected[idx] === null;
+          checkBtn.addEventListener("click", () => {
+            t4State.checked[idx] = true;
+            renderTab4();
+          });
+          btnRow.appendChild(checkBtn);
+
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "action-btn secondary";
+          hintBtn.textContent = t4State.hintOpen[idx] ? "Hide Hint" : "Show Hint";
+          hintBtn.addEventListener("click", () => {
+            t4State.hintOpen[idx] = !t4State.hintOpen[idx];
+            renderTab4();
+          });
+          btnRow.appendChild(hintBtn);
+
+          if (idx < questions.length - 1) {
+            const nextBtn = document.createElement("button");
+            nextBtn.type = "button";
+            nextBtn.className = "action-btn secondary";
+            nextBtn.textContent = "Next Question →";
+            nextBtn.addEventListener("click", () => {
+              t4State.current = idx + 1;
+              renderTab4();
+            });
+            btnRow.appendChild(nextBtn);
+          }
+
+          body.appendChild(btnRow);
+
+          if (t4State.hintOpen[idx]) {
+            const hBox = document.createElement("div");
+            hBox.className = "note-box warn";
+            hBox.innerHTML = `<strong>Hint:</strong> ${q.hint}`;
+            body.appendChild(hBox);
+          }
+
+          if (t4State.checked[idx]) {
+            const isRight = t4State.selected[idx] === q.correct;
+            const eBox = document.createElement("div");
+            eBox.className = "note-box " + (isRight ? "good" : "bad");
+            eBox.innerHTML = `<strong>${isRight ? "Correct!" : "Not quite."}</strong> ${q.explain}`;
+            body.appendChild(eBox);
+          }
+        }
+
+        document.getElementById("t4-reset").addEventListener("click", () => {
+          t4State.current = 0;
+          t4State.selected = Array(questions.length).fill(null);
+          t4State.checked = Array(questions.length).fill(false);
+          t4State.hintOpen = Array(questions.length).fill(false);
+          renderTab4();
+        });
+
+        /* =========================================================
+           INITIAL RENDER
+           ========================================================= */
+        renderTab1();
+        renderTab2Stack();
+        renderTab3();
+        renderTab4();
+      })();
+    </script>
+  </body>
+</html>

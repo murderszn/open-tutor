@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>World History Interactive Atlas • OpenTutor</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-alt: #f8fafd;
+        --ink: #090d18;
+        --muted: #4b5563;
+        --border: #dbe2ee;
+        --cobalt: #2146e0;
+        --cobalt-dark: #1734b3;
+        --cobalt-soft: #eef2ff;
+        --lime: #b2f522;
+        --lime-soft: #f2fce0;
+        --good: #15803d;
+        --good-soft: #ecfdf5;
+        --bad: #b91c1c;
+        --bad-soft: #fef2f2;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+        --ocean: #eaf1fb;
+        --land: #f6f3e8;
+        --land-stroke: #cbd5e1;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --radius: 14px;
+        --shadow: 0 8px 24px rgba(9, 13, 24, 0.06), 0 1px 2px rgba(9, 13, 24, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app-shell {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 24px 18px 64px;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        border: 1px solid #c7d2fe;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+      }
+
+      .eyebrow-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime);
+        border: 1px solid var(--ink);
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(24px, 3vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        font-weight: 800;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        max-width: 680px;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .back-link:hover {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+        transform: translateY(-1px);
+      }
+
+      /* Tabs */
+      .tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(9, 13, 24, 0.04);
+      }
+
+      .tab-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .tab-btn:hover {
+        color: var(--ink);
+        background: var(--surface-alt);
+      }
+
+      .tab-btn.active,
+      .tab-btn.active:hover {
+        background: var(--cobalt);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(33, 70, 224, 0.25);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* Cards & Layout */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-bottom: 18px;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .atlas-grid {
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      @media (max-width: 920px) {
+        .atlas-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Filter & Traveler Controls */
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .filter-btn,
+      .route-btn,
+      .era-node-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+
+      .filter-btn:hover,
+      .route-btn:hover,
+      .era-node-btn:hover {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+        color: var(--ink);
+      }
+
+      .filter-btn.active,
+      .filter-btn.active:hover,
+      .route-btn.active,
+      .route-btn.active:hover,
+      .era-node-btn.active,
+      .era-node-btn.active:hover {
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
+      }
+
+      .traveler-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 580px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .traveler-item {
+        appearance: none;
+        width: 100%;
+        text-align: left;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        border-radius: 11px;
+        padding: 10px 12px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+        font-family: var(--sans);
+      }
+
+      .traveler-item:hover {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .traveler-item.active,
+      .traveler-item.active:hover {
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(33, 70, 224, 0.2);
+      }
+
+      .traveler-item .t-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 14px;
+      }
+
+      .traveler-item .t-years {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: rgba(9, 13, 24, 0.08);
+      }
+
+      .traveler-item.active .t-years {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+      }
+
+      .traveler-item .t-meta {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      .traveler-item.active .t-meta {
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      /* Map Box */
+      .map-wrap {
+        position: relative;
+        background: var(--ocean);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+
+      .map-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .map-caption {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        background: var(--surface-alt);
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .legend-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .legend-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-weight: 600;
+      }
+
+      .legend-swatch {
+        width: 12px;
+        height: 4px;
+        border-radius: 2px;
+      }
+
+      /* Detail Cards */
+      .detail-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .detail-title {
+        margin: 0;
+        font-size: clamp(20px, 2.4vw, 25px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+      }
+
+      .badge.cobalt {
+        background: var(--cobalt-soft);
+        border-color: #c7d2fe;
+        color: var(--cobalt);
+      }
+
+      .badge.lime {
+        background: var(--lime-soft);
+        border-color: #a3e635;
+        color: var(--ink);
+      }
+
+      .facts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      @media (max-width: 680px) {
+        .facts-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .fact-box {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 12px 14px;
+      }
+
+      .fact-box.perspective {
+        grid-column: 1 / -1;
+        background: var(--lime-soft);
+        border-color: #bef264;
+      }
+
+      .fact-label {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--cobalt);
+        margin-bottom: 4px;
+      }
+
+      .fact-box.perspective .fact-label {
+        color: #365314;
+      }
+
+      .fact-body {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--ink);
+      }
+
+      /* Timeline Tab */
+      .timeline-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      @media (max-width: 820px) {
+        .timeline-bar {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 500px) {
+        .timeline-bar {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .era-card-btn {
+        appearance: none;
+        text-align: left;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        border-radius: 12px;
+        padding: 12px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+        font-family: var(--sans);
+        position: relative;
+      }
+
+      .era-card-btn:hover {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+        transform: translateY(-1px);
+      }
+
+      .era-card-btn.active,
+      .era-card-btn.active:hover {
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(33, 70, 224, 0.24);
+      }
+
+      .era-span {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--cobalt);
+        margin-bottom: 4px;
+      }
+
+      .era-card-btn.active .era-span {
+        color: var(--lime);
+      }
+
+      .era-name {
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .era-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .era-card-btn.active .era-sub {
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      .era-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      .btn-secondary,
+      .btn-primary {
+        appearance: none;
+        font-family: var(--sans);
+        font-size: 13.5px;
+        font-weight: 700;
+        padding: 9px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+
+      .btn-secondary {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+      }
+
+      .btn-primary {
+        border: 1px solid var(--cobalt);
+        background: var(--cobalt);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--cobalt-dark);
+        border-color: var(--cobalt-dark);
+      }
+
+      .btn-secondary:disabled,
+      .btn-primary:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      /* Quiz Tab */
+      .quiz-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .stats-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .stat-pill {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .stat-pill span {
+        font-family: var(--mono);
+        color: var(--cobalt);
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 8px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--cobalt), #4f72ff);
+        transition: width 0.25s ease;
+      }
+
+      .quiz-prompt {
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.4;
+        margin: 0 0 14px;
+      }
+
+      .options-list {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .opt-btn {
+        appearance: none;
+        width: 100%;
+        text-align: left;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 14.5px;
+        font-weight: 600;
+        padding: 12px 15px;
+        border-radius: 11px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .opt-btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .opt-btn.correct,
+      .opt-btn.correct:hover {
+        background: var(--good-soft);
+        border-color: var(--good);
+        color: #14532d;
+      }
+
+      .opt-btn.wrong,
+      .opt-btn.wrong:hover {
+        background: var(--bad-soft);
+        border-color: var(--bad);
+        color: #7f1d1d;
+      }
+
+      .opt-letter {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 800;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .feedback-box {
+        border-radius: 11px;
+        padding: 13px 15px;
+        margin-top: 12px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        border: 1px solid var(--border);
+      }
+
+      .feedback-box.hint {
+        background: var(--amber-soft);
+        border-color: #fde68a;
+        color: #78350f;
+      }
+
+      .feedback-box.good {
+        background: var(--good-soft);
+        border-color: #86efac;
+        color: #14532d;
+      }
+
+      .feedback-box.bad {
+        background: var(--bad-soft);
+        border-color: #fca5a5;
+        color: #7f1d1d;
+      }
+
+      .quiz-footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .svg-route {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        cursor: pointer;
+        transition: opacity 0.18s ease, stroke-width 0.18s ease;
+      }
+
+      .svg-marker {
+        cursor: pointer;
+        transition: transform 0.15s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            World History • Grades 5–12 • Offline Interactive
+          </div>
+          <h1>World History Interactive Atlas</h1>
+          <p class="subtitle">
+            Trace ten historic journeys across Silk Road and ocean routes, explore the turning points from Julius Caesar's Rome to the Digital Era, and test mastery by grade route.
+          </p>
+        </div>
+        <a class="back-link" href="../../README.md">← Back to Unit Overview</a>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Atlas sections">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="atlas">
+          1. Explorer Routes Atlas
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="timeline">
+          2. Empires to Modern Era Timeline
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz">
+          3. Mastery Quiz
+        </button>
+      </nav>
+
+      <!-- TAB 1: EXPLORER ROUTES ATLAS -->
+      <section class="tab-panel active" id="panel-atlas">
+        <div class="card">
+          <div class="section-title">Filter by region or route type</div>
+          <div class="filter-bar" id="region-filters">
+            <button class="filter-btn active" data-filter="all">All (10)</button>
+            <button class="filter-btn" data-filter="africa-india">Africa &amp; India</button>
+            <button class="filter-btn" data-filter="americas-atlantic">Americas &amp; Atlantic</button>
+            <button class="filter-btn" data-filter="pacific-global">Pacific &amp; Global</button>
+            <button class="filter-btn" data-filter="silk-road">Silk Road</button>
+          </div>
+
+          <div class="atlas-grid">
+            <div>
+              <div class="section-title">Select a traveler</div>
+              <div class="traveler-list" id="traveler-list"></div>
+            </div>
+
+            <div>
+              <div class="map-wrap">
+                <svg class="map-svg" id="world-map" viewBox="0 0 960 480" role="img" aria-label="Schematic world map showing historical traveler routes">
+                  <rect x="0" y="0" width="960" height="480" fill="#e6f0fc" />
+                  <!-- Subtle Graticule -->
+                  <g stroke="#d2e1f5" stroke-width="1" stroke-dasharray="3 4">
+                    <line x1="0" y1="120" x2="960" y2="120" />
+                    <line x1="0" y1="262" x2="960" y2="262" stroke="#bfd4f0" stroke-dasharray="6 4" />
+                    <line x1="0" y1="360" x2="960" y2="360" />
+                    <line x1="240" y1="0" x2="240" y2="480" />
+                    <line x1="480" y1="0" x2="480" y2="480" />
+                    <line x1="720" y1="0" x2="720" y2="480" />
+                  </g>
+                  <!-- Schematic Continents -->
+                  <g fill="#f7f4e9" stroke="#b9c6d8" stroke-width="1.4" stroke-linejoin="round">
+                    <!-- North America -->
+                    <path d="M 55 72 L 130 58 L 210 52 L 280 46 L 315 62 L 296 86 L 344 102 L 348 118 L 318 124 L 288 136 L 266 172 L 244 176 L 228 192 L 245 216 L 268 234 L 258 242 L 222 224 L 185 190 L 154 150 L 116 116 L 68 96 Z" />
+                    <!-- Greenland -->
+                    <path d="M 326 24 L 395 18 L 418 44 L 368 72 L 332 58 Z" />
+                    <!-- Caribbean Islands -->
+                    <path d="M 258 188 L 284 185 L 292 195 L 266 196 Z" />
+                    <circle cx="305" cy="197" r="4" />
+                    <!-- South America -->
+                    <path d="M 268 236 L 314 232 L 366 258 L 388 286 L 368 332 L 332 378 L 308 428 L 290 434 L 278 394 L 268 336 L 254 282 Z" />
+                    <!-- Europe -->
+                    <path d="M 454 138 L 454 114 L 478 106 L 470 84 L 494 56 L 542 46 L 570 68 L 566 102 L 548 128 L 520 132 L 502 142 L 478 144 Z" />
+                    <!-- Britain & Ireland -->
+                    <path d="M 464 88 L 478 86 L 480 104 L 466 104 Z" />
+                    <!-- Africa -->
+                    <path d="M 452 154 L 506 150 L 552 162 L 598 228 L 584 288 L 554 358 L 528 374 L 506 346 L 494 284 L 456 242 L 434 206 Z" />
+                    <!-- Madagascar -->
+                    <path d="M 596 312 L 608 310 L 602 346 L 590 344 Z" />
+                    <!-- Asia -->
+                    <path d="M 556 128 L 574 68 L 638 46 L 748 44 L 848 56 L 892 78 L 856 108 L 832 138 L 802 152 L 798 184 L 766 218 L 754 256 L 732 232 L 704 202 L 682 228 L 664 196 L 622 184 L 592 206 L 566 176 Z" />
+                    <!-- Japan & Philippines & Indonesia -->
+                    <path d="M 844 128 L 860 122 L 858 152 L 842 154 Z" />
+                    <path d="M 804 218 L 818 220 L 818 242 L 804 238 Z" />
+                    <path d="M 744 268 L 796 276 L 828 264 L 832 284 L 774 288 Z" />
+                    <!-- Australia -->
+                    <path d="M 776 318 L 856 308 L 892 346 L 872 394 L 808 392 L 772 362 Z" />
+                  </g>
+                  <!-- Ocean Labels -->
+                  <g fill="#7c98be" font-size="11" font-weight="700" letter-spacing="1.8" font-family="system-ui, sans-serif">
+                    <text x="360" y="168">ATLANTIC</text>
+                    <text x="366" y="182">OCEAN</text>
+                    <text x="635" y="308">INDIAN OCEAN</text>
+                    <text x="90" y="290">PACIFIC OCEAN</text>
+                    <text x="860" y="232">PACIFIC</text>
+                  </g>
+                  <!-- Dynamic Routes & Markers Layer -->
+                  <g id="map-routes-layer"></g>
+                  <g id="map-markers-layer"></g>
+                </svg>
+                <div class="map-caption">
+                  <div class="legend-items">
+                    <span class="legend-chip"><span class="legend-swatch" style="background:#2146e0"></span>Selected Route</span>
+                    <span class="legend-chip"><span class="legend-swatch" style="background:#b2f522; border:1px solid #090d18"></span>Destination / Turning Point</span>
+                    <span class="legend-chip"><span class="legend-swatch" style="background:#94a3b8"></span>Other Visible Routes</span>
+                  </div>
+                  <span>Click any route or marker on the map</span>
+                </div>
+              </div>
+
+              <div class="card" id="traveler-detail" style="margin-bottom:0"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EMPIRES TO MODERN ERA TIMELINE -->
+      <section class="tab-panel" id="panel-timeline">
+        <div class="card">
+          <div class="section-title">Chronological Era Navigator (49 BCE – Present)</div>
+          <div class="timeline-bar" id="timeline-bar"></div>
+          <div id="era-detail"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MASTERY QUIZ -->
+      <section class="tab-panel" id="panel-quiz">
+        <div class="card">
+          <div class="quiz-controls">
+            <div>
+              <div class="section-title" style="margin-bottom:8px">Choose Your Grade Route</div>
+              <div class="filter-bar" id="quiz-route-buttons" style="margin-bottom:0">
+                <button class="route-btn active" data-route="explore">Grades 5–6: Explore</button>
+                <button class="route-btn" data-route="explain">Grades 7–8: Explain</button>
+                <button class="route-btn" data-route="apply">Grades 9–12: Apply</button>
+              </div>
+            </div>
+            <div class="stats-row">
+              <div class="stat-pill">Score: <span id="quiz-score">0 / 0</span></div>
+              <div class="stat-pill">Streak: <span id="quiz-streak">0</span></div>
+              <div class="stat-pill">Best: <span id="quiz-best">0</span></div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="quiz-progress" style="width:0%"></div>
+          </div>
+
+          <div id="quiz-stage"></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        const TRAVELERS = [
+          {
+            id: "marco-polo",
+            name: "Marco Polo",
+            years: "1271–1295",
+            region: "silk-road",
+            regions: ["silk-road"],
+            regionLabel: "Silk Road (Overland & Sea Return)",
+            sponsor: "Venetian family merchants; served Kublai Khan (Yuan Empire)",
+            sailed: "Traveled overland from Venice across Anatolia, Persia, Central Asia, and the Gobi Desert to Khanbaliq (Beijing), then returned largely by sea via Southeast Asia and the Indian Ocean.",
+            discovered: "Detailed Asian cities (such as Hangzhou), paper money, coal fuel, postal relays (yam), spices, and silk networks across Kublai Khan's empire.",
+            molded: "His book Il Milione (The Travels of Marco Polo) popularized stories of Asian wealth across Europe, inspiring monarchs and navigators two centuries later to seek direct sea routes to Asia.",
+            perspective: "Marco Polo arrived in a long-established, sophisticated Chinese and Mongol world rather than 'discovering' it; Persian, Arab, and Chinese travelers had navigated Eurasian networks for centuries.",
+            color: "#b45309",
+            paths: ["M 512 118 Q 585 152 636 144 T 789 134", "M 795 182 Q 770 258 682 232 T 580 170 L 512 118"],
+            start: { x: 512, y: 118, label: "Venice" },
+            end: { x: 789, y: 134, label: "Khanbaliq (Beijing)" }
+          },
+          {
+            id: "dias",
+            name: "Bartolomeu Dias",
+            years: "1488",
+            region: "africa-india",
+            regions: ["africa-india"],
+            regionLabel: "Africa & India",
+            sponsor: "Kingdom of Portugal (King John II)",
+            sailed: "Sailed south from Lisbon along West Africa's coast, weathered storms around Africa's southern tip, and entered the Indian Ocean before his crew pressed to return.",
+            discovered: "Rounded the Cape of Good Hope (1488), proving to Europeans that the Atlantic and Indian oceans connect by sea.",
+            molded: "Unlocked the oceanic highway around Africa that Vasco da Gama used nine years later to establish Portugal's direct spice trade with India.",
+            perspective: "Khoikhoi communities lived along southern Africa's coast before Dias arrived, and Swahili-Arab navigators already sailed the Indian Ocean monsoon networks.",
+            color: "#0f766e",
+            paths: ["M 456 140 Q 436 225 488 308 T 529 372 L 552 362"],
+            start: { x: 456, y: 140, label: "Lisbon" },
+            end: { x: 529, y: 372, label: "Cape of Good Hope" }
+          },
+          {
+            id: "columbus",
+            name: "Christopher Columbus",
+            years: "1492",
+            region: "americas-atlantic",
+            regions: ["americas-atlantic"],
+            regionLabel: "Americas & Atlantic",
+            sponsor: "Crown of Spain (Ferdinand & Isabella)",
+            sailed: "Sailed west from southern Spain via the Canary Islands across the Atlantic Ocean seeking a shorter westward route to Japan, China, and the Indies.",
+            discovered: "Reached islands in the Caribbean (Bahamas, Cuba, Hispaniola); never reached Asia, though he initiated sustained contact between Afro-Eurasia and the Americas.",
+            molded: "Launched the Columbian Exchange of crops, animals, and diseases, while triggering Spanish conquest, forced labor, and transatlantic colonization.",
+            perspective: "Taíno and Carib nations already lived across the Caribbean with thriving farms and towns; European contact brought violence, dispossession, and catastrophic smallpox outbreaks.",
+            color: "#2146e0",
+            paths: ["M 464 146 Q 380 184 280 188 L 296 196"],
+            start: { x: 464, y: 146, label: "Palos, Spain" },
+            end: { x: 280, y: 188, label: "Caribbean (Bahamas)" }
+          },
+          {
+            id: "cabot",
+            name: "John Cabot (Giovanni Caboto)",
+            years: "1497",
+            region: "americas-atlantic",
+            regions: ["americas-atlantic"],
+            regionLabel: "Americas & Atlantic",
+            sponsor: "Kingdom of England (King Henry VII)",
+            sailed: "Sailed west from Bristol across the stormy North Atlantic seeking a northern sea route to Asia.",
+            discovered: "Reached the coast of Newfoundland (present-day Canada) and reported rich cod fishing grounds rather than Asian spice ports.",
+            molded: "Provided England's foundational territorial claim in North America and drew European fishing fleets to the Grand Banks.",
+            perspective: "Beothuk, Mi'kmaq, and Innu peoples already inhabited Newfoundland and Labrador; England's claim ignored Indigenous sovereignty and later disrupted coastal lifeways.",
+            color: "#7c3aed",
+            paths: ["M 472 99 Q 405 92 339 109"],
+            start: { x: 472, y: 99, label: "Bristol" },
+            end: { x: 339, y: 109, label: "Newfoundland" }
+          },
+          {
+            id: "da-gama",
+            name: "Vasco da Gama",
+            years: "1497–1499",
+            region: "africa-india",
+            regions: ["africa-india"],
+            regionLabel: "Africa & India",
+            sponsor: "Kingdom of Portugal",
+            sailed: "Swung wide into the South Atlantic, rounded the Cape of Good Hope, sailed north up the East African coast, and crossed the Indian Ocean with a local navigator.",
+            discovered: "Reached Calicut (Kozhikode) on India's Malabar Coast in 1498—the first all-sea European voyage directly from Western Europe to India.",
+            molded: "Enabled Portugal to build fortified trading posts across the Indian Ocean and bypass overland Ottoman and Venetian spice middlemen.",
+            perspective: "Calicut and Swahili Coast ports like Kilwa and Malindi were already cosmopolitan hubs of Muslim, Hindu, and Chinese-linked commerce; Portuguese cannon diplomacy violently disrupted peaceful monsoon trade.",
+            color: "#047857",
+            paths: ["M 456 140 Q 418 280 529 372 Q 590 320 587 272 Q 635 240 682 226"],
+            start: { x: 456, y: 140, label: "Lisbon" },
+            end: { x: 682, y: 226, label: "Calicut, India" }
+          },
+          {
+            id: "balboa",
+            name: "Vasco Núñez de Balboa",
+            years: "1513",
+            region: "pacific-global",
+            regions: ["pacific-global", "americas-atlantic"],
+            regionLabel: "Pacific & Global",
+            sponsor: "Spanish expedition from Darién (Panama)",
+            sailed: "Marched overland with Indigenous guides across the dense mountains and rainforests of the Isthmus of Panama.",
+            discovered: "Reached the eastern shore of the Pacific Ocean (which he called the 'South Sea') in 1513, proving another vast ocean lay west of the Americas.",
+            molded: "Confirmed that the Americas were a separate landmass from Asia and sparked Spanish expeditions down South America's Pacific coast and across the Pacific.",
+            perspective: "Indigenous peoples of Panama had crossed between the Caribbean and Pacific coasts for generations and guided Balboa's party; Spanish rule soon brought conflict and forced labor to the isthmus.",
+            color: "#d97706",
+            paths: ["M 294 198 L 270 230 L 266 238"],
+            start: { x: 294, y: 198, label: "Hispaniola / Darién" },
+            end: { x: 266, y: 238, label: "Pacific Shore (Panama)" }
+          },
+          {
+            id: "magellan",
+            name: "Ferdinand Magellan & Juan Sebastián Elcano",
+            years: "1519–1522",
+            region: "pacific-global",
+            regions: ["pacific-global"],
+            regionLabel: "Pacific & Global",
+            sponsor: "Crown of Spain (King Charles I)",
+            sailed: "Sailed southwest from Spain down South America, threaded the Strait of Magellan into the Pacific Ocean, crossed to the Philippines (where Magellan was killed at Mactan), and sailed via the Moluccas and Cape of Good Hope back to Spain under Elcano.",
+            discovered: "Navigated the Strait of Magellan, revealed the immense width of the Pacific Ocean, and completed the first recorded circumnavigation of Earth (1519–1522).",
+            molded: "Proved Earth's oceans form one interconnected global system, reshaping world cartography and opening trans-Pacific trade.",
+            perspective: "Pacific Islanders had mastered long-distance outrigger navigation for millennia; in the Philippines, ruler Lapulapu and Mactan warriors resisted Magellan's forced tribute, and Elcano relied on local pilots to survive the return.",
+            color: "#dc2626",
+            paths: [
+              "M 464 146 Q 355 280 293 431 L 245 385 Q 115 310 0 258",
+              "M 960 258 Q 885 244 811 229 L 819 260 Q 705 315 529 372 Q 420 270 464 146"
+            ],
+            start: { x: 464, y: 146, label: "Seville / Sanlúcar" },
+            end: { x: 811, y: 229, label: "Philippines & Global Loop" }
+          },
+          {
+            id: "cartier",
+            name: "Jacques Cartier",
+            years: "1534–1535",
+            region: "americas-atlantic",
+            regions: ["americas-atlantic"],
+            regionLabel: "Americas & Atlantic",
+            sponsor: "Kingdom of France (King Francis I)",
+            sailed: "Crossed the North Atlantic from Saint-Malo into the Gulf of St. Lawrence (1534) and sailed upriver along the St. Lawrence River to Stadacona and Hochelaga (1535).",
+            discovered: "Mapped the Gulf of St. Lawrence and St. Lawrence River corridor—not a passage to Asia, as sought.",
+            molded: "Established the basis for French territorial claims in Canada ('New France') and early French-Indigenous fur and diplomatic networks.",
+            perspective: "St. Lawrence Iroquoians (at Stadacona and Hochelaga) and Mi'kmaq peoples governed and farmed this valley; Cartier erected crosses and kidnapped Indigenous guides, showing that French 'claims' never meant local consent.",
+            color: "#0284c7",
+            paths: ["M 475 107 Q 392 98 334 114 L 291 112"],
+            start: { x: 475, y: 107, label: "Saint-Malo" },
+            end: { x: 291, y: 112, label: "St. Lawrence River" }
+          },
+          {
+            id: "de-soto",
+            name: "Hernando de Soto",
+            years: "~1539–1542",
+            region: "americas-atlantic",
+            regions: ["americas-atlantic"],
+            regionLabel: "Americas & Atlantic",
+            sponsor: "Spanish expedition (from Cuba)",
+            sailed: "Landed in Tampa Bay, Florida, and marched roughly 4,000 miles inland through the American Southeast seeking gold and empires.",
+            discovered: "Crossed the Mississippi River (1541) without finding gold empires; historians note 'about 1539–1542' because records vary slightly on the final months.",
+            molded: "Produced the earliest European written accounts of interior North America, while devastating Southeastern societies through violent raids and introduced diseases.",
+            perspective: "Populous Mississippian mound-building nations—including Coosa, Apalachee, and Chickasaw communities—defended their towns fiercely; epidemic disease and warfare permanently altered Southeastern political maps.",
+            color: "#be185d",
+            paths: ["M 272 186 L 260 173 Q 268 150 254 146 L 239 152 L 222 162"],
+            start: { x: 272, y: 186, label: "Cuba / Florida" },
+            end: { x: 239, y: 152, label: "Mississippi River (1541)" }
+          },
+          {
+            id: "hudson",
+            name: "Henry Hudson",
+            years: "1609–1611",
+            region: "americas-atlantic",
+            regions: ["americas-atlantic"],
+            regionLabel: "Americas & Atlantic",
+            sponsor: "Dutch East India Company (1609); English merchants (1610–11)",
+            sailed: "Sailed west in 1609 up the river now named for him (New York), and in 1610–1611 sailed into northern Canada's vast Arctic bay.",
+            discovered: "Explored the Hudson River (1609) and Hudson Bay (1610–1611) while searching for a Northeast or Northwest Passage to Asia; neither led to Asia.",
+            molded: "Prompted the Dutch New Netherland fur trade along the Hudson River and later English fur-trading claims around Hudson Bay.",
+            perspective: "Lenape, Mohican, Cree, and Inuit nations already inhabited and traded across these waters; Hudson's 1611 crew mutinied after an Arctic winter, casting him adrift.",
+            color: "#4338ca",
+            paths: ["M 493 96 Q 385 110 283 132", "M 474 92 Q 368 62 261 73"],
+            start: { x: 493, y: 96, label: "Amsterdam / London" },
+            end: { x: 261, y: 73, label: "Hudson River & Bay" }
+          }
+        ];
+
+        const ERAS = [
+          {
+            id: "rome",
+            span: "49 BCE – 476 CE",
+            title: "Roman Empire (Julius Caesar)",
+            short: "Republic → Empire, roads, law & fall of West",
+            overview: "Rome expanded around the Mediterranean as a republic, but deep wealth inequality and rival armies fractured its constitution. Julius Caesar crossed the Rubicon in 49 BCE, became dictator for life, reformed the calendar, and was assassinated in 44 BCE. His heir Augustus became Rome's first emperor (27 BCE), beginning the two-century Pax Romana.",
+            tools: "80,000+ km of paved roads, aqueducts, standardized Roman civil law, professional legions, and selective citizenship for provincial elites.",
+            turningPoints: "49 BCE Rubicon crossing • 44 BCE Ides of March • 27 BCE Augustus & Pax Romana • 395 CE East-West split • 476 CE Western Empire falls (Eastern/Byzantine endures to 1453).",
+            perspective: "While Roman engineering and law left lasting civic legacies, Rome's economy relied heavily on enslaved captives and military extraction, and provincial peoples often resisted conquest."
+          },
+          {
+            id: "mongols",
+            span: "1206 – 1368",
+            title: "Mongol Empire (Genghis Khan)",
+            short: "Steppe unification, Pax Mongolica & Marco Polo",
+            overview: "Temüjin united nomadic steppe tribes in 1206 as Genghis Khan, creating the largest contiguous land empire in history. Under his successors—including Kublai Khan in China—the Pax Mongolica connected East Asia, Persia, and Europe along the Silk Road, hosting travelers such as Marco Polo (1271–1295).",
+            tools: "Disciplined horse-archer cavalry, siege engineers, the yam horse-relay postal system, paiza safe-conduct passports, and religious tolerance.",
+            turningPoints: "1206 Genghis Khan unites steppe • 1271–1295 Marco Polo's journey • Kublai Khan's Yuan court • 1340s Black Death spreads along trade corridors.",
+            perspective: "Honest history balances fierce conquest destruction and civilian deaths against unprecedented Eurasian exchange of silk, paper money, compasses, gunpowder, and astronomy."
+          },
+          {
+            id: "maritime",
+            span: "1488 – 1611",
+            title: "Maritime Empires",
+            short: "9 ocean voyages, Columbian Exchange & contact",
+            overview: "Seeking sea routes to Asian spices and bypassing overland middlemen, European expeditions rounded Africa (Dias 1488, da Gama 1497–1499), crossed the Atlantic (Columbus 1492, Cabot 1497, Cartier 1534–1535, de Soto ~1539–1542, Hudson 1609–1611), reached the Pacific (Balboa 1513), and circled the globe (Magellan & Elcano 1519–1522).",
+            tools: "Caravels, magnetic compasses, astrolabes, portolan charts, naval cannon, and royal charters.",
+            turningPoints: "1488 Cape of Good Hope • 1492 Caribbean • 1498 Calicut, India • 1513 Panama/Pacific • 1519–1522 First circumnavigation • Columbian Exchange.",
+            perspective: "Every destination was already home to Indigenous nations or thriving Indian Ocean merchants. Old World diseases (smallpox), forced labor, and the transatlantic slave trade devastated millions alongside the global swap of crops and livestock."
+          },
+          {
+            id: "napoleon",
+            span: "1799 – 1815",
+            title: "Napoleon Bonaparte",
+            short: "Napoleonic Code, Louisiana 1803 & Vienna 1815",
+            overview: "Emerging from the French Revolution, Napoleon Bonaparte seized power in 1799 and crowned himself Emperor in 1804. After Haitian revolutionaries defeated French forces, he sold Louisiana to the United States in 1803. Following his 1812 Russian disaster, coalition allies defeated him at Waterloo (1815) and reshaped Europe at the Congress of Vienna.",
+            tools: "Napoleonic Code (1804 civil law & male legal equality), merit-based officer corps, mass conscription, and centralized administration.",
+            turningPoints: "1799 Coup • 1803 Louisiana Purchase • 1804 Haitian independence & Napoleonic Code • 1815 Waterloo & Congress of Vienna.",
+            perspective: "Napoleon dismantled feudal privileges and sparked European nationalism, yet restored colonial slavery (defeated in Haiti), curtailed women's rights, and waged wars costing millions of lives."
+          },
+          {
+            id: "imperialism",
+            span: "1850 – 1914",
+            title: "New Imperialism",
+            short: "Industrial scramble for Africa, Asia & resistance",
+            overview: "Industrialized powers sought raw materials (rubber, cotton, minerals) and captive markets. At the 1884–1885 Berlin Conference, European diplomats partitioned Africa without African participation, while Britain consolidated the Raj in India and powers carved spheres of influence in Qing China.",
+            tools: "Steamships, railways, submarine telegraphs, quinine medicine, and Maxim rapid-fire guns.",
+            turningPoints: "1857 Indian Rebellion • 1884–1885 Berlin Conference • 1896 Ethiopia defeats Italy at Adwa • 1900 Boxer Uprising.",
+            perspective: "Artificial colonial borders and forced resource extraction (notably in the Congo Free State) caused deep harm; peoples worldwide resisted, exemplified by Ethiopia's decisive victory at Adwa (1896)."
+          },
+          {
+            id: "world-wars",
+            span: "1914 – 1975",
+            title: "World Wars & Decolonization",
+            short: "4 land empires fall (WWI); Asia & Africa win independence (WWII+)",
+            overview: "World War I (1914–1918) destroyed four contiguous land empires: German, Austro-Hungarian, Russian, and Ottoman. World War II (1939–1945) bankrupted overseas colonial powers and disproved European invincibility, unleashing global decolonization (1945–1975) across Asia and Africa.",
+            tools: "Industrial total war, United Nations (1945), Bretton Woods institutions, mass civil disobedience, and armed liberation movements.",
+            turningPoints: "1917–1922 Four land empires end • 1945 UN founded • 1947 India & Pakistan • 1957 Ghana • 1954–1962 Algeria.",
+            perspective: "Colonized soldiers fought in both World Wars and demanded freedom at home. Independence took varied paths—from nonviolent mass organizing in India and Ghana to protracted war in Algeria."
+          },
+          {
+            id: "cold-war",
+            span: "1947 – 1991",
+            title: "Cold War",
+            short: "US/NATO vs. USSR/Warsaw Pact, Space Race & 1991 collapse",
+            overview: "Two nuclear superpowers—the US (NATO, capitalist democracy) and USSR (Warsaw Pact, one-party communism)—divided Europe along the Iron Curtain and Berlin Wall (1961–1989). Mutually Assured Destruction deterred direct US–Soviet war, pushing rivalry into the Space Race, the 1962 Cuban Missile Crisis, and hot proxy wars in Korea and Vietnam until the USSR dissolved in 1991.",
+            tools: "Nuclear deterrence (MAD), Marshall Plan, military alliances (NATO/Warsaw Pact), espionage, space rockets, and diplomacy.",
+            turningPoints: "1949 NATO • 1950–1953 Korea • 1955–1975 Vietnam • 1961 Berlin Wall • 1962 Cuban Missile Crisis • 1969 Moon landing • 1989 Wall falls • 1991 USSR dissolves.",
+            perspective: "While superpowers avoided direct combat, proxy wars devastated Korea, Vietnam, and decolonizing nations; many countries formed the Non-Aligned Movement to chart an independent path."
+          },
+          {
+            id: "modern",
+            span: "1991 – Present",
+            title: "Modern World (1991–Present)",
+            short: "Globalization, EU, China/India rise & Digital Era",
+            overview: "After the Soviet Union dissolved into 15 republics in 1991, global trade expanded rapidly, the European Union deepened regional integration (1992 Maastricht Treaty), and China and India rose into major global economic and technological powers. Today's Digital Era links humanity through the internet and AI while testing international cooperation.",
+            tools: "Global supply chains, container shipping, internet & smartphones, artificial intelligence, and multilateral treaties.",
+            turningPoints: "1991 USSR dissolution • 1992 Maastricht Treaty (EU) • 2000s–2020s Rise of China & India • Digital/AI transformation & climate diplomacy.",
+            perspective: "Globalization lifted hundreds of millions from extreme poverty, yet also exposed supply-chain fragility, digital misinformation, regional conflicts, and climate challenges requiring shared global solutions."
+          }
+        ];
+
+        const QUIZ_BANK = {
+          explore: [
+            {
+              prompt: "What happened after Julius Caesar crossed the Rubicon River in 49 BCE?",
+              options: [
+                "Rome entered a civil war that ended the Republic and led to rule by emperors",
+                "Rome immediately split into Eastern and Western empires",
+                "Julius Caesar retired peacefully to Gaul",
+                "The Senate outlawed paved roads across Italy"
+              ],
+              answer: 0,
+              hint: "Caesar was ordered to disband his army, and crossing the river with troops broke Roman law.",
+              explain: "Crossing the Rubicon in 49 BCE triggered civil war; Caesar became dictator for life before his 44 BCE assassination, and Augustus became Rome's first emperor in 27 BCE."
+            },
+            {
+              prompt: "Which half of the Roman Empire fell in 476 CE, and which half survived?",
+              options: [
+                "The Eastern Empire fell; the Western Empire lasted until 1453",
+                "The Western Empire fell; the Eastern (Byzantine) Empire survived",
+                "Both halves fell in the same year, 476 CE",
+                "Neither half fell until the Mongol Empire arrived"
+              ],
+              answer: 1,
+              hint: "Think of Constantinople in the east, which stayed wealthy and well defended.",
+              explain: "In 476 CE, the last Western Roman emperor was deposed, while the Eastern Roman (Byzantine) Empire endured for nearly another thousand years."
+            },
+            {
+              prompt: "Who united the Mongol steppe tribes in 1206 and launched the empire behind the Pax Mongolica?",
+              options: [
+                "Kublai Khan",
+                "Augustus",
+                "Genghis Khan (Temüjin)",
+                "Marco Polo"
+              ],
+              answer: 2,
+              hint: "His birth name was Temüjin and his title meant 'Universal Ruler.'",
+              explain: "Temüjin became Genghis Khan in 1206. His empire's later stability—the Pax Mongolica—protected Silk Road trade across Eurasia."
+            },
+            {
+              prompt: "How did Marco Polo's book Il Milione (after his 1271–1295 travels) affect later European explorers?",
+              options: [
+                "It warned sailors never to trade with Asia",
+                "It described Asian cities, silk, and spices, inspiring Europeans to seek sea routes to Asia",
+                "It mapped the Mississippi River for Spain",
+                "It proved the Atlantic Ocean had no wind"
+              ],
+              answer: 1,
+              hint: "He spent about 17 years at Kublai Khan's court in China.",
+              explain: "Marco Polo's vivid accounts of China's cities, paper money, and spices motivated later navigators like Columbus and Cabot to search for direct sea routes to Asia."
+            },
+            {
+              prompt: "Which Portuguese explorer rounded the Cape of Good Hope at Africa's southern tip in 1488?",
+              options: [
+                "Vasco da Gama",
+                "Bartolomeu Dias",
+                "Christopher Columbus",
+                "John Cabot"
+              ],
+              answer: 1,
+              hint: "He sailed nine years before Vasco da Gama reached India.",
+              explain: "Bartolomeu Dias proved in 1488 that ships could sail around Africa's southern tip from the Atlantic into the Indian Ocean."
+            },
+            {
+              prompt: "Who completed Portugal's direct sea voyage all the way around Africa to Calicut, India (1497–1499)?",
+              options: [
+                "Vasco da Gama",
+                "Vasco Núñez de Balboa",
+                "Jacques Cartier",
+                "Henry Hudson"
+              ],
+              answer: 0,
+              hint: "His 1498 arrival on India's Malabar Coast opened the spice trade for Portugal.",
+              explain: "Vasco da Gama followed Dias's African route and crossed the Indian Ocean to Calicut, India, in 1498."
+            },
+            {
+              prompt: "What did Christopher Columbus (1492) and John Cabot (1497) BOTH seek—and what did they find instead?",
+              options: [
+                "They sought gold in Antarctica and found Cape Horn",
+                "They sought a westward route to Asia and reached the Caribbean (Columbus) and Newfoundland (Cabot)",
+                "They sought the Nile River and found Calicut",
+                "They sought the Berlin Wall and found Panama"
+              ],
+              answer: 1,
+              hint: "Remember the unit rule: never swap what they sought with what they found.",
+              explain: "Both sailed west hoping to reach Asia; Columbus reached Caribbean islands (Taíno homelands) and Cabot reached Newfoundland."
+            },
+            {
+              prompt: "Which Spanish explorer crossed the Isthmus of Panama in 1513 to become the first European to reach the eastern Pacific Ocean?",
+              options: [
+                "Hernando de Soto",
+                "Vasco Núñez de Balboa",
+                "Ferdinand Magellan",
+                "Jacques Cartier"
+              ],
+              answer: 1,
+              hint: "Indigenous Panamanians guided his party across the narrow isthmus.",
+              explain: "Vasco Núñez de Balboa crossed Panama in 1513 and reached the Pacific Ocean (which he called the 'South Sea')."
+            },
+            {
+              prompt: "Who led the 1519–1522 expedition through the Strait of Magellan, and who commanded the surviving ship to complete the first circumnavigation?",
+              options: [
+                "Magellan launched it; Juan Sebastián Elcano completed the return to Spain",
+                "Cabot launched it; Hudson completed it",
+                "Dias launched it; da Gama completed it",
+                "Cartier launched it; de Soto completed it"
+              ],
+              answer: 0,
+              hint: "Magellan was killed at Mactan in the Philippines in 1521.",
+              explain: "Ferdinand Magellan navigated the Strait of Magellan into the Pacific, and after his death in 1521, Juan Sebastián Elcano sailed the Victoria home in 1522."
+            },
+            {
+              prompt: "Which trio correctly matches Jacques Cartier (1534–35), Hernando de Soto (~1539–42), and Henry Hudson (1609–11) with North American waterways?",
+              options: [
+                "Cartier → Hudson Bay; de Soto → St. Lawrence; Hudson → Mississippi",
+                "Cartier → St. Lawrence River; de Soto → Mississippi River; Hudson → Hudson River & Bay",
+                "Cartier → Panama; de Soto → Newfoundland; Hudson → Calicut",
+                "Cartier → Cape of Good Hope; de Soto → Caribbean; Hudson → Strait of Magellan"
+              ],
+              answer: 1,
+              hint: "Two of the rivers/bays share the explorer's name or French Canadian claim.",
+              explain: "Cartier explored the St. Lawrence River for France, de Soto crossed the Mississippi River in 1541 for Spain, and Hudson explored the Hudson River (Dutch) and Hudson Bay (English)."
+            },
+            {
+              prompt: "Which statement shows a balanced perspective on the Age of Exploration and the Columbian Exchange?",
+              options: [
+                "European explorers arrived in completely empty lands with no prior inhabitants",
+                "All Indigenous nations welcomed European territorial claims without conflict",
+                "Indigenous peoples already lived across the Americas; contact swapped crops like potatoes and horses while spreading devastating diseases like smallpox",
+                "Only gold moved between the Americas and Europe"
+              ],
+              answer: 2,
+              hint: "Remember: 'peoples already home' plus biological exchange.",
+              explain: "Every shore was already inhabited; the Columbian Exchange transformed global diets while Old World diseases and forced labor devastated Indigenous communities."
+            },
+            {
+              prompt: "Which two events are linked to Napoleon Bonaparte (1803–1815)?",
+              options: [
+                "The Napoleonic Code / Louisiana Purchase (1803) and defeat at Waterloo (1815)",
+                "The Berlin Conference (1884) and the Space Race (1957)",
+                "The Pax Mongolica (1206) and crossing the Rubicon (49 BCE)",
+                "The Cuban Missile Crisis (1962) and Partition of India (1947)"
+              ],
+              answer: 0,
+              hint: "He sold Louisiana to the United States in 1803 and lost his final battle in 1815.",
+              explain: "Napoleon enacted the Napoleonic Code (1804), sold Louisiana to the US (1803), and was defeated at Waterloo (1815) before the Congress of Vienna."
+            },
+            {
+              prompt: "Why did World War II (1939–1945) lead to rapid decolonization in India, Ghana, and Algeria between 1945 and 1975?",
+              options: [
+                "European powers gained huge new profits from WWII",
+                "WWII exhausted and bankrupted European colonial powers while returning colonized soldiers and mass movements demanded independence",
+                "The United Nations banned all trade between Europe and Africa",
+                "No colonized people participated in World War II"
+              ],
+              answer: 1,
+              hint: "Think about Britain and France's treasuries and morale after 1945.",
+              explain: "WWII left Britain, France, and the Netherlands deeply in debt and shattered the myth of European invincibility, accelerating independence across Asia and Africa."
+            },
+            {
+              prompt: "During the Cold War (1947–1991), what were the two rival military alliances?",
+              options: [
+                "The Roman Senate and the Yuan Dynasty",
+                "NATO (US-led Western Bloc) and the Warsaw Pact (USSR-led Eastern Bloc)",
+                "The Congress of Vienna and the Berlin Conference",
+                "The European Union and the Silk Road"
+              ],
+              answer: 1,
+              hint: "One alliance began in 1949 in North America/Western Europe, the other in 1955 in Eastern Europe.",
+              explain: "The US led NATO and the Soviet Union led the Warsaw Pact across Europe's Iron Curtain until the Cold War ended in 1989–1991."
+            }
+          ],
+          explain: [
+            {
+              prompt: "Why do historians view Julius Caesar's crossing of the Rubicon (49 BCE) as a trigger rather than the sole cause of the Roman Republic's collapse?",
+              options: [
+                "Deep problems—wealth inequality, enslaved labor displacing small farmers, and armies loyal to generals—already weakened the Republic",
+                "Rome had never fought any wars before 49 BCE",
+                "Augustus had already ruled as emperor for fifty years",
+                "The Western Roman Empire had already fallen in 476 BCE"
+              ],
+              answer: 0,
+              hint: "Distinguish long-term structural strain from an immediate spark.",
+              explain: "Decades of land inequality and private army loyalties strained Rome's checks and balances; crossing the Rubicon turned those strains into open civil war."
+            },
+            {
+              prompt: "Which pair captures BOTH sides of the Mongol Empire's historical impact under Genghis Khan and Kublai Khan?",
+              options: [
+                "Zero military violence, combined with ending all trade in Asia",
+                "Severe conquest destruction alongside Pax Mongolica safe-conduct passes (paiza), yam relays, religious tolerance, and Silk Road exchange",
+                "Building railroads in Africa alongside Marco Polo's voyage to Newfoundland",
+                "Closing the Silk Road so no inventions could move west"
+              ],
+              answer: 1,
+              hint: "Balanced history holds both conquest devastation and administrative integration together.",
+              explain: "Mongol conquests devastated resisting cities, yet the Pax Mongolica stabilized Eurasian trade, spread papermaking and compasses, and hosted travelers like Marco Polo."
+            },
+            {
+              prompt: "How did Portugal's strategy (Bartolomeu Dias 1488; Vasco da Gama 1497–1499) differ from Spain's westward strategy (Columbus 1492; Magellan & Elcano 1519–1522)?",
+              options: [
+                "Portugal sought an eastward sea route around Africa into the Indian Ocean; Spain funded westward Atlantic voyages that reached the Americas and crossed the Pacific",
+                "Portugal sailed north through Hudson Bay; Spain marched overland across Siberia",
+                "Both countries only explored the St. Lawrence River",
+                "Neither country was interested in Asian spices"
+              ],
+              answer: 0,
+              hint: "Compare Cape of Good Hope/Calicut against the Caribbean/Strait of Magellan.",
+              explain: "Portugal reached Calicut by sailing south and east around Africa, while Spain financed westward voyages across the Atlantic (Columbus), Panama (Balboa), and the Pacific (Magellan/Elcano)."
+            },
+            {
+              prompt: "Why do historians pair 'peoples already home' with the voyages of Cabot (1497), Cartier (1534–35), de Soto (~1539–42), and Hudson (1609–11)?",
+              options: [
+                "All four expeditions found Asia directly and signed treaties with Kublai Khan",
+                "None reached Asia; every region they mapped—Newfoundland, St. Lawrence, the Southeast/Mississippi, and Hudson River/Bay—was already governed by Indigenous nations",
+                "They were all funded by Portugal",
+                "Indigenous peoples had no farms or towns before 1609"
+              ],
+              answer: 1,
+              hint: "Contrast European 'claims' with who actually lived there.",
+              explain: "Beothuk, St. Lawrence Iroquoians, Mississippian nations, Lenape, Cree, and Inuit peoples already inhabited these homelands; European claims did not equal Indigenous consent."
+            },
+            {
+              prompt: "What made the Columbian Exchange both a global agricultural revolution and a demographic tragedy?",
+              options: [
+                "New World crops like potatoes and maize boosted Afro-Eurasian populations, while Old World diseases (smallpox) and forced labor devastated Indigenous Americans and enslaved Africans",
+                "Only European wheat grew anywhere on Earth after 1500",
+                "Smallpox only affected sailors on return trips",
+                "It stopped all trade across the Atlantic Ocean"
+              ],
+              answer: 0,
+              hint: "Consider both biological crops/livestock and infectious diseases/coerced labor.",
+              explain: "Crops like potatoes, maize, and cacao reshaped global diets, while smallpox and measles killed up to 80–90% in hard-hit Indigenous regions alongside plantation slavery."
+            },
+            {
+              prompt: "What role did industrial technology play in the Scramble for Africa (1884–1885 Berlin Conference)?",
+              options: [
+                "Technology was the sole motive; European factories needed no raw materials",
+                "Steamships, railways, telegraphs, quinine, and the Maxim gun gave empires the tools to conquer interiors for raw materials and captive markets",
+                "African delegates drew the borders at Berlin using steamships",
+                "Industrial technology forced Europe to give up all colonies in 1885"
+              ],
+              answer: 1,
+              hint: "Separate industrial motives (materials/markets) from industrial tools (how).",
+              explain: "Industrial powers wanted rubber, cotton, and minerals, using quinine, railways, telegraphs, and Maxim guns to impose borders drawn without African consent—though Ethiopia defeated Italy at Adwa (1896)."
+            },
+            {
+              prompt: "How did the imperial collapses after World War I differ from the decolonization wave after World War II?",
+              options: [
+                "WWI broke four contiguous land empires (German, Austro-Hungarian, Russian, Ottoman), whereas WWII exhausted overseas colonial powers, driving 1945–1975 independence in Asia and Africa",
+                "WWI ended British rule in Ghana, while WWII created the Roman Empire",
+                "Both wars expanded European colonial rule permanently",
+                "Only the Ottoman Empire collapsed across both wars"
+              ],
+              answer: 0,
+              hint: "Compare land empires in 1917–1922 with overseas empires in 1945–1975.",
+              explain: "WWI toppled four land empires in Europe/West Asia; WWII bankrupted Britain, France, and the Netherlands, unleashing independence in India/Pakistan (1947), Ghana (1957), and Algeria (1962)."
+            },
+            {
+              prompt: "Why did decolonization look different in India/Ghana compared with Algeria (1954–1962)?",
+              options: [
+                "India and Ghana won independence primarily through mass nonviolent organizing and negotiation, whereas Algeria fought an eight-year armed war due to French settler integration",
+                "Algeria won independence peacefully in 1947 without any conflict",
+                "Ghana was never colonized by a European power",
+                "Britain never negotiated with Indian or Ghanaian leaders"
+              ],
+              answer: 0,
+              hint: "Think about how France viewed Algeria and its large European settler population.",
+              explain: "Mass political campaigns led by Gandhi/Nehru/Jinnah and Kwame Nkrumah negotiated British exit (with India suffering Partition), whereas France fought a fierce eight-year war to hold Algeria until 1962."
+            },
+            {
+              prompt: "Why was the 1947–1991 rivalry called a 'Cold War' even though millions died in Korea and Vietnam?",
+              options: [
+                "Because Mutually Assured Destruction (nuclear weapons) kept the US and USSR from direct battle, channeling rivalry into proxy wars, the Space Race, and crises like Cuba (1962)",
+                "Because all fighting happened in Antarctica",
+                "Because neither superpower owned weapons after 1947",
+                "Because NATO and the Warsaw Pact were allies"
+              ],
+              answer: 0,
+              hint: "Consider why the two superpowers avoided direct battlefield combat with each other.",
+              explain: "Nuclear deterrence prevented direct US–Soviet war, so conflicts turned 'hot' through regional proxy wars in Korea (1950–53) and Vietnam (1955–75) while Berlin's wall symbolized Europe's divide."
+            },
+            {
+              prompt: "Which pair of developments best characterizes the Modern World after the 1991 dissolution of the USSR?",
+              options: [
+                "Return to feudalism and collapse of all ocean shipping",
+                "Expansion of the European Union and globalization alongside China and India's economic rise and the Digital/AI Era",
+                "Formation of the Berlin Wall and the Congress of Vienna",
+                "Re-establishment of the Western Roman Empire"
+              ],
+              answer: 1,
+              hint: "Think about what replaced the two-bloc Iron Curtain after 1991.",
+              explain: "Post-1991 integration expanded the EU and global supply chains, shifted global economic weight toward China and India, and ushered in the Digital and AI Era."
+            }
+          ],
+          apply: [
+            {
+              prompt: "How did Julius Caesar's reforms (debt relief, Julian calendar, provincial citizenship) coexist with his destruction of Roman Republican norms?",
+              options: [
+                "A senator saw his 'dictator for life' status as monarchy destroying constitutional checks, while many veterans and provincials welcomed practical relief from senatorial oligarchy",
+                "The Senate unanimously asked Caesar to become hereditary king in 49 BCE",
+                "Caesar abolished all Roman provinces and ended the calendar",
+                "Augustus later restored full power to the Roman Assembly and retired"
+              ],
+              answer: 0,
+              hint: "Weigh constitutional checks against populist/provincial benefits.",
+              explain: "Evaluating Caesar requires holding two perspectives together: defenders of Republican checks feared tyranny (leading to 44 BCE), while veterans and provinces benefited from centralized reforms."
+            },
+            {
+              prompt: "Which sequence accurately traces unintended global consequences from the Pax Mongolica (1250s–1350s) to the Age of Exploration (1488–1611)?",
+              options: [
+                "Mongol integration spread gunpowder, compasses, and papermaking—and also the Black Death—while later fragmentation and middleman tariffs pushed Europeans to seek sea routes described in Il Milione",
+                "Genghis Khan banned all ships in the Indian Ocean, ending Marco Polo's voyage",
+                "The Black Death began in Panama after Balboa crossed the isthmus",
+                "Ottoman conquest of Rome in 476 CE forced Dias to sail to Newfoundland"
+              ],
+              answer: 0,
+              hint: "Connect technology/biology under Mongol trade with 15th-century European motives.",
+              explain: "Pax Mongolica integrated Eurasia (spreading technologies and plague alike); once overland routes fractured and tariffs rose, Europeans applied compasses and Marco Polo's accounts to oceanic expeditions."
+            },
+            {
+              prompt: "Why did England, France, and the Netherlands keep funding northern voyages (Cabot, Cartier, Hudson) after Balboa (1513) and Magellan/Elcano (1519–22) proved the Americas blocked a short southern route?",
+              options: [
+                "They hoped a northern Northwest Passage would bypass Spanish/Portuguese-patrolled southern sea lanes to Asia while securing rival fur trades and North American claims",
+                "They did not know Spain had sailed west across the Atlantic",
+                "Magellan's crew reported that North America did not exist",
+                "Portugal had sold Newfoundland to the Netherlands in 1513"
+              ],
+              answer: 0,
+              hint: "Think about both Asian trade shortcuts and European imperial competition.",
+              explain: "Northern powers sought a shorter Arctic/Northwest Passage out of Spain and Portugal's reach, turning failed Asian shortcuts into French and Dutch-English footholds in Indigenous North America."
+            },
+            {
+              prompt: "How did Hernando de Soto's (~1539–1542) expedition differ in lasting impact from Vasco da Gama's (1497–1499) voyage?",
+              options: [
+                "Da Gama established a maritime spice-trade network linking Europe to Indian Ocean ports, whereas de Soto's inland march found no gold empires but severely disrupted Mississippian societies through violence and disease",
+                "De Soto established a peaceful trade port in Calicut; da Gama crossed the Mississippi",
+                "Both expeditions circled the globe via the Strait of Magellan",
+                "Neither expedition encountered existing civilizations"
+              ],
+              answer: 0,
+              hint: "Compare Indian Ocean maritime commerce with inland North American destabilization.",
+              explain: "Da Gama plugged Portugal into wealthy Indian Ocean commerce, while de Soto's overland march across the Southeast destabilized complex Mississippian polities without yielding gold."
+            },
+            {
+              prompt: "How did the Haitian Revolution directly alter North American history in 1803?",
+              options: [
+                "Defeat in Saint-Domingue (Haiti) ruined Napoleon's Caribbean supply base for a North American empire, prompting him to sell the Louisiana Territory to the US for $15 million",
+                "Haiti purchased the Louisiana Territory from Britain after Waterloo",
+                "Napoleon used Haiti as a naval base to conquer Canada in 1803",
+                "The Congress of Vienna awarded Louisiana to Spain in 1803"
+              ],
+              answer: 0,
+              hint: "Why did Napoleon suddenly abandon his planned New World empire in 1803?",
+              explain: "Enslaved and free revolutionaries in Haiti defeated Napoleon's expeditionary force, convincing him to sell Louisiana in 1803 to fund his European campaigns."
+            },
+            {
+              prompt: "What key structural shift separated 1500s maritime empires from late-1800s 'New Imperialism'?",
+              options: [
+                "1500s empires mostly controlled sea lanes, coastal ports, and island/American enclaves, whereas late-1800s empires used railways, steamships, telegraphs, quinine, and Maxim guns to rule deep continental interiors for industrial inputs",
+                "1500s empires used telegraphs and steamships, while 1880s empires relied solely on wooden caravels",
+                "Late-1800s empires never colonized Africa or Asia",
+                "The 1884 Berlin Conference invited African monarchs to draw all borders"
+              ],
+              answer: 0,
+              hint: "Contrast coastal trading-post reach with industrial interior partition.",
+              explain: "Industrial technology overcame interior disease and transport barriers, letting powers partition Africa and Asia at Berlin (1884–85)—except where modernizing states like Ethiopia (Adwa 1896) defeated invasion."
+            },
+            {
+              prompt: "Why did Wilsonian 'self-determination' after World War I fail to prevent anti-colonial upheaval—and why did World War II finally break overseas empires?",
+              options: [
+                "WWI broke only the four defeated land empires while Britain and France added League mandates; WWII bankrupted colonial powers, shattered European prestige, and mobilized colonized veterans demanding freedom",
+                "The League of Nations granted immediate independence to India, Ghana, and Algeria in 1919",
+                "World War II left Britain and France richer than in 1914",
+                "Soviet troops colonized all of India and Ghana in 1945"
+              ],
+              answer: 0,
+              hint: "Compare League of Nations mandates after 1918 with post-1945 bankruptcy and veteran mobilization.",
+              explain: "After 1918, victors kept overseas colonies and gained Ottoman/German mandates; after 1945, bankrupt powers could no longer suppress mass movements in India (1947), Ghana (1957), and Algeria (1962)."
+            },
+            {
+              prompt: "Analyze why the Cuban Missile Crisis (October 1962) became a turning point in Cold War strategy:",
+              options: [
+                "Bringing the US and USSR within hours of nuclear exchange convinced both capitals to install a direct hotline and negotiate initial arms-control limits while continuing proxy competition",
+                "It caused the immediate dissolution of the Soviet Union in 1963",
+                "It ended the Vietnam War and tore down the Berlin Wall in 1962",
+                "It ended the Space Race before Apollo 11"
+              ],
+              answer: 0,
+              hint: "Think about nuclear brinkmanship followed by crisis-management mechanisms.",
+              explain: "Thirteen days of brinkmanship over Soviet missiles in Cuba led to negotiated withdrawal (including US missiles in Turkey), a Moscow–Washington hotline, and the 1963 Limited Test Ban Treaty."
+            },
+            {
+              prompt: "How did the 1991 dissolution of the USSR reshape both Europe and Asia?",
+              options: [
+                "Europe expanded integration via the EU (1992 Maastricht Treaty) into former Eastern Bloc states, while lowered Cold War barriers accelerated global supply chains and the rise of China and India",
+                "The Warsaw Pact expanded to include North America and India",
+                "China and India severed all international trade in 1991",
+                "The Berlin Wall was rebuilt across Europe in 1992"
+              ],
+              answer: 0,
+              hint: "Connect the end of the two-bloc world with EU enlargement and Asian economic growth.",
+              explain: "Ending the Cold War divide enabled EU enlargement and deep global supply chains, helping China and India emerge as major poles in a multipolar Digital Era."
+            },
+            {
+              prompt: "Which synthesis best connects Lesson 1 (Rome) to Lesson 6 (Modern Digital World)?",
+              options: [
+                "Every era from Rome to the present shows that physical and information networks (roads, yam relays, sea lanes, telegraphs, internet/AI) expand power and exchange—yet create new vulnerabilities, resistance, and interdependence",
+                "Technology always makes empires permanent and eliminates local agency",
+                "Trade routes only spread goods and never spread ideas or diseases",
+                "Modern globalization has completely removed all national borders"
+              ],
+              answer: 0,
+              hint: "Look for the shared pattern linking networks, power, and human agency across 2,000 years.",
+              explain: "From Roman roads and Mongol relays to oceanic navigation, industrial rails, and digital AI networks, connectivity amplifies both opportunity and shared global risk."
+            }
+          ]
+        };
+
+        // ---- State ----
+        let activeFilter = "all";
+        let selectedTravelerId = TRAVELERS[0].id;
+        let selectedEraId = ERAS[0].id;
+
+        const quizState = {
+          route: "explore",
+          idx: 0,
+          score: 0,
+          answered: 0,
+          streak: 0,
+          best: 0,
+          locked: false,
+          selectedOpt: null,
+          showHint: false,
+          finished: false
+        };
+
+        // ---- Tabs ----
+        const tabBtns = document.querySelectorAll(".tab-btn");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+        tabBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.tab;
+            tabBtns.forEach((b) => {
+              const isMatch = b.dataset.tab === target;
+              b.classList.toggle("active", isMatch);
+              b.setAttribute("aria-selected", String(isMatch));
+            });
+            tabPanels.forEach((p) => {
+              p.classList.toggle("active", p.id === "panel-" + target);
+            });
+          });
+        });
+
+        // ---- Tab 1: Explorer Atlas ----
+        const filterContainer = document.getElementById("region-filters");
+        const travelerListEl = document.getElementById("traveler-list");
+        const travelerDetailEl = document.getElementById("traveler-detail");
+        const routesLayer = document.getElementById("map-routes-layer");
+        const markersLayer = document.getElementById("map-markers-layer");
+
+        function getFilteredTravelers() {
+          if (activeFilter === "all") return TRAVELERS;
+          return TRAVELERS.filter((t) => t.regions.includes(activeFilter));
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function selectTraveler(id) {
+          selectedTravelerId = id;
+          renderAtlas();
+        }
+
+        function renderAtlas() {
+          const visible = getFilteredTravelers();
+          if (!visible.some((t) => t.id === selectedTravelerId) && visible.length > 0) {
+            selectedTravelerId = visible[0].id;
+          }
+          const active = TRAVELERS.find((t) => t.id === selectedTravelerId) || TRAVELERS[0];
+
+          // Traveler list
+          travelerListEl.innerHTML = visible
+            .map((t) => {
+              const isActive = t.id === active.id;
+              return `
+                <button class="traveler-item ${isActive ? "active" : ""}" data-id="${escapeHtml(t.id)}">
+                  <div class="t-top">
+                    <span>${escapeHtml(t.name)}</span>
+                    <span class="t-years">${escapeHtml(t.years)}</span>
+                  </div>
+                  <div class="t-meta">${escapeHtml(t.regionLabel)}</div>
+                </button>
+              `;
+            })
+            .join("");
+
+          travelerListEl.querySelectorAll(".traveler-item").forEach((btn) => {
+            btn.addEventListener("click", () => selectTraveler(btn.dataset.id));
+          });
+
+          // SVG Routes (draw unselected first, active last so it sits on top)
+          const orderedForMap = [...visible.filter((t) => t.id !== active.id), active];
+          routesLayer.innerHTML = "";
+          markersLayer.innerHTML = "";
+
+          orderedForMap.forEach((t) => {
+            const isSel = t.id === active.id;
+            const gRoute = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
+            t.paths.forEach((d) => {
+              const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              path.setAttribute("d", d);
+              path.setAttribute("class", "svg-route");
+              path.setAttribute("stroke", isSel ? "#2146e0" : "#7b8ba1");
+              path.setAttribute("stroke-width", isSel ? "3.8" : "1.8");
+              path.setAttribute("stroke-opacity", isSel ? "0.95" : "0.42");
+              if (!isSel || t.id === "marco-polo") {
+                path.setAttribute("stroke-dasharray", isSel ? "7 5" : "4 4");
+              }
+              path.addEventListener("click", () => selectTraveler(t.id));
+              gRoute.appendChild(path);
+            });
+            routesLayer.appendChild(gRoute);
+
+            // Start & End markers
+            const gMark = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            gMark.setAttribute("class", "svg-marker");
+            gMark.addEventListener("click", () => selectTraveler(t.id));
+
+            if (isSel) {
+              const startDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              startDot.setAttribute("cx", t.start.x);
+              startDot.setAttribute("cy", t.start.y);
+              startDot.setAttribute("r", "5.5");
+              startDot.setAttribute("fill", "#ffffff");
+              startDot.setAttribute("stroke", "#2146e0");
+              startDot.setAttribute("stroke-width", "2.5");
+              gMark.appendChild(startDot);
+
+              const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              halo.setAttribute("cx", t.end.x);
+              halo.setAttribute("cy", t.end.y);
+              halo.setAttribute("r", "12");
+              halo.setAttribute("fill", "#b2f522");
+              halo.setAttribute("fill-opacity", "0.45");
+              gMark.appendChild(halo);
+
+              const endDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              endDot.setAttribute("cx", t.end.x);
+              endDot.setAttribute("cy", t.end.y);
+              endDot.setAttribute("r", "6.5");
+              endDot.setAttribute("fill", "#b2f522");
+              endDot.setAttribute("stroke", "#090d18");
+              endDot.setAttribute("stroke-width", "2");
+              gMark.appendChild(endDot);
+
+              const labelX = Math.min(820, Math.max(16, t.end.x + 11));
+              const labelY = Math.max(22, t.end.y - 10);
+              const labelBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+              const textStr = t.name.split(" ")[0] + ": " + t.end.label;
+              const boxW = Math.max(115, textStr.length * 6.8 + 14);
+              labelBg.setAttribute("x", labelX - 5);
+              labelBg.setAttribute("y", labelY - 12);
+              labelBg.setAttribute("width", boxW);
+              labelBg.setAttribute("height", "19");
+              labelBg.setAttribute("rx", "5");
+              labelBg.setAttribute("fill", "#090d18");
+              labelBg.setAttribute("fill-opacity", "0.86");
+              gMark.appendChild(labelBg);
+
+              const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+              txt.setAttribute("x", labelX + 2);
+              txt.setAttribute("y", labelY + 1);
+              txt.setAttribute("fill", "#ffffff");
+              txt.setAttribute("font-size", "11");
+              txt.setAttribute("font-weight", "700");
+              txt.setAttribute("font-family", "system-ui, sans-serif");
+              txt.textContent = textStr;
+              gMark.appendChild(txt);
+            } else {
+              const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              dot.setAttribute("cx", t.end.x);
+              dot.setAttribute("cy", t.end.y);
+              dot.setAttribute("r", "4.5");
+              dot.setAttribute("fill", "#ffffff");
+              dot.setAttribute("stroke", "#64748b");
+              dot.setAttribute("stroke-width", "1.8");
+              const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+              title.textContent = `${t.name} (${t.years})`;
+              dot.appendChild(title);
+              gMark.appendChild(dot);
+            }
+            markersLayer.appendChild(gMark);
+          });
+
+          // Detail Panel
+          travelerDetailEl.innerHTML = `
+            <div class="detail-header">
+              <div>
+                <h2 class="detail-title">${escapeHtml(active.name)}</h2>
+              </div>
+              <div class="badge-row">
+                <span class="badge cobalt">Years: ${escapeHtml(active.years)}</span>
+                <span class="badge lime">${escapeHtml(active.regionLabel)}</span>
+              </div>
+            </div>
+            <div class="facts-grid">
+              <div class="fact-box">
+                <div class="fact-label">Sponsor</div>
+                <div class="fact-body">${escapeHtml(active.sponsor)}</div>
+              </div>
+              <div class="fact-box">
+                <div class="fact-label">Where They Sailed / Traveled</div>
+                <div class="fact-body">${escapeHtml(active.sailed)}</div>
+              </div>
+              <div class="fact-box">
+                <div class="fact-label">What They Discovered / Encountered</div>
+                <div class="fact-body">${escapeHtml(active.discovered)}</div>
+              </div>
+              <div class="fact-box">
+                <div class="fact-label">How They Molded History</div>
+                <div class="fact-body">${escapeHtml(active.molded)}</div>
+              </div>
+              <div class="fact-box perspective">
+                <div class="fact-label">Balanced Perspective</div>
+                <div class="fact-body">${escapeHtml(active.perspective)}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        filterContainer.querySelectorAll(".filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeFilter = btn.dataset.filter;
+            filterContainer.querySelectorAll(".filter-btn").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+            });
+            renderAtlas();
+          });
+        });
+
+        // ---- Tab 2: Timeline ----
+        const timelineBarEl = document.getElementById("timeline-bar");
+        const eraDetailEl = document.getElementById("era-detail");
+
+        function renderTimeline() {
+          const idx = Math.max(0, ERAS.findIndex((e) => e.id === selectedEraId));
+          const era = ERAS[idx];
+
+          timelineBarEl.innerHTML = ERAS.map((e) => {
+            const isAct = e.id === era.id;
+            return `
+              <button class="era-card-btn ${isAct ? "active" : ""}" data-era="${escapeHtml(e.id)}">
+                <div class="era-span">${escapeHtml(e.span)}</div>
+                <div class="era-name">${escapeHtml(e.title)}</div>
+                <div class="era-sub">${escapeHtml(e.short)}</div>
+              </button>
+            `;
+          }).join("");
+
+          timelineBarEl.querySelectorAll(".era-card-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedEraId = btn.dataset.era;
+              renderTimeline();
+            });
+          });
+
+          eraDetailEl.innerHTML = `
+            <div class="card" style="margin-bottom:0; background: var(--surface-alt);">
+              <div class="detail-header">
+                <div>
+                  <h2 class="detail-title">${escapeHtml(era.title)}</h2>
+                </div>
+                <div class="badge-row">
+                  <span class="badge cobalt">${escapeHtml(era.span)}</span>
+                  <span class="badge lime">Era ${idx + 1} of ${ERAS.length}</span>
+                </div>
+              </div>
+              <div class="facts-grid">
+                <div class="fact-box" style="background:var(--surface)">
+                  <div class="fact-label">Core Narrative</div>
+                  <div class="fact-body">${escapeHtml(era.overview)}</div>
+                </div>
+                <div class="fact-box" style="background:var(--surface)">
+                  <div class="fact-label">Institutions &amp; Tools of Power</div>
+                  <div class="fact-body">${escapeHtml(era.tools)}</div>
+                </div>
+                <div class="fact-box" style="grid-column: 1 / -1; background:var(--surface)">
+                  <div class="fact-label">Key Dates &amp; Turning Points</div>
+                  <div class="fact-body">${escapeHtml(era.turningPoints)}</div>
+                </div>
+                <div class="fact-box perspective">
+                  <div class="fact-label">Balanced Perspective &amp; Agency</div>
+                  <div class="fact-body">${escapeHtml(era.perspective)}</div>
+                </div>
+              </div>
+              <div class="era-nav">
+                <button class="btn-secondary" id="era-prev" ${idx === 0 ? "disabled" : ""}>← Previous Era</button>
+                <button class="btn-primary" id="era-next" ${idx === ERAS.length - 1 ? "disabled" : ""}>Next Era →</button>
+              </div>
+            </div>
+          `;
+
+          const prevBtn = document.getElementById("era-prev");
+          const nextBtn = document.getElementById("era-next");
+          if (prevBtn) {
+            prevBtn.addEventListener("click", () => {
+              if (idx > 0) {
+                selectedEraId = ERAS[idx - 1].id;
+                renderTimeline();
+              }
+            });
+          }
+          if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+              if (idx < ERAS.length - 1) {
+                selectedEraId = ERAS[idx + 1].id;
+                renderTimeline();
+              }
+            });
+          }
+        }
+
+        // ---- Tab 3: Mastery Quiz ----
+        const routeBtns = document.querySelectorAll("#quiz-route-buttons .route-btn");
+        const quizScoreEl = document.getElementById("quiz-score");
+        const quizStreakEl = document.getElementById("quiz-streak");
+        const quizBestEl = document.getElementById("quiz-best");
+        const quizProgressEl = document.getElementById("quiz-progress");
+        const quizStageEl = document.getElementById("quiz-stage");
+
+        function resetQuiz(route) {
+          quizState.route = route || quizState.route;
+          quizState.idx = 0;
+          quizState.score = 0;
+          quizState.answered = 0;
+          quizState.streak = 0;
+          quizState.locked = false;
+          quizState.selectedOpt = null;
+          quizState.showHint = false;
+          quizState.finished = false;
+          renderQuiz();
+        }
+
+        function renderQuiz() {
+          const questions = QUIZ_BANK[quizState.route];
+          const total = questions.length;
+          quizScoreEl.textContent = `${quizState.score} / ${quizState.answered}`;
+          quizStreakEl.textContent = String(quizState.streak);
+          quizBestEl.textContent = String(quizState.best);
+
+          if (quizState.finished) {
+            quizProgressEl.style.width = "100%";
+            const pct = Math.round((quizState.score / total) * 100);
+            const routeNames = {
+              explore: "Grades 5–6: Explore",
+              explain: "Grades 7–8: Explain",
+              apply: "Grades 9–12: Apply"
+            };
+            quizStageEl.innerHTML = `
+              <div class="card" style="margin-bottom:0; background:var(--surface-alt); text-align:center; padding:28px 20px;">
+                <div class="badge cobalt" style="margin-bottom:10px">${escapeHtml(routeNames[quizState.route])}</div>
+                <h2 class="detail-title" style="margin-bottom:8px">Round Complete: ${quizState.score} / ${total} (${pct}%)</h2>
+                <p style="color:var(--muted); max-width:520px; margin:0 auto 18px;">
+                  Best streak this session: <strong>${quizState.best}</strong>. Record your score in your student notebook, or review any explorer routes and timeline eras before trying another round.
+                </p>
+                <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                  <button class="btn-primary" id="quiz-restart">Retry This Route</button>
+                  <button class="btn-secondary" id="quiz-to-atlas">Review Explorer Atlas</button>
+                </div>
+              </div>
+            `;
+            document.getElementById("quiz-restart").addEventListener("click", () => resetQuiz(quizState.route));
+            document.getElementById("quiz-to-atlas").addEventListener("click", () => {
+              document.querySelector('.tab-btn[data-tab="atlas"]').click();
+            });
+            return;
+          }
+
+          const q = questions[quizState.idx];
+          const pct = Math.round(((quizState.idx + (quizState.locked ? 1 : 0)) / total) * 100);
+          quizProgressEl.style.width = `${pct}%`;
+          const letters = ["A", "B", "C", "D"];
+
+          let feedbackHtml = "";
+          if (quizState.showHint && !quizState.locked) {
+            feedbackHtml = `<div class="feedback-box hint"><strong>Hint:</strong> ${escapeHtml(q.hint)}</div>`;
+          }
+          if (quizState.locked) {
+            const isCorrect = quizState.selectedOpt === q.answer;
+            feedbackHtml = `
+              <div class="feedback-box ${isCorrect ? "good" : "bad"}">
+                <strong>${isCorrect ? "Correct!" : "Not quite."}</strong> ${escapeHtml(q.explain)}
+              </div>
+            `;
+          }
+
+          quizStageEl.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="badge">Question ${quizState.idx + 1} of ${total}</span>
+            </div>
+            <p class="quiz-prompt">${escapeHtml(q.prompt)}</p>
+            <div class="options-list">
+              ${q.options
+                .map((opt, i) => {
+                  let cls = "opt-btn";
+                  if (quizState.locked) {
+                    if (i === q.answer) cls += " correct";
+                    else if (i === quizState.selectedOpt) cls += " wrong";
+                  }
+                  return `
+                    <button class="${cls}" data-opt="${i}" ${quizState.locked ? "disabled" : ""}>
+                      <span class="opt-letter">${letters[i]}</span>
+                      <span>${escapeHtml(opt)}</span>
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+            ${feedbackHtml}
+            <div class="quiz-footer">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-secondary" id="quiz-hint-btn" ${quizState.locked || quizState.showHint ? "disabled" : ""}>Show Hint</button>
+                <button class="btn-secondary" id="quiz-reset-btn">Restart Round</button>
+              </div>
+              <button class="btn-primary" id="quiz-next-btn" ${quizState.locked ? "" : "disabled"}>
+                ${quizState.idx === total - 1 ? "Finish Round →" : "Next Question →"}
+              </button>
+            </div>
+          `;
+
+          quizStageEl.querySelectorAll(".opt-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              if (quizState.locked) return;
+              const choice = Number(btn.dataset.opt);
+              quizState.selectedOpt = choice;
+              quizState.locked = true;
+              quizState.answered += 1;
+              if (choice === q.answer) {
+                quizState.score += 1;
+                quizState.streak += 1;
+                if (quizState.streak > quizState.best) quizState.best = quizState.streak;
+              } else {
+                quizState.streak = 0;
+              }
+              renderQuiz();
+            });
+          });
+
+          const hintBtn = document.getElementById("quiz-hint-btn");
+          if (hintBtn) {
+            hintBtn.addEventListener("click", () => {
+              quizState.showHint = true;
+              renderQuiz();
+            });
+          }
+
+          const resetBtn = document.getElementById("quiz-reset-btn");
+          if (resetBtn) {
+            resetBtn.addEventListener("click", () => resetQuiz(quizState.route));
+          }
+
+          const nextBtn = document.getElementById("quiz-next-btn");
+          if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+              if (quizState.idx < total - 1) {
+                quizState.idx += 1;
+                quizState.locked = false;
+                quizState.selectedOpt = null;
+                quizState.showHint = false;
+              } else {
+                quizState.finished = true;
+              }
+              renderQuiz();
+            });
+          }
+        }
+
+        routeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            routeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            resetQuiz(btn.dataset.route);
+          });
+        });
+
+        // Initial render
+        renderAtlas();
+        renderTimeline();
+        renderQuiz();
+      })();
+    </script>
+  </body>
+</html>

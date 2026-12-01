@@ -109,3 +109,11 @@ by a PhET simulation or a structured observation.
 - [Unit 05 — Circular Motion, Gravitation, and Orbital Models](units/unit-05-circular-motion-gravitation-and-orbital-models/README.md) — available draft; educator review pending.
 
 For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
+
+## Intro to organic chemistry — optional supplement
+
+[Introduction to organic chemistry](lessons/intro-organic-chemistry.md) provides a four-session **Apply** route with paper or household modeling, an interactive Hydrocarbon Lab, worked examples, a student notebook, a quiz, and an adult key. It covers carbon's four bonds, alkanes, alkenes, alkynes, systematic IUPAC naming, structural isomers, and everyday hydrocarbons. This supplement does not complete the planned core units.
+
+## How power, water, and waste reach your home — optional supplement
+
+[How your home works: power grid, clean water, and waste systems](lessons/home-systems-grid-water-waste.md) provides a five-session **Apply** route bridging to Grade 11 Physics waterwheels and hydroelectric turbines, electromagnetic induction, step-up/down transformers, and $P = I^2R$ line losses, with an interactive Town Systems Simulator, worked examples, a student notebook, a quiz, and an adult key. This supplement does not complete the planned core units.

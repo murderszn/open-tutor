@@ -125,6 +125,10 @@ accreditation). Full crosswalk in
 - [Unit 04 — Sequences, Series, and Discrete Models](units/unit-04-sequences-series-discrete-models/README.md) — available draft; educator review pending.
 - [Unit 05 — Probability Distributions and Statistical Inference](units/unit-05-probability-distributions-inference/README.md) — available draft; educator review pending.
 
+## Supplemental bridge lessons
+
+- [Intro to Calculus: Limits, Derivatives, and Integrals](lessons/intro-to-calculus.md) — optional six-session calculus bridge (Explain & Apply routes) with interactive Tangent & Area Lab, optimization, Riemann sums, and the Fundamental Theorem of Calculus (does not replace planned core units).
+
 For planned units and pacing, see the [scope and sequence](scope-and-sequence.md).
 
 ## Existing material (audit baseline)

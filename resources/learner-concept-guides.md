@@ -10,8 +10,11 @@ Use a guide with the unit in the learner’s own grade. The grade ranges indicat
 - [Groups, arrays, and decimal place value](math-3-5-groups-arrays-and-decimals.md) · **3–5** · Connect equal groups to multiplication and division, then use place-value models for decimals.
 - [Ratios, rates, and percent](math-6-8-ratios-rates-and-percent.md) · **6–8** · Use ratios, unit rates, and percent change to compare quantities.
 - [Functions, transformations, and domain](math-9-12-functions-and-domain.md) · **9–12** · Read function notation, graph transformations, and check inputs when composing functions.
+- [Algebra & geometry bridges to trig and calculus](algebra-geometry-bridges-to-trig-and-calc.md) · **9–10** · Factor polynomials, convert quadratic forms by completing the square, apply radical exponents, and bridge circle equations and radians to trigonometry.
 - [Construct and prove a perpendicular bisector](math-geometry-construction-and-proof.md) · **10** · Use a compass and straightedge, then justify the construction with triangle congruence.
+- [Intro to trigonometry: radians, unit circle, and waves](intro-to-trigonometry.md) · **11–12** · Convert degrees and radians, evaluate exact unit-circle values, prove Pythagorean identities, and model periodic waves.
 - [Probability models and evidence](math-probability-models-and-inference.md) · **11–12** · Build a probability distribution, calculate an expected value, and evaluate evidence against a model.
+- [Intro to calculus: limits, derivatives, and integrals](intro-to-calculus.md) · **12** · Estimate limits and continuity, find instantaneous rates of change and extrema, and connect Riemann sums to the Fundamental Theorem of Calculus.
 
 ## Science
 

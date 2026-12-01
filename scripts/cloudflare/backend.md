@@ -55,6 +55,6 @@ The current API exposes only readiness. Student records, write endpoints, and up
 
 ## Why D1
 
-Classrooms, learners, assignments, and submission history have clear relationships, so SQL is a useful fit. D1 connects directly to our existing Cloudflare deployment without running another database server or maintaining an Atlas connection. MongoDB remains an option if document-oriented requirements later make it preferable.
+Classrooms, learners, assignments, and submission history have clear relationships, so SQL is a useful fit. D1 connects directly to the Cloudflare deployment without running another database server.
 
 Cloudflare provides a [D1 free allowance](https://developers.cloudflare.com/d1/platform/pricing/) and documents [Pages database bindings](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases). This setup does not upgrade the account or purchase a paid plan.

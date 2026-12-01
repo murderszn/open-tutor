@@ -1258,6 +1258,10 @@
       "kind": "subject-index"
     },
     {
+      "path": "grade-10/math/lessons/geometry-circles-radians-bridge.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-10/math/scope-and-sequence.md",
       "kind": "subject-index"
     },
@@ -1571,6 +1575,14 @@
     },
     {
       "path": "grade-10/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-10/science/lessons/home-systems-grid-water-waste.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-10/science/lessons/intro-organic-chemistry.md",
       "kind": "lesson"
     },
     {
@@ -1920,6 +1932,10 @@
     {
       "path": "grade-10/social-studies/README.md",
       "kind": "subject-index"
+    },
+    {
+      "path": "grade-10/social-studies/lessons/world-history-empires-and-voyages.md",
+      "kind": "lesson"
     },
     {
       "path": "grade-10/social-studies/scope-and-sequence.md",
@@ -2550,6 +2566,10 @@
       "kind": "subject-index"
     },
     {
+      "path": "grade-11/math/lessons/intro-to-trigonometry.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-11/math/scope-and-sequence.md",
       "kind": "subject-index"
     },
@@ -2743,6 +2763,14 @@
     },
     {
       "path": "grade-11/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-11/science/lessons/home-systems-grid-water-waste.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-11/science/lessons/intro-organic-chemistry.md",
       "kind": "lesson"
     },
     {
@@ -3072,6 +3100,10 @@
     {
       "path": "grade-11/social-studies/README.md",
       "kind": "subject-index"
+    },
+    {
+      "path": "grade-11/social-studies/lessons/world-history-empires-and-voyages.md",
+      "kind": "lesson"
     },
     {
       "path": "grade-11/social-studies/scope-and-sequence.md",
@@ -3594,6 +3626,10 @@
       "kind": "subject-index"
     },
     {
+      "path": "grade-12/math/lessons/intro-to-calculus.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-12/math/scope-and-sequence.md",
       "kind": "subject-index"
     },
@@ -3934,6 +3970,14 @@
       "kind": "lesson"
     },
     {
+      "path": "grade-12/science/lessons/home-systems-grid-water-waste.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-12/science/lessons/intro-organic-chemistry.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-12/science/scope-and-sequence.md",
       "kind": "subject-index"
     },
@@ -4256,6 +4300,10 @@
     {
       "path": "grade-12/social-studies/README.md",
       "kind": "subject-index"
+    },
+    {
+      "path": "grade-12/social-studies/lessons/world-history-empires-and-voyages.md",
+      "kind": "lesson"
     },
     {
       "path": "grade-12/social-studies/scope-and-sequence.md",
@@ -8314,6 +8362,10 @@
       "kind": "lesson"
     },
     {
+      "path": "grade-5/social-studies/lessons/world-history-empires-and-voyages.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-5/social-studies/quizzes/2026-10-04_quiz.md",
       "kind": "quiz"
     },
@@ -9406,6 +9458,10 @@
       "kind": "lesson"
     },
     {
+      "path": "grade-6/social-studies/lessons/world-history-empires-and-voyages.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-6/social-studies/quizzes/2026-10-04_quiz.md",
       "kind": "quiz"
     },
@@ -10254,6 +10310,10 @@
       "kind": "lesson"
     },
     {
+      "path": "grade-7/science/lessons/intro-organic-chemistry.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-7/science/quizzes/2026-10-04_quiz.md",
       "kind": "quiz"
     },
@@ -10483,6 +10543,10 @@
     },
     {
       "path": "grade-7/social-studies/lessons/budget-policy-tradeoffs.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-7/social-studies/lessons/world-history-empires-and-voyages.md",
       "kind": "lesson"
     },
     {
@@ -11554,6 +11618,14 @@
       "kind": "lesson"
     },
     {
+      "path": "grade-8/science/lessons/home-systems-grid-water-waste.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-8/science/lessons/intro-organic-chemistry.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-8/science/quizzes/2026-10-04_quiz.md",
       "kind": "quiz"
     },
@@ -11783,6 +11855,10 @@
     },
     {
       "path": "grade-8/social-studies/lessons/reconstruction-law-and-implementation.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-8/social-studies/lessons/world-history-empires-and-voyages.md",
       "kind": "lesson"
     },
     {
@@ -12622,6 +12698,10 @@
       "kind": "subject-index"
     },
     {
+      "path": "grade-9/math/lessons/algebra-quadratics-exponentials-bridge.md",
+      "kind": "lesson"
+    },
+    {
       "path": "grade-9/math/scope-and-sequence.md",
       "kind": "subject-index"
     },
@@ -12835,6 +12915,14 @@
     },
     {
       "path": "grade-9/science/lessons/electricity-and-circuits.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-9/science/lessons/home-systems-grid-water-waste.md",
+      "kind": "lesson"
+    },
+    {
+      "path": "grade-9/science/lessons/intro-organic-chemistry.md",
       "kind": "lesson"
     },
     {
@@ -13184,6 +13272,10 @@
     {
       "path": "grade-9/social-studies/README.md",
       "kind": "subject-index"
+    },
+    {
+      "path": "grade-9/social-studies/lessons/world-history-empires-and-voyages.md",
+      "kind": "lesson"
     },
     {
       "path": "grade-9/social-studies/scope-and-sequence.md",

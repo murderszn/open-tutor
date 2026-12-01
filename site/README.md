@@ -26,14 +26,6 @@ This is an email capture gate on the splash page. The app URL remains publicly r
 
 The splash is hosted at [open-tutor.pages.dev](https://open-tutor.pages.dev/); the classroom app is at [open-tutor.pages.dev/app/](https://open-tutor.pages.dev/app/). Both deploy together to the `open-tutor` Cloudflare Pages project. The email gate uses the configured Web3Forms key and redirects to the absolute live URL `https://open-tutor.pages.dev/app/` after successful submission, including when the form is viewed from a preview URL. Redirects happen in the JavaScript success handler; a Web3Forms `redirect` field is intentionally omitted from the AJAX request, following its [redirection guidance](https://docs.web3forms.com/getting-started/customizations/redirection).
 
-## Legacy Vercel deployment
-
-The earlier splash-only deployment is [discord-vibe-bot.vercel.app](https://discord-vibe-bot.vercel.app/), using the existing `discord-vibe-bot` Vercel project. Its Git source is `murderszn/open-tutor`, production branch `main`, with Root Directory set to `site`. That project does not include the classroom app; use the combined Cloudflare deployment above.
-
-The local `vercel.json` selects Other, disables build/install commands, and serves this folder. Legacy `/site` and `/site/` links redirect to the homepage; `/site/<asset>` links redirect to their corresponding root asset paths.
-
-Keep project domains and runtime settings in Vercel. This folder does not contain the Discord bot runtime or alter the existing curriculum and teacher dashboards.
-
 Geist and Geist Mono load from Google Fonts, with system fallbacks. Instrument Serif is bundled for itinerary numerals in `assets/instrument-serif.ttf`; its SIL Open Font License is in `assets/instrument-serif-license.txt`.
 
 ## Design assets

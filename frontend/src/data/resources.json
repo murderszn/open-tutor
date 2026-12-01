@@ -646,5 +646,59 @@
     "type": "guide",
     "path": "resources/parent-guide-weekly-rhythm-and-curriculum.md",
     "summary": "Choose a focused 3-anchor curriculum and run a calm 4-day + Flex-Friday weekly rhythm with age-matched reading and Socratic coaching for K–12 learners."
+  },
+  {
+    "id": "r073",
+    "title": "Intro to Organic Chemistry — Hydrocarbons, Bonding, and IUPAC Naming",
+    "subject": "Science",
+    "grades": "7-12",
+    "type": "guide",
+    "path": "resources/organic-chemistry-hydrocarbons.md",
+    "summary": "Explore carbon's four bonds, alkanes, alkenes, alkynes, structural isomers, and systematic IUPAC naming rules with everyday hydrocarbon examples and safety rules."
+  },
+  {
+    "id": "r074",
+    "title": "World History — Empires, Explorers, Imperialism, and the Modern World",
+    "subject": "Social Studies",
+    "grades": "5-12",
+    "type": "guide",
+    "path": "resources/world-history-empires-explorers-modern.md",
+    "summary": "Explore global turning points from the Roman Empire and Silk Road through the Age of Exploration, Napoleon, industrial imperialism, decolonization, and the Cold War with balanced-perspectives guidance."
+  },
+  {
+    "id": "r075",
+    "title": "How Power, Water, and Waste Reach Your Home",
+    "subject": "Science",
+    "grades": "8-12",
+    "type": "guide",
+    "path": "resources/how-power-water-and-waste-reach-home.md",
+    "summary": "Explore how electricity moves from six power sources across the grid with storage backup, how drinking water and wastewater are treated, how household waste is sorted or landfilled, and home observation safety boundaries."
+  },
+  {
+    "id": "r076",
+    "title": "Algebra & Geometry Bridges to Trigonometry and Calculus",
+    "subject": "Math",
+    "grades": "9-10",
+    "type": "guide",
+    "path": "resources/algebra-geometry-bridges-to-trig-and-calc.md",
+    "summary": "Master polynomial factoring, quadratic forms and completing the square, negative/rational exponents, linear vs. exponential growth, circle equations, and radian arc length as foundations for Trigonometry and Calculus."
+  },
+  {
+    "id": "r077",
+    "title": "Intro to Trigonometry — Radians, the Unit Circle, Identities & Waves",
+    "subject": "Math",
+    "grades": "11-12",
+    "type": "guide",
+    "path": "resources/intro-to-trigonometry.md",
+    "summary": "Bridge right-triangle trigonometry to radian measure, the 16-angle unit circle, ASTC quadrant symmetry, Pythagorean identities, sinusoidal wave transformations, and periodic real-world modeling."
+  },
+  {
+    "id": "r078",
+    "title": "Intro to Calculus — Limits, Derivatives, and Integrals",
+    "subject": "Math",
+    "grades": "12",
+    "type": "guide",
+    "path": "resources/intro-to-calculus.md",
+    "summary": "Explore limits and continuity, secant-to-tangent instantaneous rates of change, derivative rules, curve sketching and optimization, Riemann sums, and the Fundamental Theorem of Calculus."
   }
 ]

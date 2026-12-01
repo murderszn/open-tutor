@@ -103,3 +103,11 @@ hazardous is replaced by a PhET simulation or a structured observation.
 ## Electricity and circuits — optional beginner supplement
 
 [Introduction to electricity and circuits](lessons/electricity-and-circuits.md) provides a six-session **Apply** route with safe battery or paper activities, worked examples, a notebook, a quiz, and an adult key. It covers circuits, volts, amps, watts, battery mAh, and energy. This supplement does not complete the planned core units.
+
+## Intro to organic chemistry — optional supplement
+
+[Introduction to organic chemistry](lessons/intro-organic-chemistry.md) provides a four-session **Apply** route bridging to Grade 10 Chemistry bonding and molecular structure, with an interactive Hydrocarbon Lab, worked examples, a student notebook, a quiz, and an adult key. It covers carbon's four bonds, alkanes, alkenes, alkynes, systematic IUPAC naming, and structural isomers. This supplement does not complete the planned core units.
+
+## How power, water, and waste reach your home — optional supplement
+
+[How your home works: power grid, clean water, and waste systems](lessons/home-systems-grid-water-waste.md) provides a five-session **Apply** route bridging to Grade 10 Chemistry nuclear fission, hydrocarbon combustion, and water-treatment chemistry, with an interactive Town Systems Simulator, worked examples, a student notebook, a quiz, and an adult key. This supplement does not complete the planned core units.

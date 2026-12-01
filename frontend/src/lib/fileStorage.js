@@ -38,7 +38,7 @@ export async function saveLocalFile(metadata, blob) {
   if (existing && existing.sha256 !== metadata.sha256) throw new Error('A different saved file has this identifier. The existing file was kept.');
   await transaction('readwrite', store => store.put({ id:metadata.id, sha256:metadata.sha256, blob }));
 
-  // Asynchronously back up to MongoDB GridFS if remote sync is active
+  // Asynchronously back up to Cloudflare file storage if remote sync is active
   if (typeof window !== 'undefined' && isAuthenticated()) {
     uploadRemoteFile(blob, metadata).catch(err => {
       console.warn('[Remote File Sync] Background upload failed:', err);
@@ -52,7 +52,7 @@ export async function readLocalFile(metadata) {
     return record.blob;
   }
 
-  // If file is not present locally, attempt to fetch from MongoDB GridFS
+  // If file is not present locally, attempt to fetch it from Cloudflare file storage
   if (typeof window !== 'undefined' && isAuthenticated()) {
     try {
       const blob = await fetchRemoteFileBlob(metadata.gridFsId || metadata.id);

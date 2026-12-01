@@ -1,0 +1,1570 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Town Systems Simulator: Power Grid, Water Loop &amp; MRF • OpenTutor</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-alt: #f8fafd;
+        --ink: #090d18;
+        --muted: #4b5563;
+        --border: #dbe2ee;
+        --cobalt: #2146e0;
+        --cobalt-dark: #1734b3;
+        --cobalt-soft: #eef2ff;
+        --lime: #b2f522;
+        --lime-soft: #f2fce0;
+        --good: #15803d;
+        --good-soft: #ecfdf5;
+        --bad: #b91c1c;
+        --bad-soft: #fef2f2;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --radius: 14px;
+        --shadow: 0 8px 24px rgba(9, 13, 24, 0.06), 0 1px 2px rgba(9, 13, 24, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app-shell {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px 18px 64px;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        border: 1px solid #c7d2fe;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+      }
+
+      .eyebrow-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime);
+        border: 1px solid var(--ink);
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(24px, 3vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        font-weight: 800;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        max-width: 720px;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: border-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+      }
+
+      .back-link:hover {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+        transform: translateY(-1px);
+      }
+
+      /* Tabs */
+      .tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(9, 13, 24, 0.04);
+      }
+
+      .tab-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .tab-btn:hover {
+        color: var(--ink);
+        background: var(--surface-alt);
+      }
+
+      .tab-btn.active,
+      .tab-btn.active:hover {
+        background: var(--cobalt);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(33, 70, 224, 0.25);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* Cards & Typography */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-bottom: 18px;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .choice-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 13px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .choice-btn:hover {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .choice-btn.active,
+      .choice-btn.active:hover {
+        background: var(--cobalt);
+        color: #ffffff;
+        border-color: var(--cobalt);
+      }
+
+      .mech-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--ink);
+        background: var(--lime);
+        color: var(--ink);
+      }
+
+      .mech-badge.pv {
+        background: var(--cobalt-soft);
+        border-color: var(--cobalt);
+        color: var(--cobalt-dark);
+      }
+
+      .split-2 {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      @media (max-width: 920px) {
+        .split-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* SVG Diagrams */
+      .svg-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface-alt);
+        padding: 10px;
+      }
+
+      svg.diagram {
+        display: block;
+        width: 100%;
+        min-width: 680px;
+        height: auto;
+      }
+
+      .stage-node {
+        cursor: pointer;
+      }
+
+      .stage-node rect.node-box {
+        transition: stroke 0.15s ease, fill 0.15s ease;
+      }
+
+      .stage-node:hover rect.node-box {
+        stroke: var(--cobalt);
+        stroke-width: 2.5;
+      }
+
+      .detail-box {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface-alt);
+        padding: 16px;
+      }
+
+      .detail-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .detail-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+      }
+
+      .kv-tag {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: var(--cobalt-soft);
+        color: var(--cobalt-dark);
+        border: 1px solid #c7d2fe;
+      }
+
+      .kv-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      @media (max-width: 640px) {
+        .kv-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .mini-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 12px;
+      }
+
+      .mini-label {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .mini-val {
+        font-size: 14px;
+        color: var(--ink);
+        margin: 0;
+      }
+
+      /* I^2R Widget */
+      .i2r-bar-track {
+        height: 14px;
+        background: #e5e7eb;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+
+      .i2r-bar-fill {
+        height: 100%;
+        background: var(--cobalt);
+        border-radius: 999px;
+        transition: width 0.25s ease;
+      }
+
+      .i2r-bar-fill.loss {
+        background: var(--bad);
+      }
+
+      /* Grid Dispatch Tab 2 */
+      .metrics-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      @media (max-width: 860px) {
+        .metrics-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .metric-tile {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+
+      .metric-val {
+        font-family: var(--mono);
+        font-size: 21px;
+        font-weight: 800;
+        margin-top: 2px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 5px 11px;
+        border-radius: 999px;
+        margin-top: 4px;
+      }
+
+      .status-pill.balanced {
+        background: var(--good-soft);
+        color: var(--good);
+        border: 1px solid #86efac;
+      }
+
+      .status-pill.shortfall {
+        background: var(--bad-soft);
+        color: var(--bad);
+        border: 1px solid #fca5a5;
+      }
+
+      .status-pill.oversupply {
+        background: var(--amber-soft);
+        color: var(--amber);
+        border: 1px solid #fcd34d;
+      }
+
+      .slider-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .slider-row {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 11px 14px;
+      }
+
+      .slider-row.locked {
+        background: #f1f5f9;
+        opacity: 0.85;
+      }
+
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .slider-name {
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .cap-tag {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--amber-soft);
+        color: var(--amber);
+        border: 1px solid #fde68a;
+      }
+
+      .mw-readout {
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--cobalt-dark);
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--cobalt);
+        cursor: pointer;
+      }
+
+      input[type="range"]:disabled {
+        cursor: not-allowed;
+      }
+
+      .action-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .primary-btn {
+        appearance: none;
+        border: 1px solid var(--ink);
+        background: var(--lime);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 800;
+        padding: 9px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .primary-btn:hover {
+        filter: brightness(0.95);
+      }
+
+      .secondary-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 9px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .secondary-btn:hover {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+      }
+
+      /* MRF Sorter */
+      .mrf-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      @media (max-width: 720px) {
+        .mrf-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .item-card-btn {
+        appearance: none;
+        text-align: left;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        padding: 12px;
+        border-radius: 11px;
+        cursor: pointer;
+        font-family: var(--sans);
+        transition: all 0.15s ease;
+      }
+
+      .item-card-btn:hover {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .item-card-btn.active,
+      .item-card-btn.active:hover {
+        background: var(--cobalt);
+        color: #ffffff;
+        border-color: var(--cobalt);
+      }
+
+      .item-card-btn .item-sub {
+        display: block;
+        font-size: 12px;
+        opacity: 0.85;
+        margin-top: 2px;
+      }
+
+      .dest-badge {
+        display: inline-flex;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+
+      .dest-badge.recycle {
+        background: var(--good-soft);
+        color: var(--good);
+        border: 1px solid #86efac;
+      }
+
+      .dest-badge.compost {
+        background: var(--lime-soft);
+        color: #3f6212;
+        border: 1px solid #bef264;
+      }
+
+      .dest-badge.landfill {
+        background: var(--amber-soft);
+        color: var(--amber);
+        border: 1px solid #fcd34d;
+      }
+
+      .safety-note {
+        margin-top: 14px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        background: var(--cobalt-soft);
+        border: 1px solid #c7d2fe;
+        font-size: 13px;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            OpenTutor Interactive Lab • Grades 8–12
+          </div>
+          <h1>Town Systems Simulator</h1>
+          <p class="subtitle">
+            Trace six power sources to your wall outlet, balance a town grid on a cloudy, windless evening, and inspect the 7-stage water loop and Material Recovery Facility (MRF).
+          </p>
+        </div>
+        <a class="back-link" href="../../README.md">&larr; Back to Unit</a>
+      </header>
+
+      <nav class="tabs" aria-label="Simulator modules">
+        <button class="tab-btn active" type="button" data-tab="tab-grid">1. Source-to-Outlet Grid Tracer</button>
+        <button class="tab-btn" type="button" data-tab="tab-evening">2. Cloudy, Windless Evening Challenge</button>
+        <button class="tab-btn" type="button" data-tab="tab-water-mrf">3. Water Loop &amp; After-the-Bin MRF</button>
+      </nav>
+
+      <!-- TAB 1: SOURCE TO OUTLET -->
+      <section id="tab-grid" class="tab-panel active">
+        <div class="card">
+          <p class="section-title">Choose a power source (Lesson 1 &amp; Lesson 2)</p>
+          <div id="source-buttons" class="pill-row"></div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+            <span id="source-mech-badge" class="mech-badge"></span>
+            <span id="source-summary" style="font-size:14px; color:var(--muted);"></span>
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="grid-svg" class="diagram" viewBox="0 0 980 210" role="img" aria-label="Six-stage electrical grid diagram"></svg>
+          </div>
+          <div id="grid-stage-pills" class="pill-row" style="margin-top:12px; margin-bottom:0;"></div>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <p class="section-title">Selected grid stage inspector</p>
+            <div class="detail-box">
+              <div class="detail-header">
+                <h2 id="stage-title" class="detail-title">Stage 1</h2>
+                <span id="stage-voltage" class="kv-tag"></span>
+              </div>
+              <p id="stage-desc" style="margin:0 0 10px; font-size:14px;"></p>
+              <div class="kv-grid">
+                <div class="mini-card">
+                  <div class="mini-label">Energy / Electrical Role</div>
+                  <p id="stage-role" class="mini-val"></p>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-label">Apply (Grades 9–12) Physics</div>
+                  <p id="stage-physics" class="mini-val"></p>
+                </div>
+              </div>
+            </div>
+            <div class="safety-note">
+              <strong>Home Safety Boundary:</strong> Observe outdoor meters and transformers from the sidewalk only. Never open a breaker panel or touch utility equipment.
+            </div>
+          </div>
+
+          <div class="card">
+            <p class="section-title">Why High Voltage Saves Energy (P = V &times; I, Loss = I&sup2;R)</p>
+            <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">
+              Delivering <strong>24 MW</strong> (24,000,000 W) across a <strong>4 &Omega;</strong> transmission cable:
+            </p>
+            <div class="pill-row">
+              <button class="choice-btn active" type="button" data-i2r="24">Low Voltage: 24 kV</button>
+              <button class="choice-btn" type="button" data-i2r="240">Stepped Up 10&times;: 240 kV</button>
+            </div>
+            <div class="detail-box">
+              <div class="kv-grid" style="margin-top:0;">
+                <div class="mini-card">
+                  <div class="mini-label">Line Current (I = P / V)</div>
+                  <p id="i2r-current" class="mini-val" style="font-family:var(--mono); font-weight:800;"></p>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-label">Heat Loss (I&sup2;R)</div>
+                  <p id="i2r-loss" class="mini-val" style="font-family:var(--mono); font-weight:800;"></p>
+                </div>
+              </div>
+              <div style="margin-top:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+                  <span>Power Wasted as Wire Heat</span>
+                  <span id="i2r-pct"></span>
+                </div>
+                <div class="i2r-bar-track">
+                  <div id="i2r-bar" class="i2r-bar-fill loss" style="width:16.7%;"></div>
+                </div>
+              </div>
+              <p id="i2r-note" style="margin:10px 0 0; font-size:13px; color:var(--muted);"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CLOUDY WINDLESS EVENING -->
+      <section id="tab-evening" class="tab-panel">
+        <div class="card">
+          <p class="section-title">Select weather &amp; town demand scenario (Lesson 3)</p>
+          <div id="scenario-buttons" class="pill-row"></div>
+          <p id="scenario-desc" style="margin:0 0 14px; font-size:14px; color:var(--muted);"></p>
+
+          <div class="metrics-strip">
+            <div class="metric-tile">
+              <div class="mini-label">Town Demand Target</div>
+              <div id="m-demand" class="metric-val">420 MW</div>
+            </div>
+            <div class="metric-tile">
+              <div class="mini-label">Total Grid Supply</div>
+              <div id="m-supply" class="metric-val">0 MW</div>
+            </div>
+            <div class="metric-tile">
+              <div class="mini-label">Grid Balance Status</div>
+              <div id="m-status-wrap"><span id="m-status" class="status-pill shortfall">Shortfall</span></div>
+            </div>
+            <div class="metric-tile">
+              <div class="mini-label">CO₂ Intensity &amp; Storage</div>
+              <div id="m-co2" class="metric-val">0 kg/MWh</div>
+              <div id="m-storage-hrs" style="font-size:12px; color:var(--muted); margin-top:2px;"></div>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div>
+              <p class="section-title">Dispatch sliders (respecting weather caps)</p>
+              <div id="dispatch-sliders" class="slider-list"></div>
+              <div class="action-row">
+                <button id="btn-autobalance" class="primary-btn" type="button">Auto-Balance Low-Carbon</button>
+                <button id="btn-reset-grid" class="secondary-btn" type="button">Reset Sliders</button>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-title">Real-time supply mix vs. demand</p>
+              <div class="svg-wrap" style="padding:14px;">
+                <svg id="mix-svg" viewBox="0 0 460 310" style="width:100%; height:auto; display:block;" role="img" aria-label="Grid supply vs demand chart"></svg>
+              </div>
+              <div class="detail-box" style="margin-top:12px;">
+                <div class="mini-label">480 MWh Town Storage Bank Check (Apply)</div>
+                <p id="storage-explain" style="margin:0; font-size:13px;"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WATER LOOP & MRF -->
+      <section id="tab-water-mrf" class="tab-panel">
+        <div class="card">
+          <p class="section-title">Part A: 7-Stage Drinking Water &amp; Wastewater Loop (Lesson 4)</p>
+          <div class="svg-wrap">
+            <svg id="water-svg" class="diagram" viewBox="0 0 980 230" role="img" aria-label="Seven-stage water loop diagram"></svg>
+          </div>
+          <div id="water-stage-pills" class="pill-row" style="margin-top:12px;"></div>
+          <div class="detail-box">
+            <div class="detail-header">
+              <h2 id="water-title" class="detail-title"></h2>
+              <span id="water-tag" class="kv-tag"></span>
+            </div>
+            <p id="water-explain" style="margin:0 0 10px; font-size:14px;"></p>
+            <div class="kv-grid">
+              <div class="mini-card">
+                <div class="mini-label">Grades 9–12 Mechanism (Chemistry / Microbes)</div>
+                <p id="water-apply" class="mini-val"></p>
+              </div>
+              <div class="mini-card">
+                <div class="mini-label">Non-Contact Home / Street Boundary</div>
+                <p id="water-safety" class="mini-val"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="section-title">Part B: After the Bin — Interactive MRF &amp; Fate Sorter (Lesson 5)</p>
+          <p style="margin:0 0 12px; font-size:14px; color:var(--muted);">
+            Click any household item below to trace which sorting machine or waste facility handles it—and what happens when contamination occurs.
+          </p>
+          <div id="mrf-items" class="mrf-grid"></div>
+          <div class="detail-box">
+            <div class="detail-header">
+              <h2 id="mrf-title" class="detail-title"></h2>
+              <span id="mrf-dest" class="dest-badge recycle"></span>
+            </div>
+            <div class="kv-grid" style="margin-top:0;">
+              <div class="mini-card">
+                <div class="mini-label">Sorting Tech / Facility Step</div>
+                <p id="mrf-tech" class="mini-val"></p>
+              </div>
+              <div class="mini-card">
+                <div class="mini-label">Why It Goes Here</div>
+                <p id="mrf-why" class="mini-val"></p>
+              </div>
+            </div>
+            <div class="mini-card" style="margin-top:10px;">
+              <div class="mini-label">Contamination, Economics &amp; Landfill Engineering Note</div>
+              <p id="mrf-econ" class="mini-val"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- TAB NAVIGATION ---------- */
+        const tabBtns = document.querySelectorAll(".tab-btn");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+        tabBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            tabBtns.forEach((b) => b.classList.remove("active"));
+            tabPanels.forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        /* ---------- TAB 1: SOURCE TO OUTLET ---------- */
+        const SOURCES = [
+          {
+            id: "wind",
+            name: "Wind",
+            isPV: false,
+            mechLabel: "Spinning Turbine + Generator (Electromagnetic Induction)",
+            summary: "Moving air turns aerodynamic blades connected through a shaft/gearbox to a spinning AC generator.",
+            genVoltage: "~690 V AC",
+            genDesc: "Wind turns rotor blades (kinetic energy of air -> rotational kinetic energy), spinning a generator nacelle atop the tower.",
+            genRole: "Wind turbine rotor + gearbox + AC generator (no boiler or combustion).",
+            genPhysics: "Electromagnetic induction: changing magnetic flux in stator coils induces ~690 V AC; output varies with wind speed cubed."
+          },
+          {
+            id: "hydro",
+            name: "Hydropower",
+            isPV: false,
+            mechLabel: "Spinning Turbine + Generator (Water Turbine)",
+            summary: "Elevated reservoir water falls down a penstock to spin a water turbine and synchronous AC generator.",
+            genVoltage: "~13.8 kV AC",
+            genDesc: "Gravitational potential energy of dammed water accelerates through a penstock and spins a Francis or Kaplan water turbine.",
+            genRole: "Water turbine + synchronous generator; sluice gates allow rapid dispatch in minutes.",
+            genPhysics: "Power scales with head height and flow rate (P = rho * g * Q * h * efficiency); generator stays synchronized at 60 Hz."
+          },
+          {
+            id: "nuclear",
+            name: "Nuclear",
+            isPV: false,
+            mechLabel: "Spinning Turbine + Generator (Steam Turbine)",
+            summary: "Uranium fission releases thermal energy to boil water into high-pressure steam that spins a turbine + generator.",
+            genVoltage: "~22 kV AC",
+            genDesc: "Controlled nuclear fission heats coolant water; steam drives multi-stage turbines coupled to a massive AC generator.",
+            genRole: "Reactor heat -> steam turbine + generator (steady 24/7 zero-carbon baseload).",
+            genPhysics: "Steam expands across turbine blades (Rankine cycle); condensers cool exhaust steam back to liquid water for reuse."
+          },
+          {
+            id: "fossil",
+            name: "Coal / Gas Fossil Fuels",
+            isPV: false,
+            mechLabel: "Spinning Turbine + Generator (Steam / Combined-Cycle)",
+            summary: "Fuel combustion creates hot gas or steam to spin a turbine + generator; emits CO₂.",
+            genVoltage: "~18–24 kV AC",
+            genDesc: "Coal boils water for a steam turbine; combined-cycle natural gas spins a gas turbine AND uses exhaust heat to spin a steam turbine.",
+            genRole: "Chemical energy -> thermal energy -> spinning turbine(s) + AC generator.",
+            genPhysics: "Combined-cycle gas pairs Brayton + Rankine cycles (~55–60% thermal efficiency), cutting CO₂ roughly in half vs. coal."
+          },
+          {
+            id: "solar",
+            name: "Solar PV",
+            isPV: true,
+            mechLabel: "Semiconductor PV + Inverter (No Spinning Turbine!)",
+            summary: "Photons knock electrons loose in silicon solar cells to make DC electricity; an inverter converts DC to grid AC.",
+            genVoltage: "~600–1,500 V DC -> 480 V AC",
+            genDesc: "Solid-state silicon photovoltaic panels produce direct current (DC) with zero moving parts; power inverters synthesize synchronized 60 Hz AC.",
+            genRole: "Sunlight -> semiconductor DC -> solid-state inverter (AC) -> pad transformer.",
+            genPhysics: "Photons above silicon's bandgap (~1.1 eV) create electron-hole pairs across a p-n junction; inverter locks phase to 60 Hz AC."
+          },
+          {
+            id: "geothermal",
+            name: "Geothermal",
+            isPV: false,
+            mechLabel: "Spinning Turbine + Generator (Geothermal Steam)",
+            summary: "Deep underground heat flashes water to steam (or heats a binary fluid) to spin a turbine + generator 24/7.",
+            genVoltage: "~13.8 kV AC",
+            genDesc: "Production wells bring underground steam or hot brine to the surface to drive a turbine + generator, then reinject cooled water underground.",
+            genRole: "Earth thermal energy -> steam/binary turbine + AC generator (continuous baseload).",
+            genPhysics: "Binary-cycle plants use a low-boiling secondary fluid in a closed loop so moderately hot brine can still spin a turbine."
+          }
+        ];
+
+        const GRID_STAGES = [
+          {
+            id: 0,
+            short: "1. Generation",
+            title: "Stage 1: Power Generation",
+            voltage: "Source-dependent",
+            desc: "",
+            role: "",
+            physics: ""
+          },
+          {
+            id: 1,
+            short: "2. Step-Up",
+            title: "Stage 2: Step-Up Transformer",
+            voltage: "13–24 kV -> 230–500 kV",
+            desc: "A large oil-cooled substation transformer next to the plant raises AC voltage 10x–30x before power enters long transmission lines.",
+            role: "Steps voltage UP and current DOWN without changing total power (minus tiny core losses).",
+            physics: "Transformer turns ratio V2/V1 = N2/N1 works because changing AC magnetic flux induces higher voltage in more secondary turns."
+          },
+          {
+            id: 2,
+            short: "3. Transmission",
+            title: "Stage 3: High-Voltage Transmission Lines",
+            voltage: "230–500 kV AC",
+            desc: "Tall steel lattice towers carry thick aluminum-steel cables across cities and valleys at very high voltage and low current.",
+            role: "Transports megawatts across tens or hundreds of kilometers with minimal resistive heating.",
+            physics: "Because P_loss = I^2 * R, cutting current by 10x via 10x higher voltage cuts line heat loss by 100x."
+          },
+          {
+            id: 3,
+            short: "4. Substation",
+            title: "Stage 4: Regional Distribution Substation",
+            voltage: "230–500 kV -> 12–34 kV",
+            desc: "Fenced town substations step voltage back down to safer neighborhood distribution levels and split power onto local feeders with protective relays.",
+            role: "Steps voltage DOWN for town streets and isolates faults with high-voltage circuit breakers.",
+            physics: "Intermediate distribution voltage (12–34 kV) balances reasonable pole/underground insulation against moderate feeder losses."
+          },
+          {
+            id: 4,
+            short: "5. Local Xfmr",
+            title: "Stage 5: Neighborhood Pole / Pad Transformer",
+            voltage: "12–34 kV -> 120 / 240 V",
+            desc: "Gray pole-mounted cylinders or green yard pad boxes serve a handful of homes, stepping voltage down to household levels.",
+            role: "Final step-down to split-phase 120 V / 240 V AC safe for building wiring.",
+            physics: "A center-tapped secondary winding provides two 120 V legs 180 degrees out of phase, giving 120 V to neutral or 240 V line-to-line."
+          },
+          {
+            id: 5,
+            short: "6. Home Outlet",
+            title: "Stage 6: Home Meter, Breaker Panel & Outlet",
+            voltage: "120 V / 240 V AC (60 Hz)",
+            desc: "Power passes through your outdoor kWh utility meter into the main breaker panel, which splits parallel circuits to 120 V outlets and 240 V appliances.",
+            role: "Measures kWh energy used and trips breakers open immediately if overcurrent occurs.",
+            physics: "Home outlets are wired in parallel so every appliance sees ~120 V independently; breakers limit current below wire thermal limits."
+          }
+        ];
+
+        let selectedSourceId = "wind";
+        let selectedStageIdx = 0;
+
+        const sourceBtnWrap = document.getElementById("source-buttons");
+        const stagePillsWrap = document.getElementById("grid-stage-pills");
+
+        SOURCES.forEach((src) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice-btn" + (src.id === selectedSourceId ? " active" : "");
+          b.textContent = src.name;
+          b.dataset.sourceId = src.id;
+          b.addEventListener("click", () => {
+            selectedSourceId = src.id;
+            renderTab1();
+          });
+          sourceBtnWrap.appendChild(b);
+        });
+
+        GRID_STAGES.forEach((st, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice-btn" + (idx === selectedStageIdx ? " active" : "");
+          b.textContent = st.short;
+          b.dataset.stageIdx = String(idx);
+          b.addEventListener("click", () => {
+            selectedStageIdx = idx;
+            renderTab1();
+          });
+          stagePillsWrap.appendChild(b);
+        });
+
+        function renderGridSvg(src) {
+          const svg = document.getElementById("grid-svg");
+          const xs = [18, 178, 338, 498, 658, 818];
+          const labels = [
+            src.name,
+            "Step-Up Xfmr",
+            "HV Lines",
+            "Substation",
+            "Pole / Pad Xfmr",
+            "Breaker & Outlet"
+          ];
+          const subs = [
+            src.isPV ? "PV + Inverter" : "Turbine + Gen",
+            "Voltage UP",
+            "230-500 kV",
+            "Voltage DOWN",
+            "120/240 V",
+            "Home Parallel"
+          ];
+
+          let html = `
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2146e0" />
+              </marker>
+            </defs>
+          `;
+
+          for (let i = 0; i < xs.length - 1; i++) {
+            const x1 = xs[i] + 138;
+            const x2 = xs[i + 1] - 4;
+            html += `<line x1="${x1}" y1="95" x2="${x2}" y2="95" stroke="#2146e0" stroke-width="3" marker-end="url(#arr)" />`;
+          }
+
+          xs.forEach((x, idx) => {
+            const isSel = idx === selectedStageIdx;
+            const fill = isSel ? "#2146e0" : "#ffffff";
+            const stroke = isSel ? "#090d18" : "#cbd5e1";
+            const textFill = isSel ? "#ffffff" : "#090d18";
+            const subFill = isSel ? "#e0e7ff" : "#4b5563";
+            const badgeFill = idx === 0 ? (src.isPV ? "#eef2ff" : "#b2f522") : "#f1f5f9";
+            const badgeText = idx === 0 ? (src.isPV ? "SOLID-STATE PV" : "SPINNING TURBINE") : (idx === 1 ? "STEP UP" : idx === 3 || idx === 4 ? "STEP DOWN" : idx === 2 ? "LOW CURRENT" : "120 / 240 V");
+            const badgeTxtColor = idx === 0 && src.isPV ? "#1734b3" : "#090d18";
+
+            html += `
+              <g class="stage-node" data-idx="${idx}">
+                <rect class="node-box" x="${x}" y="40" width="138" height="110" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.5 : 1.5}" />
+                <rect x="${x + 10}" y="50" width="118" height="20" rx="6" fill="${badgeFill}" />
+                <text x="${x + 69}" y="64" text-anchor="middle" font-size="9.5" font-weight="800" fill="${badgeTxtColor}">${badgeText}</text>
+                <text x="${x + 69}" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="${textFill}">${labels[idx]}</text>
+                <text x="${x + 69}" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="${subFill}">${subs[idx]}</text>
+                <text x="${x + 69}" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="${subFill}">Click to inspect</text>
+              </g>
+            `;
+          });
+
+          svg.innerHTML = html;
+          svg.querySelectorAll(".stage-node").forEach((g) => {
+            g.addEventListener("click", () => {
+              selectedStageIdx = Number(g.dataset.idx);
+              renderTab1();
+            });
+          });
+        }
+
+        function renderTab1() {
+          const src = SOURCES.find((s) => s.id === selectedSourceId);
+          sourceBtnWrap.querySelectorAll(".choice-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.sourceId === selectedSourceId);
+          });
+          stagePillsWrap.querySelectorAll(".choice-btn").forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.stageIdx) === selectedStageIdx);
+          });
+
+          const mechBadge = document.getElementById("source-mech-badge");
+          mechBadge.textContent = src.mechLabel;
+          mechBadge.classList.toggle("pv", src.isPV);
+          document.getElementById("source-summary").textContent = src.summary;
+
+          renderGridSvg(src);
+
+          const st = GRID_STAGES[selectedStageIdx];
+          if (selectedStageIdx === 0) {
+            document.getElementById("stage-title").textContent = "Stage 1: " + src.name + " Generation";
+            document.getElementById("stage-voltage").textContent = src.genVoltage;
+            document.getElementById("stage-desc").textContent = src.genDesc;
+            document.getElementById("stage-role").textContent = src.genRole;
+            document.getElementById("stage-physics").textContent = src.genPhysics;
+          } else {
+            document.getElementById("stage-title").textContent = st.title;
+            document.getElementById("stage-voltage").textContent = st.voltage;
+            document.getElementById("stage-desc").textContent = st.desc;
+            document.getElementById("stage-role").textContent = st.role;
+            document.getElementById("stage-physics").textContent = st.physics;
+          }
+        }
+
+        // I^2R comparison buttons
+        const i2rBtns = document.querySelectorAll("[data-i2r]");
+        function renderI2R(kv) {
+          i2rBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.i2r) === kv));
+          const P = 24000000;
+          const R = 4;
+          const V = kv * 1000;
+          const I = P / V;
+          const lossW = I * I * R;
+          const lossMW = lossW / 1000000;
+          const pct = (lossW / P) * 100;
+
+          document.getElementById("i2r-current").textContent = I.toLocaleString() + " A";
+          document.getElementById("i2r-loss").textContent = lossMW.toFixed(2) + " MW";
+          document.getElementById("i2r-pct").textContent = pct.toFixed(2) + "% of 24 MW";
+          document.getElementById("i2r-bar").style.width = Math.max(1.5, Math.min(100, pct * 4)) + "%";
+          document.getElementById("i2r-note").textContent =
+            kv === 24
+              ? "At 24 kV, high current (1,000 A) turns 4.00 MW—one-sixth of the plant's output—into heat in the wires."
+              : "Stepping up 10x to 240 kV cuts current 10x to 100 A, dropping I^2R heat waste by 100x (down to 0.04 MW)!";
+        }
+        i2rBtns.forEach((b) => b.addEventListener("click", () => renderI2R(Number(b.dataset.i2r))));
+
+        /* ---------- TAB 2: CLOUDY WINDLESS EVENING ---------- */
+        const SCENARIOS = [
+          {
+            id: "cloudy-evening",
+            name: "Cloudy, Windless Evening",
+            demand: 420,
+            desc: "7:00 PM overcast & dead calm: Solar PV is locked at 0 MW (sunset + clouds) and Wind is capped at 15 MW. Balance 420 MW using baseload, hydro, storage, and gas.",
+            caps: { solar: 0, wind: 15, hydro: 110, nuclearGeo: 180, gas: 220, storage: 140 },
+            initial: { solar: 0, wind: 0, hydro: 60, nuclearGeo: 140, gas: 80, storage: 40 },
+            auto: { solar: 0, wind: 10, hydro: 110, nuclearGeo: 180, gas: 20, storage: 100 }
+          },
+          {
+            id: "sunny-noon",
+            name: "Sunny, Windy Noon",
+            demand: 340,
+            desc: "Midday sunshine and brisk wind: cheap Solar + Wind can exceed 340 MW demand, leaving surplus electricity to charge Grid Storage for tonight!",
+            caps: { solar: 190, wind: 150, hydro: 110, nuclearGeo: 180, gas: 220, storage: 140 },
+            initial: { solar: 160, wind: 110, hydro: 40, nuclearGeo: 120, gas: 0, storage: 0 },
+            auto: { solar: 140, wind: 90, hydro: 20, nuclearGeo: 90, gas: 0, storage: 0 }
+          },
+          {
+            id: "hot-afternoon",
+            name: "Hot Peak Afternoon",
+            demand: 540,
+            desc: "Heatwave air-conditioning peak at 4:30 PM: high demand (540 MW), strong solar, light wind. Watch storage duration as solar starts tapering.",
+            caps: { solar: 150, wind: 45, hydro: 110, nuclearGeo: 180, gas: 220, storage: 140 },
+            initial: { solar: 130, wind: 25, hydro: 80, nuclearGeo: 160, gas: 60, storage: 50 },
+            auto: { solar: 140, wind: 30, hydro: 100, nuclearGeo: 180, gas: 10, storage: 80 }
+          },
+          {
+            id: "winter-morning",
+            name: "Winter Morning Peak",
+            demand: 490,
+            desc: "7:30 AM freezing commute & heating demand: dim low sun (25 MW solar cap) with moderate wind. Needs firm capacity.",
+            caps: { solar: 25, wind: 90, hydro: 110, nuclearGeo: 180, gas: 220, storage: 140 },
+            initial: { solar: 15, wind: 55, hydro: 80, nuclearGeo: 160, gas: 90, storage: 40 },
+            auto: { solar: 20, wind: 80, hydro: 100, nuclearGeo: 180, gas: 30, storage: 80 }
+          }
+        ];
+
+        const DISPATCH_META = [
+          { key: "solar", label: "Solar PV", co2: 0, color: "#eab308" },
+          { key: "wind", label: "Wind Turbines", co2: 0, color: "#0ea5e9" },
+          { key: "hydro", label: "Hydropower", co2: 0, color: "#2146e0" },
+          { key: "nuclearGeo", label: "Nuclear & Geothermal", co2: 0, color: "#15803d" },
+          { key: "gas", label: "Natural Gas", co2: 430, color: "#64748b" },
+          { key: "storage", label: "Grid Storage (480 MWh Bank)", co2: 0, color: "#84cc16" }
+        ];
+
+        let activeScenarioId = "cloudy-evening";
+        let dispatchValues = Object.assign({}, SCENARIOS[0].initial);
+
+        const scenarioBtnWrap = document.getElementById("scenario-buttons");
+        SCENARIOS.forEach((sc) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice-btn" + (sc.id === activeScenarioId ? " active" : "");
+          b.textContent = sc.name;
+          b.dataset.scId = sc.id;
+          b.addEventListener("click", () => {
+            activeScenarioId = sc.id;
+            dispatchValues = Object.assign({}, sc.initial);
+            renderTab2();
+          });
+          scenarioBtnWrap.appendChild(b);
+        });
+
+        function renderMixSvg(sc, totalSupply) {
+          const svg = document.getElementById("mix-svg");
+          const maxScale = Math.max(sc.demand + 80, totalSupply + 40, 580);
+          const barW = 326;
+          const x0 = 96;
+          const shortLabels = {
+            solar: "Solar PV",
+            wind: "Wind",
+            hydro: "Hydropower",
+            nuclearGeo: "Nuclear/Geo",
+            gas: "Natural Gas",
+            storage: "Storage",
+          };
+
+          let html = `
+            <text x="${x0}" y="22" font-size="12" font-weight="800" fill="#4b5563">SUPPLY BY SOURCE (MW)</text>
+          `;
+
+          DISPATCH_META.forEach((m, i) => {
+            const y = 42 + i * 38;
+            const val = dispatchValues[m.key];
+            const cap = sc.caps[m.key];
+            const w = (val / maxScale) * barW;
+            const capX = x0 + (cap / maxScale) * barW;
+            html += `
+              <text x="${x0 - 10}" y="${y + 16}" text-anchor="end" font-size="11" font-weight="700" fill="#090d18">${shortLabels[m.key] || m.label.split(" ")[0]}</text>
+              <rect x="${x0}" y="${y}" width="${barW}" height="22" rx="6" fill="#e2e8f0" />
+              <rect x="${x0}" y="${y}" width="${w}" height="22" rx="6" fill="${m.color}" />
+              <line x1="${capX}" y1="${y - 2}" x2="${capX}" y2="${y + 24}" stroke="#090d18" stroke-dasharray="3,2" stroke-width="1.5" />
+              <text x="${x0 + w + 6}" y="${y + 15}" font-size="11" font-weight="800" fill="#090d18">${val} MW</text>
+            `;
+          });
+
+          const totalY = 274;
+          const totW = Math.min(barW, (totalSupply / maxScale) * barW);
+          const demX = x0 + (sc.demand / maxScale) * barW;
+          const diff = totalSupply - sc.demand;
+          const barColor = Math.abs(diff) <= 10 ? "#15803d" : diff < -10 ? "#b91c1c" : "#b45309";
+
+          html += `
+            <rect x="${x0}" y="${totalY}" width="${barW}" height="24" rx="6" fill="#e2e8f0" />
+            <rect x="${x0}" y="${totalY}" width="${totW}" height="24" rx="6" fill="${barColor}" />
+            <line x1="${demX}" y1="${totalY - 8}" x2="${demX}" y2="${totalY + 30}" stroke="#090d18" stroke-width="2.5" />
+            <text x="${x0 - 8}" y="${totalY + 16}" text-anchor="end" font-size="11.5" font-weight="800" fill="#090d18">TOTAL</text>
+            <text x="${demX}" y="${totalY - 11}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#090d18">Target ${sc.demand} MW</text>
+          `;
+
+          svg.innerHTML = html;
+        }
+
+        function renderTab2() {
+          const sc = SCENARIOS.find((s) => s.id === activeScenarioId);
+          scenarioBtnWrap.querySelectorAll(".choice-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.scId === activeScenarioId);
+          });
+          document.getElementById("scenario-desc").textContent = sc.desc;
+
+          const sliderWrap = document.getElementById("dispatch-sliders");
+          sliderWrap.innerHTML = "";
+
+          DISPATCH_META.forEach((m) => {
+            const cap = sc.caps[m.key];
+            if (dispatchValues[m.key] > cap) dispatchValues[m.key] = cap;
+            const val = dispatchValues[m.key];
+            const isLockedZero = cap === 0;
+
+            const row = document.createElement("div");
+            row.className = "slider-row" + (isLockedZero ? " locked" : "");
+            row.innerHTML = `
+              <div class="slider-head">
+                <span class="slider-name">
+                  ${m.label}
+                  <span class="cap-tag">Cap: ${cap} MW</span>
+                </span>
+                <span class="mw-readout">${val} MW</span>
+              </div>
+              <input type="range" min="0" max="${cap}" step="5" value="${val}" ${isLockedZero ? "disabled" : ""} />
+            `;
+            const input = row.querySelector("input");
+            input.addEventListener("input", () => {
+              dispatchValues[m.key] = Number(input.value);
+              row.querySelector(".mw-readout").textContent = dispatchValues[m.key] + " MW";
+              updateTab2Metrics(sc);
+            });
+            sliderWrap.appendChild(row);
+          });
+
+          updateTab2Metrics(sc);
+        }
+
+        function updateTab2Metrics(sc) {
+          const totalSupply = DISPATCH_META.reduce((acc, m) => acc + dispatchValues[m.key], 0);
+          const totalCo2KgHr = DISPATCH_META.reduce((acc, m) => acc + dispatchValues[m.key] * m.co2, 0);
+          const co2Intensity = totalSupply > 0 ? Math.round(totalCo2KgHr / totalSupply) : 0;
+
+          document.getElementById("m-demand").textContent = sc.demand + " MW";
+          document.getElementById("m-supply").textContent = totalSupply + " MW";
+          document.getElementById("m-co2").textContent = co2Intensity + " kg/MWh";
+
+          const delta = totalSupply - sc.demand;
+          const stEl = document.getElementById("m-status");
+          if (Math.abs(delta) <= 10) {
+            stEl.textContent = "Balanced ✓ (" + (delta >= 0 ? "+" : "") + delta + " MW)";
+            stEl.className = "status-pill balanced";
+          } else if (delta < -10) {
+            stEl.textContent = "Shortfall ⚠ (" + delta + " MW)";
+            stEl.className = "status-pill shortfall";
+          } else {
+            stEl.textContent = "Oversupply (+" + delta + " MW)";
+            stEl.className = "status-pill oversupply";
+          }
+
+          const storMW = dispatchValues.storage;
+          const hrsEl = document.getElementById("m-storage-hrs");
+          const expEl = document.getElementById("storage-explain");
+          if (storMW === 0) {
+            hrsEl.textContent = "Storage: Standby (480 MWh)";
+            expEl.textContent =
+              "Storage discharge is 0 MW. If the grid has surplus midday power, batteries or pumped hydro can charge instead of wasting solar/wind.";
+          } else {
+            const hrs = 480 / storMW;
+            hrsEl.textContent = "Reserve: " + hrs.toFixed(1) + " hrs left";
+            expEl.textContent =
+              "At " +
+              storMW +
+              " MW discharge, a 480 MWh reserve lasts " +
+              hrs.toFixed(1) +
+              " hours before emptying" +
+              (hrs < 4 ? " (short for a full evening peak—pair with baseload or hydro!)." : " (covers an entire evening peak!).");
+          }
+
+          renderMixSvg(sc, totalSupply);
+        }
+
+        document.getElementById("btn-autobalance").addEventListener("click", () => {
+          const sc = SCENARIOS.find((s) => s.id === activeScenarioId);
+          dispatchValues = Object.assign({}, sc.auto);
+          renderTab2();
+        });
+
+        document.getElementById("btn-reset-grid").addEventListener("click", () => {
+          const sc = SCENARIOS.find((s) => s.id === activeScenarioId);
+          dispatchValues = Object.assign({}, sc.initial);
+          renderTab2();
+        });
+
+        /* ---------- TAB 3: WATER LOOP & MRF ---------- */
+        const WATER_STAGES = [
+          {
+            short: "1. Reservoir",
+            title: "1. Watershed & Reservoir",
+            tag: "Raw Source Water",
+            explain: "Rain, snowmelt, rivers, and aquifers collect inside a protected watershed or reservoir before entering town intake pipes.",
+            apply: "Raw surface water carries dissolved minerals, negatively charged clay colloids, natural organic matter, and microbes.",
+            safety: "Stay outside fenced reservoir embankments and never enter intake structures."
+          },
+          {
+            short: "2. Water Plant",
+            title: "2. Drinking Water Treatment Plant",
+            tag: "4-Step Purification",
+            explain: "Water undergoes coagulation, sedimentation, sand/carbon filtration, and disinfection (chlorine, chloramines, or UV) to become safe drinking water.",
+            apply: "Alum (Al³⁺) or ferric coagulants neutralize negative surface charges on clay particles so they clump into heavy floc and settle.",
+            safety: "Never mix household cleaners or handle pool/industrial disinfectants without adult supervision."
+          },
+          {
+            short: "3. Water Tower",
+            title: "3. Elevated Water Tower & Mains",
+            tag: "40–80 psi Gravity Pressure",
+            explain: "Pumps lift clean water up into an elevated tank; gravity then maintains steady pressure through underground pipes even during brief power flickers.",
+            apply: "Hydrostatic pressure P = rho * g * h (~0.43 psi per foot of water height) stabilizes flow and buffers morning/evening peaks.",
+            safety: "Observe street hydrants and water meter boxes from the sidewalk only—never lift utility covers."
+          },
+          {
+            short: "4. Home Tap",
+            title: "4. Home Plumbing & Tap",
+            tag: "Potable Delivery",
+            explain: "Clean pressurized water arrives at sinks, showers, and appliances; a trace safe chlorine residual guards pipes against bacterial regrowth.",
+            apply: "Copper, PEX, or lined pipes keep lead out; backflow preventers stop outdoor hoses from siphoning dirty water backward into mains.",
+            safety: "Run cold tap water if inspecting flow; avoid pouring cooking grease or chemicals down sinks."
+          },
+          {
+            short: "5. Drain & Sewer",
+            title: "5. Drain & Sanitary Sewer",
+            tag: "Separated from Storm Drains",
+            explain: "Used indoor water flows by gravity down sloped sanitary sewer pipes to treatment—unlike street storm drains, which usually flow straight to creeks.",
+            apply: "Modern separated systems keep stormwater surges from flooding wastewater plants; 'flushable' wipes clog lift-station pumps.",
+            safety: "Never lift manhole covers, enter storm drains, or pour motor oil/paint onto streets."
+          },
+          {
+            short: "6. Wastewater",
+            title: "6. Wastewater Treatment Plant",
+            tag: "Primary -> Secondary -> Tertiary",
+            explain: "Screens and settling tanks remove solids (Primary), oxygen-fed microbes digest dissolved waste (Secondary), and UV/filters polish effluent (Tertiary).",
+            apply: "Aerobic bacteria consume dissolved organic carbon (measured as BOD) inside aerated tanks so downstream river oxygen isn't depleted.",
+            safety: "Only flush human waste and toilet paper; bag wipes, floss, and medications for trash or take-back drop-offs."
+          },
+          {
+            short: "7. Clean River",
+            title: "7. Clean River / Watershed Return",
+            tag: "Tested Effluent",
+            explain: "Disinfected, dechlorinated, and tested water returns safely to the river, supporting fish habitats and downstream communities.",
+            apply: "Tertiary nitrogen/phosphorus removal prevents algal blooms and eutrophication downstream while preserving dissolved oxygen.",
+            safety: "Protect local streams by picking up pet waste and keeping soap/runoff out of curb storm grates."
+          }
+        ];
+
+        let selectedWaterIdx = 0;
+        const waterPills = document.getElementById("water-stage-pills");
+        WATER_STAGES.forEach((ws, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice-btn" + (idx === selectedWaterIdx ? " active" : "");
+          b.textContent = ws.short;
+          b.dataset.wIdx = String(idx);
+          b.addEventListener("click", () => {
+            selectedWaterIdx = idx;
+            renderWater();
+          });
+          waterPills.appendChild(b);
+        });
+
+        function renderWater() {
+          waterPills.querySelectorAll(".choice-btn").forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.wIdx) === selectedWaterIdx);
+          });
+          const ws = WATER_STAGES[selectedWaterIdx];
+          document.getElementById("water-title").textContent = ws.title;
+          document.getElementById("water-tag").textContent = ws.tag;
+          document.getElementById("water-explain").textContent = ws.explain;
+          document.getElementById("water-apply").textContent = ws.apply;
+          document.getElementById("water-safety").textContent = ws.safety;
+
+          const svg = document.getElementById("water-svg");
+          const coords = [
+            { x: 20, y: 26, title: "1. Reservoir", sub: "Raw water" },
+            { x: 255, y: 26, title: "2. Water Plant", sub: "Coag + Filter" },
+            { x: 495, y: 26, title: "3. Water Tower", sub: "Gravity psi" },
+            { x: 735, y: 26, title: "4. Home Tap", sub: "Clean potable" },
+            { x: 615, y: 132, title: "5. Drain & Sewer", sub: "Sanitary pipe" },
+            { x: 355, y: 132, title: "6. Wastewater", sub: "Microbial BOD" },
+            { x: 95, y: 132, title: "7. Clean River", sub: "Safe return" }
+          ];
+
+          let html = `
+            <defs>
+              <marker id="warr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2146e0" />
+              </marker>
+            </defs>
+            <line x1="210" y1="62" x2="250" y2="62" stroke="#2146e0" stroke-width="3" marker-end="url(#warr)" />
+            <line x1="445" y1="62" x2="490" y2="62" stroke="#2146e0" stroke-width="3" marker-end="url(#warr)" />
+            <line x1="685" y1="62" x2="730" y2="62" stroke="#2146e0" stroke-width="3" marker-end="url(#warr)" />
+            <path d="M 830 98 L 830 168 L 812 168" fill="none" stroke="#2146e0" stroke-width="3" marker-end="url(#warr)" />
+            <line x1="615" y1="168" x2="552" y2="168" stroke="#2146e0" stroke-width="3" marker-end="url(#warr)" />
+            <line x1="355" y1="168" x2="292" y2="168" stroke="#2146e0" stroke-width="3" marker-end="url(#warr)" />
+            <path d="M 95 168 L 55 168 L 55 104" fill="none" stroke="#15803d" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#warr)" />
+          `;
+
+          coords.forEach((c, idx) => {
+            const isSel = idx === selectedWaterIdx;
+            const fill = isSel ? "#2146e0" : "#ffffff";
+            const stroke = isSel ? "#090d18" : "#cbd5e1";
+            const txt = isSel ? "#ffffff" : "#090d18";
+            const sub = isSel ? "#e0e7ff" : "#4b5563";
+            html += `
+              <g class="stage-node" data-widx="${idx}">
+                <rect class="node-box" x="${c.x}" y="${c.y}" width="190" height="72" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.5 : 1.5}" />
+                <text x="${c.x + 95}" y="${c.y + 32}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${txt}">${c.title}</text>
+                <text x="${c.x + 95}" y="${c.y + 52}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${sub}">${c.sub}</text>
+              </g>
+            `;
+          });
+
+          svg.innerHTML = html;
+          svg.querySelectorAll(".stage-node").forEach((g) => {
+            g.addEventListener("click", () => {
+              selectedWaterIdx = Number(g.dataset.widx);
+              renderWater();
+            });
+          });
+        }
+
+        /* ---------- TAB 3 PART B: MRF SORTER ---------- */
+        const MRF_ITEMS = [
+          {
+            id: "alu",
+            name: "Aluminum Can",
+            sub: "Empty, rinsed beverage can",
+            dest: "Recycling (High-Value Bale)",
+            destClass: "recycle",
+            tech: "Eddy Current Separator (at MRF)",
+            why: "Even though aluminum is non-magnetic, a high-speed spinning magnetic rotor induces electrical eddy currents in the can—launching it forward off the belt into the aluminum bin!",
+            econ: "Recycled aluminum saves ~95% of the energy needed to refine virgin bauxite ore and pays the highest commodity revenue to offset MRF operating costs."
+          },
+          {
+            id: "pet",
+            name: "PET #1 Bottle",
+            sub: "Clear plastic water/soda bottle",
+            dest: "Recycling (Flake & Fiber)",
+            destClass: "recycle",
+            tech: "Optical NIR Scanner + Air Jet",
+            why: "Near-infrared (NIR) sensors read the unique light reflection spectrum of PET (#1) polymer in milliseconds and fire a targeted compressed-air jet to pop the bottle off the belt.",
+            econ: "Clean single-resin PET bales earn strong market value. Bottle-deposit laws reduce mixed-bin contamination and boost recovery rates."
+          },
+          {
+            id: "cardboard",
+            name: "Clean Cardboard",
+            sub: "Flattened dry shipping box",
+            dest: "Recycling (Paper Mill Pulp)",
+            destClass: "recycle",
+            tech: "Trommel / Disc Screen + Manual QC",
+            why: "Rotating star-shaped disc screens carry large, flat rigid cardboard over the top while smaller bottles and cans drop through the gaps below.",
+            econ: "Must stay dry and grease-free! Wet or food-soiled fiber weakens recycled paper pulp and can trigger entire bale rejections."
+          },
+          {
+            id: "food",
+            name: "Food Scraps",
+            sub: "Fruit peels & coffee grounds",
+            dest: "Compost Windrow (Soil)",
+            destClass: "compost",
+            tech: "Organics Collection -> Aerobic Composting",
+            why: "Microbes, oxygen, and moisture convert nitrogen-rich food scraps and carbon-rich yard trimmings into dark, nutrient-rich humus.",
+            econ: "Diverting food scraps out of landfills avoids landfill tipping fees AND prevents anaerobic bacteria from generating methane (CH₄)."
+          },
+          {
+            id: "pizza",
+            name: "Greasy Pizza Box",
+            sub: "Cheese & oil soaked into bottom",
+            dest: "Compost (if accepted) or Landfill",
+            destClass: "landfill",
+            tech: "Contamination Audit (Do NOT put in recycling!)",
+            why: "Oil and melted cheese bind permanently to paper fibers during pulping, leaving grease spots that ruin recycled paper batches.",
+            econ: "Pro tip: tear off the clean lid for paper recycling and put the greasy bottom in organics/compost (if local rules allow) or trash—avoid wish-cycling!"
+          },
+          {
+            id: "chipbag",
+            name: "Foil Chip Bag",
+            sub: "Plastic film bonded to aluminum foil",
+            dest: "Engineered Sanitary Landfill",
+            destClass: "landfill",
+            tech: "Multi-layer Composite -> Trash / Sanitary Landfill",
+            why: "Fused layers of plastic and foil cannot be separated economically at an MRF, and flexible film wraps around disc-screen shafts ('tanglers').",
+            econ: "Buried inside a lined sanitary landfill with compacted clay + HDPE geomembrane, leachate drainage pipes, daily soil cover, and methane gas capture wells."
+          }
+        ];
+
+        let selectedMrfId = "alu";
+        const mrfWrap = document.getElementById("mrf-items");
+        MRF_ITEMS.forEach((item) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "item-card-btn" + (item.id === selectedMrfId ? " active" : "");
+          b.dataset.mrfId = item.id;
+          b.innerHTML = `<strong>${item.name}</strong><span class="item-sub">${item.sub}</span>`;
+          b.addEventListener("click", () => {
+            selectedMrfId = item.id;
+            renderMrf();
+          });
+          mrfWrap.appendChild(b);
+        });
+
+        function renderMrf() {
+          mrfWrap.querySelectorAll(".item-card-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.mrfId === selectedMrfId);
+          });
+          const item = MRF_ITEMS.find((i) => i.id === selectedMrfId);
+          document.getElementById("mrf-title").textContent = item.name;
+          const destEl = document.getElementById("mrf-dest");
+          destEl.textContent = item.dest;
+          destEl.className = "dest-badge " + item.destClass;
+          document.getElementById("mrf-tech").textContent = item.tech;
+          document.getElementById("mrf-why").textContent = item.why;
+          document.getElementById("mrf-econ").textContent = item.econ;
+        }
+
+        /* ---------- INIT ---------- */
+        renderTab1();
+        renderI2R(24);
+        renderTab2();
+        renderWater();
+        renderMrf();
+      })();
+    </script>
+  </body>
+</html>

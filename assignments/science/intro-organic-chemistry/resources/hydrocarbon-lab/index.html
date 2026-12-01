@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hydrocarbon &amp; IUPAC Naming Lab • OpenTutor</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-alt: #f8fafd;
+        --ink: #090d18;
+        --muted: #4b5563;
+        --border: #dbe2ee;
+        --cobalt: #2146e0;
+        --cobalt-dark: #1734b3;
+        --cobalt-soft: #eef2ff;
+        --lime: #b2f522;
+        --lime-soft: #f2fce0;
+        --good: #15803d;
+        --good-soft: #ecfdf5;
+        --bad: #b91c1c;
+        --bad-soft: #fef2f2;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --radius: 14px;
+        --shadow: 0 8px 24px rgba(9, 13, 24, 0.06), 0 1px 2px rgba(9, 13, 24, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 24px 18px 64px;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        border: 1px solid #c7d2fe;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+      }
+
+      .eyebrow-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime);
+        border: 1px solid var(--ink);
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(24px, 3vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        font-weight: 800;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        max-width: 640px;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .back-link:hover {
+        border-color: var(--cobalt);
+        color: var(--cobalt);
+        transform: translateY(-1px);
+      }
+
+      /* Tabs */
+      .tabs {
+        display: inline-flex;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(9, 13, 24, 0.04);
+      }
+
+      .tab-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .tab-btn:hover {
+        color: var(--ink);
+        background: var(--surface-alt);
+      }
+
+      .tab-btn.active {
+        background: var(--cobalt);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(33, 70, 224, 0.25);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* Cards and Layout */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-bottom: 18px;
+      }
+
+      .builder-grid {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      @media (max-width: 860px) {
+        .builder-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 14px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .control-group {
+        margin-bottom: 18px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .control-group:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .control-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .control-sub {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--cobalt);
+        font-family: var(--mono);
+      }
+
+      .pill-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .pill-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 10px;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+        text-align: center;
+      }
+
+      .pill-btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .pill-btn.active,
+      .pill-btn.active:hover:not(:disabled) {
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
+      }
+
+      .pill-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+        background: #f1f5f9;
+        color: var(--muted);
+      }
+
+      .pill-btn .mini-prefix {
+        display: block;
+        font-size: 10px;
+        font-weight: 600;
+        opacity: 0.85;
+        font-family: var(--mono);
+      }
+
+      .note-box {
+        margin-top: 8px;
+        padding: 9px 11px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--muted);
+      }
+
+      .note-box.info {
+        background: var(--cobalt-soft);
+        border-color: #c7d2fe;
+        color: #1e3a8a;
+      }
+
+      .note-box.warn {
+        background: var(--amber-soft);
+        border-color: #fde68a;
+        color: #92400e;
+      }
+
+      .note-box.lime {
+        background: var(--lime-soft);
+        border-color: #bef264;
+        color: var(--ink);
+      }
+
+      /* Name Banner & Breakdown */
+      .name-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .iupac-big {
+        font-family: var(--mono);
+        font-size: clamp(22px, 3vw, 30px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        margin: 0;
+      }
+
+      .alt-name {
+        font-size: 12.5px;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+
+      .breakdown-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .part-chip {
+        display: inline-flex;
+        flex-direction: column;
+        padding: 6px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+      }
+
+      .part-chip .part-role {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.8;
+      }
+
+      .part-chip .part-val {
+        font-family: var(--mono);
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .part-chip.branch {
+        background: var(--amber-soft);
+        border-color: #fcd34d;
+        color: #78350f;
+      }
+
+      .part-chip.root {
+        background: var(--cobalt-soft);
+        border-color: #a5b4fc;
+        color: var(--cobalt-dark);
+      }
+
+      .part-chip.locant {
+        background: var(--lime);
+        border-color: #84cc16;
+        color: var(--ink);
+      }
+
+      .part-chip.suffix {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #ffffff;
+      }
+
+      /* SVG Stage */
+      .svg-stage {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background:
+          radial-gradient(#dce3f0 1px, transparent 1px) 0 0 / 18px 18px,
+          #ffffff;
+        padding: 12px;
+        overflow-x: auto;
+        margin-bottom: 16px;
+      }
+
+      .svg-stage svg {
+        display: block;
+        margin: 0 auto;
+        max-width: 100%;
+        height: auto;
+      }
+
+      .stage-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .toggle-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .toggle-check input {
+        accent-color: var(--cobalt);
+      }
+
+      /* Formula Metrics */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      @media (max-width: 640px) {
+        .metrics-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .metric-box {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 13px;
+        background: var(--surface-alt);
+      }
+
+      .metric-label {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .metric-value {
+        font-family: var(--mono);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        word-break: break-word;
+      }
+
+      .metric-note {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      .badge-valid {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        background: var(--lime);
+        color: var(--ink);
+        border: 1px solid #84cc16;
+      }
+
+      /* Drill Tab */
+      .drill-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .mode-switch {
+        display: inline-flex;
+        gap: 6px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        padding: 4px;
+        border-radius: 10px;
+      }
+
+      .mode-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 7px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+
+      .mode-btn.active {
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      .stats-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .stat-pill {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .stat-pill strong {
+        font-family: var(--mono);
+        color: var(--cobalt);
+      }
+
+      .stat-pill.streak strong {
+        color: var(--ink);
+        background: var(--lime);
+        padding: 1px 7px;
+        border-radius: 999px;
+      }
+
+      .drill-clues {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .clue-tag {
+        font-family: var(--mono);
+        font-size: 13.5px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 8px;
+        background: var(--cobalt-soft);
+        color: var(--cobalt-dark);
+        border: 1px solid #c7d2fe;
+      }
+
+      .answer-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .text-input {
+        flex: 1 1 260px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        border: 1.5px solid var(--border);
+        font-family: var(--mono);
+        font-size: 15px;
+        color: var(--ink);
+        background: var(--surface);
+      }
+
+      .text-input:focus {
+        outline: none;
+        border-color: var(--cobalt);
+        box-shadow: 0 0 0 3px rgba(33, 70, 224, 0.14);
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+
+      .btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        background: var(--surface-alt);
+      }
+
+      .btn.primary {
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
+      }
+
+      .btn.primary:hover:not(:disabled) {
+        background: var(--cobalt-dark);
+      }
+
+      .btn.lime-btn {
+        background: var(--lime);
+        border-color: #84cc16;
+        color: var(--ink);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .mc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      @media (max-width: 600px) {
+        .mc-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .mc-btn {
+        appearance: none;
+        text-align: left;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1.5px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+
+      .mc-btn:hover:not(:disabled) {
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+      }
+
+      .mc-btn.correct {
+        border-color: var(--good);
+        background: var(--good-soft);
+        color: var(--good);
+      }
+
+      .mc-btn.wrong {
+        border-color: var(--bad);
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+
+      .feedback-box {
+        border-radius: 12px;
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        margin-top: 10px;
+        display: none;
+      }
+
+      .feedback-box.show {
+        display: block;
+      }
+
+      .feedback-box.good {
+        background: var(--good-soft);
+        border-color: #86efac;
+        color: #14532d;
+      }
+
+      .feedback-box.bad {
+        background: var(--bad-soft);
+        border-color: #fca5a5;
+        color: #7f1d1d;
+      }
+
+      .feedback-title {
+        font-weight: 800;
+        font-size: 15px;
+        margin-bottom: 6px;
+      }
+
+      .feedback-steps {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        font-size: 13.5px;
+      }
+
+      .safety-footer {
+        margin-top: 22px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="topbar">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> OpenTutor • Grades 7–12 Modeling Lab</div>
+          <h1>Hydrocarbon &amp; IUPAC Naming Lab</h1>
+          <p class="subtitle">
+            Build C1–C10 alkanes, alkenes, and alkynes, inspect carbon's four-bond rule live, and practice systematic IUPAC naming.
+          </p>
+        </div>
+        <a class="back-link" href="../../README.md">← Back to Unit Overview</a>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Lab tools">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="builder">1. Molecule Builder</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="drill">2. IUPAC Naming Drill</button>
+      </div>
+
+      <!-- TAB 1: MOLECULE BUILDER -->
+      <section id="panel-builder" class="tab-panel active" role="tabpanel">
+        <div class="builder-grid">
+          <!-- Controls -->
+          <div class="card">
+            <h2 class="section-title">Build Controls</h2>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>1. Carbon Chain Length</span>
+                <span class="control-sub" id="ctrl-chain-label">C4 (but-)</span>
+              </div>
+              <div class="pill-grid" id="chain-buttons"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>2. Hydrocarbon Family</span>
+                <span class="control-sub" id="ctrl-family-label">Alkane (-ane)</span>
+              </div>
+              <div class="pill-row" id="family-buttons"></div>
+              <div class="note-box warn" id="c1-note" style="display:none;">
+                Alkenes (<code>C=C</code>) and alkynes (<code>C≡C</code>) require at least <strong>2 carbon atoms</strong> so two carbons can share a double or triple bond.
+              </div>
+            </div>
+
+            <div class="control-group" id="bond-pos-group">
+              <div class="control-label">
+                <span>3. Multiple Bond Position</span>
+                <span class="control-sub" id="ctrl-bond-label">C1–C2</span>
+              </div>
+              <div class="pill-row" id="bond-buttons"></div>
+              <div class="note-box info" id="locant-flip-note" style="display:none;"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>4. Optional Methyl Branch (-CH₃)</span>
+                <span class="control-sub" id="ctrl-branch-label">None</span>
+              </div>
+              <div class="pill-row" id="branch-buttons"></div>
+              <div class="note-box" id="branch-note">
+                Terminal carbons (C1 and C<sub>n</sub>) cannot hold a methyl branch because adding <code>-CH₃</code> to an end carbon just extends the main chain.
+              </div>
+            </div>
+          </div>
+
+          <!-- Output Canvas & Analysis -->
+          <div class="card">
+            <div class="name-header">
+              <div>
+                <h2 class="iupac-big" id="builder-iupac-name">butane</h2>
+                <div class="alt-name" id="builder-alt-name"></div>
+              </div>
+              <span class="badge-valid" id="valence-badge">All C = 4 bonds · All H = 1 bond</span>
+            </div>
+
+            <div class="breakdown-row" id="breakdown-row"></div>
+
+            <div class="stage-toolbar">
+              <span class="section-title" style="margin:0;">Structural Formula Diagram</span>
+              <label class="toggle-check">
+                <input type="checkbox" id="toggle-numbers" checked />
+                Show IUPAC carbon numbers
+              </label>
+            </div>
+
+            <div class="svg-stage" id="builder-svg-stage"></div>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Molecular Formula</div>
+                <div class="metric-value" id="metric-mol-formula">C₄H₁₀</div>
+                <div class="metric-note" id="metric-total-carbons">4 backbone carbons</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Condensed Formula</div>
+                <div class="metric-value" id="metric-condensed">CH₃—CH₂—CH₂—CH₃</div>
+                <div class="metric-note" id="metric-saturation">Saturated (all single C—C)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">General Formula Check</div>
+                <div class="metric-value" id="metric-general-rule">CₙH₂ₙ₊₂</div>
+                <div class="metric-note" id="metric-general-check">2(4) + 2 = 10 H ✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: IUPAC NAMING DRILL -->
+      <section id="panel-drill" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="drill-topbar">
+            <div class="mode-switch" role="group" aria-label="Grade route mode">
+              <button class="mode-btn active" data-mode="7-8">Grades 7–8: Core Chains</button>
+              <button class="mode-btn" data-mode="9-12">Grades 9–12: Locants &amp; Branches</button>
+            </div>
+            <div class="stats-row">
+              <div class="stat-pill">Score: <strong id="stat-score">0</strong> / <span id="stat-total">0</span></div>
+              <div class="stat-pill streak">Streak: <strong id="stat-streak">0</strong></div>
+              <div class="stat-pill">Best: <strong id="stat-best">0</strong></div>
+            </div>
+          </div>
+
+          <div class="drill-clues">
+            <span class="clue-tag" id="drill-formula-clue">Formula: C₄H₈</span>
+            <span class="clue-tag" id="drill-mode-clue" style="background:var(--surface-alt);color:var(--muted);border-color:var(--border);">Type the IUPAC name or pick an option below</span>
+          </div>
+
+          <div class="svg-stage" id="drill-svg-stage"></div>
+
+          <div class="answer-row">
+            <input
+              type="text"
+              id="drill-input"
+              class="text-input"
+              placeholder="Type IUPAC name (e.g., but-1-ene or 3-methylhexane)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="btn primary" id="drill-check-btn">Check Answer</button>
+            <button class="btn" id="drill-hint-btn">Hint</button>
+            <button class="btn lime-btn" id="drill-next-btn">Next Molecule →</button>
+          </div>
+
+          <div class="note-box info" id="drill-hint-box" style="display:none; margin-bottom:12px;"></div>
+
+          <div class="section-title" style="margin-top:4px;">Or Choose One Multiple-Choice Option</div>
+          <div class="mc-grid" id="drill-mc-grid"></div>
+
+          <div class="feedback-box" id="drill-feedback">
+            <div class="feedback-title" id="drill-feedback-title"></div>
+            <div id="drill-feedback-body"></div>
+            <ul class="feedback-steps" id="drill-feedback-steps"></ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="safety-footer">
+        <span><strong>Modeling-only lab:</strong> Explore carbon bonding and IUPAC rules safely offline—never test flames or solvents at home.</span>
+        <span>Accepted styles: both <code>but-1-ene</code> and <code>1-butene</code> are recognized in the drill.</span>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        const PREFIXES = [
+          "",
+          "meth",
+          "eth",
+          "prop",
+          "but",
+          "pent",
+          "hex",
+          "hept",
+          "oct",
+          "non",
+          "dec"
+        ];
+
+        const SUBSCRIPTS = {
+          "0": "₀",
+          "1": "₁",
+          "2": "₂",
+          "3": "₃",
+          "4": "₄",
+          "5": "₅",
+          "6": "₆",
+          "7": "₇",
+          "8": "₈",
+          "9": "₉"
+        };
+
+        function toSub(n) {
+          return String(n)
+            .split("")
+            .map((ch) => SUBSCRIPTS[ch] || ch)
+            .join("");
+        }
+
+        function familyMeta(family) {
+          if (family === "alkene") {
+            return { label: "Alkene (-ene)", suffix: "ene", order: 2, rule: "CₙH₂ₙ" };
+          }
+          if (family === "alkyne") {
+            return { label: "Alkyne (-yne)", suffix: "yne", order: 3, rule: "CₙH₂ₙ₋₂" };
+          }
+          return { label: "Alkane (-ane)", suffix: "ane", order: 1, rule: "CₙH₂ₙ₊₂" };
+        }
+
+        /**
+         * Computes full chemical analysis for a hydrocarbon spec:
+         * { n: 1..10, family: 'alkane'|'alkene'|'alkyne', bondPos: 1..n-1, branches: number[] }
+         * where bondPos and branches use 1-based physical left-to-right carbon indices.
+         */
+        function analyzeMolecule(spec) {
+          const n = spec.n;
+          const family = n === 1 ? "alkane" : spec.family;
+          const meta = familyMeta(family);
+          const bondPos = family === "alkane" ? null : Math.max(1, Math.min(n - 1, spec.bondPos || 1));
+          const branches = (spec.branches || []).slice().sort((a, b) => a - b);
+
+          // Count branches per physical carbon
+          const branchCount = new Array(n + 1).fill(0);
+          branches.forEach((b) => {
+            if (b >= 2 && b <= n - 1) branchCount[b] += 1;
+          });
+
+          // Determine bond order between carbon i and i+1
+          function bondOrderBetween(i) {
+            if (family === "alkane") return 1;
+            return i === bondPos ? meta.order : 1;
+          }
+
+          // Compute H count per backbone carbon and validate 4-bond rule
+          const hCounts = new Array(n + 1).fill(0);
+          let allValid = true;
+          for (let i = 1; i <= n; i++) {
+            const left = i > 1 ? bondOrderBetween(i - 1) : 0;
+            const right = i < n ? bondOrderBetween(i) : 0;
+            const br = branchCount[i];
+            const used = left + right + br;
+            if (used > 4) allValid = false;
+            hCounts[i] = Math.max(0, 4 - used);
+          }
+
+          // Determine IUPAC numbering direction ('LR' or 'RL')
+          let direction = "LR";
+          let flippedForBond = false;
+          let flippedForBranch = false;
+
+          if (family === "alkane") {
+            if (branches.length > 0) {
+              const lrLocs = branches.slice().sort((a, b) => a - b);
+              const rlLocs = branches.map((b) => n + 1 - b).sort((a, b) => a - b);
+              for (let k = 0; k < lrLocs.length; k++) {
+                if (rlLocs[k] < lrLocs[k]) {
+                  direction = "RL";
+                  flippedForBranch = true;
+                  break;
+                }
+                if (lrLocs[k] < rlLocs[k]) break;
+              }
+            }
+          } else {
+            const bondLR = bondPos;
+            const bondRL = n - bondPos;
+            if (bondRL < bondLR) {
+              direction = "RL";
+              flippedForBond = true;
+            } else if (bondRL === bondLR && branches.length > 0) {
+              const lrLocs = branches.slice().sort((a, b) => a - b);
+              const rlLocs = branches.map((b) => n + 1 - b).sort((a, b) => a - b);
+              for (let k = 0; k < lrLocs.length; k++) {
+                if (rlLocs[k] < lrLocs[k]) {
+                  direction = "RL";
+                  flippedForBranch = true;
+                  break;
+                }
+                if (lrLocs[k] < rlLocs[k]) break;
+              }
+            }
+          }
+
+          // Carbon numbers 1..n in physical order
+          const carbonNums = new Array(n + 1).fill(0);
+          for (let i = 1; i <= n; i++) {
+            carbonNums[i] = direction === "LR" ? i : n + 1 - i;
+          }
+
+          const bondLocant =
+            family === "alkane"
+              ? null
+              : direction === "LR"
+                ? bondPos
+                : n - bondPos;
+
+          const branchLocants = branches
+            .map((b) => carbonNums[b])
+            .sort((a, b) => a - b);
+
+          const root = PREFIXES[n];
+          const needsBondLocant = family !== "alkane" && n >= 4;
+
+          let branchPart = "";
+          if (branchLocants.length === 1) {
+            branchPart = branchLocants[0] + "-methyl";
+          } else if (branchLocants.length === 2) {
+            branchPart = branchLocants.join(",") + "-dimethyl";
+          } else if (branchLocants.length === 3) {
+            branchPart = branchLocants.join(",") + "-trimethyl";
+          }
+
+          const iupacName = needsBondLocant
+            ? `${branchPart}${root}-${bondLocant}-${meta.suffix}`
+            : `${branchPart}${root}${meta.suffix}`;
+
+          let altName = "";
+          if (needsBondLocant) {
+            altName = branchPart
+              ? `${branchPart}${bondLocant}-${root}${meta.suffix}`
+              : `${bondLocant}-${root}${meta.suffix}`;
+          }
+
+          // Molecular formula totals (including methyl branches)
+          const totalC = n + branches.length;
+          let totalH = branches.length * 3;
+          for (let i = 1; i <= n; i++) totalH += hCounts[i];
+
+          const molFormula = `C${totalC > 1 ? toSub(totalC) : ""}H${toSub(totalH)}`;
+
+          // Condensed formula (in IUPAC numbering order so it matches the name cleanly,
+          // or physical left-to-right order so it matches the diagram directly! Let's match physical L->R.)
+          let condensed = "";
+          for (let i = 1; i <= n; i++) {
+            const hc = hCounts[i];
+            let unit = "C";
+            if (hc === 1) unit += "H";
+            else if (hc > 1) unit += "H" + toSub(hc);
+            if (branchCount[i] === 1) unit += "(CH" + toSub(3) + ")";
+            else if (branchCount[i] === 2) unit += "(CH" + toSub(3) + ")" + toSub(2);
+            condensed += unit;
+            if (i < n) {
+              const bo = bondOrderBetween(i);
+              condensed += bo === 3 ? "≡" : bo === 2 ? "=" : "—";
+            }
+          }
+
+          // General formula check
+          let expectedH = 2 * totalC + 2;
+          let ruleExpr = `2(${totalC}) + 2 = ${expectedH} H`;
+          if (family === "alkene") {
+            expectedH = 2 * totalC;
+            ruleExpr = `2(${totalC}) = ${expectedH} H`;
+          } else if (family === "alkyne") {
+            expectedH = 2 * totalC - 2;
+            ruleExpr = `2(${totalC}) − 2 = ${expectedH} H`;
+          }
+
+          return {
+            n,
+            family,
+            meta,
+            bondPos,
+            branches,
+            branchCount,
+            hCounts,
+            carbonNums,
+            direction,
+            flippedForBond,
+            flippedForBranch,
+            bondLocant,
+            needsBondLocant,
+            branchPart,
+            branchLocants,
+            root,
+            iupacName,
+            altName,
+            totalC,
+            totalH,
+            molFormula,
+            condensed,
+            expectedH,
+            ruleExpr,
+            allValid
+          };
+        }
+
+        /**
+         * Renders a crisp vector SVG of the molecule with zero overlapping labels.
+         */
+        function renderMoleculeSVG(info, options) {
+          const showNumbers = options && options.showNumbers;
+          const n = info.n;
+          const dx = 88;
+          const marginX = 76;
+          const hasDownBranch = Object.values(info.branchCount).some((c) => c >= 2) ||
+            (info.branches.length >= 2);
+          const yMain = 176;
+          const viewW = Math.max(320, (n - 1) * dx + marginX * 2);
+          const viewH = hasDownBranch ? 376 : 284;
+
+          const els = [];
+          const line = (x1, y1, x2, y2, stroke = "#090d18", w = 2.4) =>
+            `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"/>`;
+
+          const atom = (x, y, label, isCarbon) => {
+            if (isCarbon) {
+              return `
+                <circle cx="${x}" cy="${y}" r="16" fill="#ffffff" stroke="#090d18" stroke-width="2.2"/>
+                <text x="${x}" y="${y + 5.5}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="800" fill="#090d18">${label}</text>
+              `;
+            }
+            return `
+              <circle cx="${x}" cy="${y}" r="12" fill="#f8fafd" stroke="#cbd5e1" stroke-width="1.3"/>
+              <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#334155">${label}</text>
+            `;
+          };
+
+          // 1. Backbone bonds
+          for (let i = 1; i < n; i++) {
+            const x1 = marginX + (i - 1) * dx + 17;
+            const x2 = marginX + i * dx - 17;
+            const bo = info.family !== "alkane" && i === info.bondPos ? info.meta.order : 1;
+            const stroke = bo > 1 ? "#2146e0" : "#090d18";
+            if (bo === 1) {
+              els.push(line(x1, yMain, x2, yMain, stroke, 2.5));
+            } else if (bo === 2) {
+              els.push(line(x1, yMain - 4, x2, yMain - 4, stroke, 2.5));
+              els.push(line(x1, yMain + 4, x2, yMain + 4, stroke, 2.5));
+            } else {
+              els.push(line(x1, yMain - 6.5, x2, yMain - 6.5, stroke, 2.3));
+              els.push(line(x1, yMain, x2, yMain, stroke, 2.3));
+              els.push(line(x1, yMain + 6.5, x2, yMain + 6.5, stroke, 2.3));
+            }
+          }
+
+          // Helper to draw a methyl branch either 'up' or 'down'
+          function drawMethylBranch(cx, dir) {
+            const sign = dir === "up" ? -1 : 1;
+            const cy = yMain + sign * 92; // 84 if up, 268 if down
+            els.push(line(cx, yMain + sign * 17, cx, cy - sign * 17, "#b45309", 2.4));
+
+            // 3 H atoms around branch carbon
+            const topY = cy + sign * 52; // 32 if up, 320 if down
+            const sideDx = 42;
+            els.push(line(cx, cy + sign * 17, cx, topY - sign * 13, "#64748b", 2));
+            els.push(line(cx - 17, cy, cx - sideDx + 13, cy, "#64748b", 2));
+            els.push(line(cx + 17, cy, cx + sideDx - 13, cy, "#64748b", 2));
+
+            els.push(atom(cx, topY, "H", false));
+            els.push(atom(cx - sideDx, cy, "H", false));
+            els.push(atom(cx + sideDx, cy, "H", false));
+            els.push(`
+              <circle cx="${cx}" cy="${cy}" r="16" fill="#fffbeb" stroke="#b45309" stroke-width="2.2"/>
+              <text x="${cx}" y="${cy + 5.5}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="800" fill="#78350f">C</text>
+            `);
+          }
+
+          // Track alternating branch directions when multiple carbons are branched
+          let seenBranchCarbons = 0;
+
+          // 2. Hydrogens, branches, and carbon atoms
+          for (let i = 1; i <= n; i++) {
+            const cx = marginX + (i - 1) * dx;
+            const hc = info.hCounts[i];
+            const bc = info.branchCount[i];
+
+            const hSpots = [];
+            if (bc === 0) {
+              if (n === 1) {
+                hSpots.push([cx - 52, yMain], [cx + 52, yMain], [cx, yMain - 54], [cx, yMain + 54]);
+              } else if (i === 1) {
+                if (hc === 3) hSpots.push([cx - 52, yMain], [cx, yMain - 54], [cx, yMain + 54]);
+                else if (hc === 2) hSpots.push([cx - 52, yMain], [cx, yMain - 54]);
+                else if (hc === 1) hSpots.push([cx - 52, yMain]);
+              } else if (i === n) {
+                if (hc === 3) hSpots.push([cx + 52, yMain], [cx, yMain - 54], [cx, yMain + 54]);
+                else if (hc === 2) hSpots.push([cx + 52, yMain], [cx, yMain - 54]);
+                else if (hc === 1) hSpots.push([cx + 52, yMain]);
+              } else {
+                if (hc === 2) hSpots.push([cx, yMain - 54], [cx, yMain + 54]);
+                else if (hc === 1) hSpots.push([cx, yMain + 54]);
+              }
+            } else if (bc === 1) {
+              const dir = seenBranchCarbons % 2 === 1 && hasDownBranch ? "down" : "up";
+              seenBranchCarbons++;
+              drawMethylBranch(cx, dir);
+              if (hc === 1) {
+                hSpots.push([cx, dir === "up" ? yMain + 54 : yMain - 54]);
+              }
+            } else if (bc === 2) {
+              drawMethylBranch(cx, "up");
+              drawMethylBranch(cx, "down");
+            }
+
+            hSpots.forEach(([hx, hy]) => {
+              const ang = Math.atan2(hy - yMain, hx - cx);
+              const sx1 = cx + Math.cos(ang) * 17;
+              const sy1 = yMain + Math.sin(ang) * 17;
+              const sx2 = hx - Math.cos(ang) * 13;
+              const sy2 = hy - Math.sin(ang) * 13;
+              els.push(line(sx1, sy1, sx2, sy2, "#64748b", 2));
+              els.push(atom(hx, hy, "H", false));
+            });
+
+            els.push(atom(cx, yMain, "C", true));
+
+            if (showNumbers) {
+              const badgeY = hasDownBranch ? 352 : 262;
+              const num = info.carbonNums[i];
+              const isHighlighted =
+                (info.family !== "alkane" &&
+                  (num === info.bondLocant || num === info.bondLocant + 1)) ||
+                bc > 0;
+              const fill = isHighlighted ? "#b2f522" : "#eef2ff";
+              const stroke = isHighlighted ? "#65a30d" : "#c7d2fe";
+              const txtFill = "#090d18";
+              els.push(`
+                <rect x="${cx - 12}" y="${badgeY - 12}" width="24" height="20" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+                <text x="${cx}" y="${badgeY + 2}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="800" fill="${txtFill}">${num}</text>
+              `);
+            }
+          }
+
+          return `<svg viewBox="0 0 ${viewW} ${viewH}" width="${viewW}" height="${viewH}" role="img" aria-label="Structural diagram of ${info.iupacName}">${els.join("")}</svg>`;
+        }
+
+        /* ================= TAB SWITCHING ================= */
+        const tabBtns = document.querySelectorAll(".tab-btn");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+        tabBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.tab;
+            tabBtns.forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            tabPanels.forEach((p) => {
+              p.classList.toggle("active", p.id === "panel-" + target);
+            });
+          });
+        });
+
+        /* ================= BUILDER STATE & UI ================= */
+        const state = {
+          n: 4,
+          family: "alkane",
+          bondPos: 1,
+          branchPos: null,
+          showNumbers: true
+        };
+
+        const chainButtonsEl = document.getElementById("chain-buttons");
+        const familyButtonsEl = document.getElementById("family-buttons");
+        const bondButtonsEl = document.getElementById("bond-buttons");
+        const branchButtonsEl = document.getElementById("branch-buttons");
+        const bondPosGroup = document.getElementById("bond-pos-group");
+        const c1Note = document.getElementById("c1-note");
+        const locantFlipNote = document.getElementById("locant-flip-note");
+        const branchNote = document.getElementById("branch-note");
+        const toggleNumbersEl = document.getElementById("toggle-numbers");
+
+        toggleNumbersEl.addEventListener("change", () => {
+          state.showNumbers = toggleNumbersEl.checked;
+          renderBuilder();
+        });
+
+        function isBranchValidAt(pos) {
+          if (pos === null) return { ok: true, reason: "" };
+          if (pos <= 1 || pos >= state.n) {
+            return { ok: false, reason: "End carbon extends main chain" };
+          }
+          const order = state.family === "alkane" ? 1 : familyMeta(state.family).order;
+          const left = state.family !== "alkane" && pos - 1 === state.bondPos ? order : 1;
+          const right = state.family !== "alkane" && pos === state.bondPos ? order : 1;
+          if (left + right > 3) {
+            return { ok: false, reason: "Carbon already has 4 bonds" };
+          }
+          return { ok: true, reason: "" };
+        }
+
+        function renderBuilder() {
+          // Ensure constraints stay valid after n / family / bondPos change
+          if (state.n === 1) {
+            state.family = "alkane";
+            state.bondPos = 1;
+            state.branchPos = null;
+          } else {
+            if (state.bondPos > state.n - 1) state.bondPos = 1;
+            if (!isBranchValidAt(state.branchPos).ok) state.branchPos = null;
+          }
+
+          // 1. Chain length pills
+          chainButtonsEl.innerHTML = "";
+          for (let k = 1; k <= 10; k++) {
+            const btn = document.createElement("button");
+            btn.className = "pill-btn" + (state.n === k ? " active" : "");
+            btn.innerHTML = `C${k}<span class="mini-prefix">${PREFIXES[k]}-</span>`;
+            btn.addEventListener("click", () => {
+              state.n = k;
+              renderBuilder();
+            });
+            chainButtonsEl.appendChild(btn);
+          }
+          document.getElementById("ctrl-chain-label").textContent = `C${state.n} (${PREFIXES[state.n]}-)`;
+
+          // 2. Family pills
+          familyButtonsEl.innerHTML = "";
+          [
+            { id: "alkane", label: "Alkane (-ane)" },
+            { id: "alkene", label: "Alkene (-ene)" },
+            { id: "alkyne", label: "Alkyne (-yne)" }
+          ].forEach((fam) => {
+            const btn = document.createElement("button");
+            const disabled = state.n === 1 && fam.id !== "alkane";
+            btn.className = "pill-btn" + (state.family === fam.id ? " active" : "");
+            btn.disabled = disabled;
+            btn.textContent = fam.label;
+            btn.addEventListener("click", () => {
+              state.family = fam.id;
+              renderBuilder();
+            });
+            familyButtonsEl.appendChild(btn);
+          });
+          document.getElementById("ctrl-family-label").textContent = familyMeta(state.family).label;
+          c1Note.style.display = state.n === 1 ? "block" : "none";
+
+          // 3. Multiple bond positions
+          if (state.family === "alkane" || state.n < 2) {
+            bondPosGroup.style.display = "none";
+          } else {
+            bondPosGroup.style.display = "block";
+            bondButtonsEl.innerHTML = "";
+            for (let b = 1; b <= state.n - 1; b++) {
+              const btn = document.createElement("button");
+              btn.className = "pill-btn" + (state.bondPos === b ? " active" : "");
+              btn.textContent = `C${b}–C${b + 1}`;
+              btn.addEventListener("click", () => {
+                state.bondPos = b;
+                renderBuilder();
+              });
+              bondButtonsEl.appendChild(btn);
+            }
+            document.getElementById("ctrl-bond-label").textContent = `C${state.bondPos}–C${state.bondPos + 1}`;
+          }
+
+          // Analyze molecule before rendering branches & outputs
+          const spec = {
+            n: state.n,
+            family: state.family,
+            bondPos: state.bondPos,
+            branches: state.branchPos ? [state.branchPos] : []
+          };
+          const info = analyzeMolecule(spec);
+
+          // Explain lowest-locant flip if it happened
+          if (state.family !== "alkane" && info.flippedForBond) {
+            const wouldBe = `${info.root}-${state.bondPos}-${info.meta.suffix}`;
+            locantFlipNote.style.display = "block";
+            locantFlipNote.innerHTML = `<strong>IUPAC lowest-locant rule:</strong> Numbering from the right gives the multiple bond locant <strong>${info.bondLocant}</strong> (<code>${info.iupacName}</code>), which is lower than <strong>${state.bondPos}</strong> (<code>${wouldBe}</code>). Watch the carbon numbers below the chain!`;
+          } else if (state.family !== "alkane" && state.n <= 3) {
+            locantFlipNote.style.display = "block";
+            locantFlipNote.innerHTML = `For ${state.n}-carbon chains, only one multiple-bond position is unique, so no number locant is needed in <code>${info.iupacName}</code>.`;
+          } else {
+            locantFlipNote.style.display = "none";
+          }
+
+          // 4. Branch selector
+          branchButtonsEl.innerHTML = "";
+          const noneBtn = document.createElement("button");
+          noneBtn.className = "pill-btn" + (state.branchPos === null ? " active" : "");
+          noneBtn.textContent = "None";
+          noneBtn.addEventListener("click", () => {
+            state.branchPos = null;
+            renderBuilder();
+          });
+          branchButtonsEl.appendChild(noneBtn);
+
+          let blockedReason = "";
+          for (let p = 2; p <= state.n - 1; p++) {
+            const check = isBranchValidAt(p);
+            const btn = document.createElement("button");
+            btn.className = "pill-btn" + (state.branchPos === p ? " active" : "");
+            btn.disabled = !check.ok;
+            // Show physical slot & IUPAC carbon number if active
+            const iupacPos = info.carbonNums[p];
+            btn.textContent =
+              info.direction === "RL"
+                ? `Slot ${p} (C${iupacPos})`
+                : `C${p}`;
+            if (!check.ok) {
+              btn.title = check.reason;
+              blockedReason = check.reason;
+            }
+            btn.addEventListener("click", () => {
+              state.branchPos = p;
+              renderBuilder();
+            });
+            branchButtonsEl.appendChild(btn);
+          }
+
+          if (state.n <= 2) {
+            branchNote.innerHTML = `Branching requires at least <strong>3 carbons</strong>—attaching <code>-CH₃</code> to C1 or C2 only lengthens the straight chain.`;
+          } else if (blockedReason) {
+            branchNote.innerHTML = `Disabled slots (<strong>${blockedReason}</strong>): an internal alkyne carbon already uses 3 + 1 = 4 bonds, leaving 0 bonds for a branch.`;
+          } else {
+            branchNote.innerHTML = `Terminal carbons (C1 and C<sub>${state.n}</sub>) are excluded because adding <code>-CH₃</code> to an end carbon just extends the main chain.`;
+          }
+
+          document.getElementById("ctrl-branch-label").textContent = state.branchPos
+            ? `C${info.carbonNums[state.branchPos]} (-CH₃)`
+            : "None";
+
+          // Name & breakdown
+          document.getElementById("builder-iupac-name").textContent = info.iupacName;
+          document.getElementById("builder-alt-name").textContent = info.altName
+            ? `Also written in older style as: ${info.altName}`
+            : "";
+
+          const brRow = document.getElementById("breakdown-row");
+          brRow.innerHTML = "";
+          function addChip(role, val, cls) {
+            const d = document.createElement("div");
+            d.className = "part-chip " + cls;
+            d.innerHTML = `<span class="part-role">${role}</span><span class="part-val">${val}</span>`;
+            brRow.appendChild(d);
+          }
+          if (info.branchPart) addChip("Branch", info.branchPart, "branch");
+          addChip("Root (" + info.n + " C)", info.root, "root");
+          if (info.needsBondLocant) addChip("Bond Locant", "-" + info.bondLocant + "-", "locant");
+          addChip("Suffix (" + info.family + ")", "-" + info.meta.suffix, "suffix");
+
+          // SVG
+          document.getElementById("builder-svg-stage").innerHTML = renderMoleculeSVG(info, {
+            showNumbers: state.showNumbers
+          });
+
+          // Metrics
+          document.getElementById("metric-mol-formula").textContent = info.molFormula;
+          document.getElementById("metric-total-carbons").textContent = info.branches.length
+            ? `${info.n} main-chain + ${info.branches.length} branch = ${info.totalC} total C`
+            : `${info.n} backbone carbon${info.n > 1 ? "s" : ""}`;
+          document.getElementById("metric-condensed").textContent = info.condensed;
+          document.getElementById("metric-saturation").textContent =
+            info.family === "alkane"
+              ? "Saturated (all C—C single bonds)"
+              : info.family === "alkene"
+                ? "Unsaturated (contains one C=C double bond)"
+                : "Unsaturated (contains one C≡C triple bond)";
+          document.getElementById("metric-general-rule").textContent = info.meta.rule;
+          document.getElementById("metric-general-check").textContent = `${info.ruleExpr} ✓`;
+          document.getElementById("valence-badge").textContent = info.allValid
+            ? "All C = 4 bonds · All H = 1 bond"
+            : "Valence error";
+        }
+
+        /* ================= DRILL BANK & LOGIC ================= */
+        const DRILL_BANK = {
+          "7-8": [
+            {
+              spec: { n: 1, family: "alkane", bondPos: 1, branches: [] },
+              distractors: ["ethane", "methene", "propane"],
+              hint: "1 carbon (`meth-`) with single bonds only (`-ane`).",
+              steps: ["Longest chain has 1 carbon → root `meth-`.", "All single bonds (alkane) → suffix `-ane`.", "Full name: `methane`."]
+            },
+            {
+              spec: { n: 2, family: "alkene", bondPos: 1, branches: [] },
+              distractors: ["ethane", "ethyne", "propene"],
+              hint: "2 carbons (`eth-`) joined by a double bond (`-ene`).",
+              steps: ["Longest chain has 2 carbons → root `eth-`.", "Double bond (`C=C`) → suffix `-ene`.", "Only 1 bond position exists, so no locant is needed: `ethene`."]
+            },
+            {
+              spec: { n: 2, family: "alkyne", bondPos: 1, branches: [] },
+              distractors: ["ethene", "ethane", "propyne"],
+              hint: "2 carbons (`eth-`) joined by a triple bond (`-yne`).",
+              steps: ["Longest chain has 2 carbons → root `eth-`.", "Triple bond (`C≡C`) → suffix `-yne`.", "Full name: `ethyne`."]
+            },
+            {
+              spec: { n: 3, family: "alkane", bondPos: 1, branches: [] },
+              distractors: ["butane", "ethane", "propene"],
+              hint: "3 carbons (`prop-`) with only single bonds (`-ane`).",
+              steps: ["3-carbon backbone → `prop-`.", "All single bonds (`C₃H₈` fits `2n+2`) → `-ane`.", "Full name: `propane`."]
+            },
+            {
+              spec: { n: 3, family: "alkene", bondPos: 1, branches: [] },
+              distractors: ["propane", "propyne", "but-1-ene"],
+              hint: "3 carbons (`prop-`) with one double bond (`-ene`).",
+              steps: ["3 carbons → `prop-`.", "One double bond → `-ene`.", "No locant needed for C3 alkenes: `propene`."]
+            },
+            {
+              spec: { n: 4, family: "alkane", bondPos: 1, branches: [] },
+              distractors: ["propane", "pentane", "but-1-ene"],
+              hint: "4 carbons (`but-`) with all single bonds.",
+              steps: ["4 carbons → `but-`.", "Only single bonds (`C₄H₁₀`) → `-ane`.", "Full name: `butane`."]
+            },
+            {
+              spec: { n: 4, family: "alkene", bondPos: 1, branches: [] },
+              distractors: ["but-2-ene", "but-3-ene", "butane"],
+              hint: "4 carbons (`but-`) with a double bond at the end carbon.",
+              steps: ["4 carbons → `but-`.", "Double bond at C1–C2 gives locant `1`.", "Full name: `but-1-ene` (also `1-butene`)."]
+            },
+            {
+              spec: { n: 4, family: "alkene", bondPos: 2, branches: [] },
+              distractors: ["but-1-ene", "but-2-yne", "pent-2-ene"],
+              hint: "4 carbons (`but-`) with the double bond in the middle.",
+              steps: ["4 carbons → `but-`.", "Double bond sits between C2 and C3 → locant `2`.", "Full name: `but-2-ene`."]
+            },
+            {
+              spec: { n: 4, family: "alkyne", bondPos: 1, branches: [] },
+              distractors: ["but-2-yne", "but-1-ene", "prop-1-yne"],
+              hint: "4 carbons (`but-`) with a triple bond at the end.",
+              steps: ["4 carbons → `but-`.", "Triple bond (`-yne`) at C1–C2 → locant `1`.", "Full name: `but-1-yne`."]
+            },
+            {
+              spec: { n: 5, family: "alkene", bondPos: 2, branches: [] },
+              distractors: ["pent-3-ene", "pent-1-ene", "hex-2-ene"],
+              hint: "5 carbons (`pent-`) with a double bond; pick the lower locant.",
+              steps: ["5 carbons → `pent-`.", "Double bond is between C2 and C3 (2 is lower than 3).", "Full name: `pent-2-ene`."]
+            },
+            {
+              spec: { n: 6, family: "alkane", bondPos: 1, branches: [] },
+              distractors: ["pentane", "heptane", "hex-1-ene"],
+              hint: "6 carbons (`hex-`) with single bonds only.",
+              steps: ["6 carbons → `hex-`.", "All single bonds (`C₆H₁₄`) → `-ane`.", "Full name: `hexane`."]
+            },
+            {
+              spec: { n: 7, family: "alkyne", bondPos: 1, branches: [] },
+              distractors: ["hex-1-yne", "oct-1-yne", "hept-1-ene"],
+              hint: "7 carbons (`hept-`) with a triple bond at C1–C2.",
+              steps: ["7 carbons → `hept-`.", "Triple bond at C1–C2 → `-1-yne`.", "Full name: `hept-1-yne`."]
+            },
+            {
+              spec: { n: 8, family: "alkane", bondPos: 1, branches: [] },
+              distractors: ["heptane", "nonane", "oct-1-ene"],
+              hint: "8 carbons (`oct-`) with single bonds only.",
+              steps: ["8 carbons → `oct-`.", "All single bonds (`C₈H₁₈`) → `-ane`.", "Full name: `octane`."]
+            }
+          ],
+          "9-12": [
+            {
+              spec: { n: 4, family: "alkene", bondPos: 3, branches: [] },
+              distractors: ["but-3-ene", "but-2-ene", "but-1-yne"],
+              hint: "Number from the end closest to the C=C double bond!",
+              steps: ["4 carbons → `but-`.", "Even though C=C is drawn on the right, number right-to-left so it gets locant `1` (never `3`).", "Full name: `but-1-ene`."]
+            },
+            {
+              spec: { n: 5, family: "alkyne", bondPos: 3, branches: [] },
+              distractors: ["pent-3-yne", "pent-1-yne", "pent-2-ene"],
+              hint: "5 carbons (`pent-`) with a triple bond; number from the right end.",
+              steps: ["5 carbons → `pent-`.", "Numbering right-to-left places `C≡C` between C2 and C3 → locant `2` (lower than `3`).", "Full name: `pent-2-yne`."]
+            },
+            {
+              spec: { n: 6, family: "alkene", bondPos: 5, branches: [] },
+              distractors: ["hex-5-ene", "hex-2-ene", "pent-1-ene"],
+              hint: "6 carbons (`hex-`); remember to number from the end closest to the double bond.",
+              steps: ["6 carbons → `hex-`.", "Double bond is at the right end, so numbering right-to-left gives locant `1`.", "Full name: `hex-1-ene`."]
+            },
+            {
+              spec: { n: 3, family: "alkane", bondPos: 1, branches: [2] },
+              distractors: ["butane", "2-methylbutane", "1-methylpropane"],
+              hint: "Longest chain is 3 carbons (`propane`) with one `-CH₃` branch on C2.",
+              steps: ["Longest continuous chain = 3 carbons (`propane`).", "One `-CH₃` branch sits on C2 → `2-methyl`.", "Full name: `2-methylpropane`."]
+            },
+            {
+              spec: { n: 5, family: "alkane", bondPos: 1, branches: [2] },
+              distractors: ["4-methylpentane", "3-methylpentane", "2-methylhexane"],
+              hint: "5-carbon alkane (`pentane`) with a methyl branch near the left end.",
+              steps: ["Longest chain = 5 carbons (`pentane`).", "Number left-to-right so the methyl group gets locant `2` (lower than `4`).", "Full name: `2-methylpentane`."]
+            },
+            {
+              spec: { n: 6, family: "alkane", bondPos: 1, branches: [3] },
+              distractors: ["4-methylhexane", "3-methylpentane", "2-methylhexane"],
+              hint: "6-carbon chain (`hexane`) with a methyl group on C3.",
+              steps: ["Longest chain = 6 carbons (`hexane`).", "Number left-to-right so the methyl branch gets `3` instead of `4`.", "Full name: `3-methylhexane`."]
+            },
+            {
+              spec: { n: 4, family: "alkane", bondPos: 1, branches: [2, 3] },
+              distractors: ["2,3-methylbutane", "2-methylpentane", "2,2-dimethylbutane"],
+              hint: "4-carbon chain (`butane`) with TWO methyl branches on C2 and C3.",
+              steps: ["Longest chain = 4 carbons (`butane`).", "Two `-CH₃` branches sit at C2 and C3 → `2,3-dimethyl`.", "Full name: `2,3-dimethylbutane`."]
+            },
+            {
+              spec: { n: 3, family: "alkane", bondPos: 1, branches: [2, 2] },
+              distractors: ["2-methylbutane", "2,2-methylpropane", "pentane"],
+              hint: "3-carbon parent chain (`propane`) with BOTH methyl groups on the center carbon.",
+              steps: ["Longest chain = 3 carbons (`propane`).", "Two `-CH₃` branches both attach to C2 → `2,2-dimethyl`.", "Full name: `2,2-dimethylpropane`."]
+            },
+            {
+              spec: { n: 5, family: "alkene", bondPos: 2, branches: [4] },
+              distractors: ["2-methylpent-3-ene", "4-methylpent-3-ene", "2-methylpent-2-ene"],
+              hint: "Double bond (`C=C`) outranks the methyl branch for lowest locant!",
+              steps: ["Longest chain containing `C=C` = 5 carbons (`pent-`, `-ene`).", "Number left-to-right so `C=C` gets locant `2` (vs `3` from the right).", "The methyl branch is then at C4 → `4-methylpent-2-ene`."]
+            },
+            {
+              spec: { n: 4, family: "alkyne", bondPos: 1, branches: [3] },
+              distractors: ["2-methylbut-3-yne", "3-methylbut-2-yne", "2-methylbut-1-yne"],
+              hint: "Triple bond (`C≡C`) gets locant 1; find where the methyl group lands.",
+              steps: ["Longest chain containing `C≡C` = 4 carbons (`but-`, `-yne`).", "Number from the left so `C≡C` gets locant `1`.", "The methyl branch sits at C3 → `3-methylbut-1-yne`."]
+            },
+            {
+              spec: { n: 9, family: "alkane", bondPos: 1, branches: [] },
+              distractors: ["octane", "decane", "non-1-ene"],
+              hint: "9-carbon alkane (`non-` + `-ane`).",
+              steps: ["Count carbons: 9 → root `non-`.", "All single bonds (`C₉H₂₀`) → `-ane`.", "Full name: `nonane`."]
+            },
+            {
+              spec: { n: 10, family: "alkene", bondPos: 1, branches: [] },
+              distractors: ["non-1-ene", "decane", "dec-1-yne"],
+              hint: "10-carbon chain (`dec-`) with a double bond at C1–C2.",
+              steps: ["10 carbons → root `dec-`.", "Double bond at C1–C2 → `-1-ene`.", "Full name: `dec-1-ene`."]
+            }
+          ]
+        };
+
+        function normalizeIUPAC(raw) {
+          let s = (raw || "")
+            .toLowerCase()
+            .trim()
+            .replace(/[–—]/g, "-")
+            .replace(/\s+/g, "");
+          // Convert traditional locant style e.g. 1-butene -> but-1-ene, 4-methyl-2-pentene -> 4-methylpent-2-ene
+          s = s.replace(/^(.*?)(\d+)-([a-z]+)(ene|yne)$/, (_, prefix, loc, root, suf) => {
+            const cleanPrefix = prefix.endsWith("-") ? prefix.slice(0, -1) : prefix;
+            return `${cleanPrefix}${root}-${loc}-${suf}`;
+          });
+          // Strip optional -1- on propene / propyne / 2-methylpropene
+          s = s.replace(/(prop)-1-(ene|yne)$/, "$1$2");
+          return s;
+        }
+
+        const drillState = {
+          mode: "7-8",
+          index: 0,
+          order: [],
+          score: 0,
+          total: 0,
+          streak: 0,
+          best: 0,
+          answered: false,
+          currentItem: null,
+          currentInfo: null
+        };
+
+        function shuffle(arr) {
+          const a = arr.slice();
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        }
+
+        function updateDrillStats() {
+          document.getElementById("stat-score").textContent = drillState.score;
+          document.getElementById("stat-total").textContent = drillState.total;
+          document.getElementById("stat-streak").textContent = drillState.streak;
+          document.getElementById("stat-best").textContent = drillState.best;
+        }
+
+        function loadNextDrillQuestion(resetOrder) {
+          const bank = DRILL_BANK[drillState.mode];
+          if (resetOrder || drillState.index >= drillState.order.length) {
+            drillState.order = shuffle(bank.map((_, i) => i));
+            drillState.index = 0;
+          }
+          const item = bank[drillState.order[drillState.index++]];
+          drillState.currentItem = item;
+          drillState.currentInfo = analyzeMolecule(item.spec);
+          drillState.answered = false;
+
+          document.getElementById("drill-formula-clue").textContent = `Formula: ${drillState.currentInfo.molFormula}`;
+          document.getElementById("drill-svg-stage").innerHTML = renderMoleculeSVG(drillState.currentInfo, {
+            showNumbers: false
+          });
+
+          const inputEl = document.getElementById("drill-input");
+          inputEl.value = "";
+          inputEl.disabled = false;
+          document.getElementById("drill-check-btn").disabled = false;
+          document.getElementById("drill-hint-box").style.display = "none";
+
+          const fb = document.getElementById("drill-feedback");
+          fb.className = "feedback-box";
+
+          const options = shuffle([drillState.currentInfo.iupacName].concat(item.distractors));
+          const mcGrid = document.getElementById("drill-mc-grid");
+          mcGrid.innerHTML = "";
+          options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.className = "mc-btn";
+            btn.textContent = opt;
+            btn.addEventListener("click", () => evaluateDrillAnswer(opt, btn));
+            mcGrid.appendChild(btn);
+          });
+        }
+
+        function evaluateDrillAnswer(rawAnswer, clickedBtn) {
+          if (drillState.answered) return;
+          const cleanUser = normalizeIUPAC(rawAnswer);
+          if (!cleanUser) return;
+
+          const expected = drillState.currentInfo.iupacName;
+          const cleanExpected = normalizeIUPAC(expected);
+          const isCorrect = cleanUser === cleanExpected;
+
+          drillState.answered = true;
+          drillState.total += 1;
+          if (isCorrect) {
+            drillState.score += 1;
+            drillState.streak += 1;
+            if (drillState.streak > drillState.best) drillState.best = drillState.streak;
+          } else {
+            drillState.streak = 0;
+          }
+          updateDrillStats();
+
+          // Reveal IUPAC carbon numbers on SVG after answering
+          document.getElementById("drill-svg-stage").innerHTML = renderMoleculeSVG(drillState.currentInfo, {
+            showNumbers: true
+          });
+
+          document.getElementById("drill-input").disabled = true;
+          document.getElementById("drill-check-btn").disabled = true;
+
+          document.querySelectorAll("#drill-mc-grid .mc-btn").forEach((btn) => {
+            btn.disabled = true;
+            if (normalizeIUPAC(btn.textContent) === cleanExpected) {
+              btn.classList.add("correct");
+            } else if (btn === clickedBtn && !isCorrect) {
+              btn.classList.add("wrong");
+            }
+          });
+
+          const fb = document.getElementById("drill-feedback");
+          const titleEl = document.getElementById("drill-feedback-title");
+          const bodyEl = document.getElementById("drill-feedback-body");
+          const stepsEl = document.getElementById("drill-feedback-steps");
+
+          fb.className = "feedback-box show " + (isCorrect ? "good" : "bad");
+          titleEl.textContent = isCorrect
+            ? `Correct! ${expected}`
+            : `Not quite — the IUPAC name is ${expected}`;
+          bodyEl.innerHTML = `Carbon numbers are now highlighted on the diagram. Formula: <code>${drillState.currentInfo.molFormula}</code> · Condensed: <code>${drillState.currentInfo.condensed}</code>`;
+          stepsEl.innerHTML = drillState.currentItem.steps.map((s) => `<li>${s}</li>`).join("");
+        }
+
+        document.querySelectorAll(".mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            drillState.mode = btn.dataset.mode;
+            loadNextDrillQuestion(true);
+          });
+        });
+
+        document.getElementById("drill-check-btn").addEventListener("click", () => {
+          evaluateDrillAnswer(document.getElementById("drill-input").value, null);
+        });
+
+        document.getElementById("drill-input").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            evaluateDrillAnswer(document.getElementById("drill-input").value, null);
+          }
+        });
+
+        document.getElementById("drill-hint-btn").addEventListener("click", () => {
+          const box = document.getElementById("drill-hint-box");
+          box.style.display = "block";
+          box.innerHTML = `<strong>Hint:</strong> ${drillState.currentItem.hint}`;
+        });
+
+        document.getElementById("drill-next-btn").addEventListener("click", () => {
+          loadNextDrillQuestion(false);
+        });
+
+        // Initial render
+        renderBuilder();
+        loadNextDrillQuestion(true);
+      })();
+    </script>
+  </body>
+</html>

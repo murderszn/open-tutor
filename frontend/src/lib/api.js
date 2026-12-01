@@ -1,6 +1,6 @@
 /**
  * OpenTutor API Client & Synchronization Engine
- * Handles communication with the Render backend and MongoDB persistence layer,
+ * Handles communication with the Cloudflare Pages API,
  * maintaining full offline-first resilience.
  */
 
@@ -228,7 +228,7 @@ export async function syncRemoteClassroom(classroom, clientUpdatedAt) {
   });
 }
 
-/* ================== File / GridFS Endpoints ================== */
+/* ================== File endpoints ================== */
 
 export async function uploadRemoteFile(fileBlob, metadata) {
   if (!isAuthenticated()) return null;
