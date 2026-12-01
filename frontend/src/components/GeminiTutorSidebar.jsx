@@ -672,6 +672,17 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   const modelLabel = GEMINI_MODELS.find(option => option.id === model)?.label || model;
   const isConnected = Boolean(schoolConfig?.configured || hasLocalKey);
   const lastAssistantId = [...messages].reverse().find(m => m.role === 'assistant')?.id;
+  const PAGE_NAMES = {
+    '/tools': 'Study tools', '/browse': 'Assignments', '/library': 'Library', '/primer': 'The Primer',
+    '/student/today': 'Today', '/agents': 'AI assistants', '/school': 'School portal',
+    '/parent/schedule': 'Schedule', '/parent/curriculum': 'Curriculum', '/parent/grading': 'Grading',
+    '/parent/reports': 'Reports', '/settings': 'Classroom settings', '/student/settings': 'My settings',
+  };
+  const pageLabel = pageContext.task?.title || pageContext.assignment?.title || PAGE_NAMES[location.pathname] || 'This page';
+  const gradeLabel = activeStudent?.grade
+    ? (activeStudent.grade === 'K' ? 'Kindergarten' : `Grade ${activeStudent.grade}`)
+    : null;
+  const activeMode = AI_TUTOR_MODES.find(m => m.id === activeAgentId);
 
   return (
     <>
@@ -693,7 +704,13 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
         <div className="tutor-drawer-header">
           <div className="tutor-brand-pill">
             <span className="tutor-brand-spark" aria-hidden="true">✦</span>
-            <h3>OpenTutor AI</h3>
+            <span className="tutor-brand-text">
+              <h3>OpenTutor AI</h3>
+              <span className={`tutor-conn${isConnected ? ' is-ok' : ''}`}>
+                <span className="tutor-conn-dot" aria-hidden="true" />
+                {isConnected ? modelLabel : 'Connect a key to start'}
+              </span>
+            </span>
           </div>
 
           <div className="tutor-drawer-actions">
@@ -750,6 +767,12 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
               ✕
             </button>
           </div>
+        </div>
+
+        <div className="tutor-context-bar" aria-label="Tutor context">
+          <span className="tutor-context-chip is-page" title={pageLabel}>{pageLabel}</span>
+          {activeStudent && <span className="tutor-context-chip">{activeStudent.nickname}{gradeLabel ? ` · ${gradeLabel}` : ''}</span>}
+          {activeMode && <span className="tutor-context-chip is-mode">{activeMode.shortLabel || activeMode.label}</span>}
         </div>
 
         {/* History Drawer */}
@@ -870,11 +893,16 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
           <div className="tutor-message-list">
             {messages.length === 0 ? (
               <div className="tutor-welcome">
+                <span className="tutor-welcome-eyebrow">AI study partner</span>
                 <div className="tutor-welcome-badge" aria-hidden="true">✦</div>
                 <h4>How can I help {activeStudent?.nickname || 'you'} today?</h4>
                 <p>
                   Ask about this lesson, get a step-by-step hint, or practice out loud together.
                 </p>
+                <div className="tutor-welcome-context">
+                  <span className="tutor-context-chip is-page">{pageLabel}</span>
+                  {gradeLabel && <span className="tutor-context-chip">{gradeLabel}</span>}
+                </div>
 
                 <div className="tutor-starter-grid">
                   {STARTER_PROMPTS.map(item => (
@@ -1150,6 +1178,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
               )}
             </div>
           </form>
+          <p className="tutor-composer-hint">Enter to send · Shift + Enter for a new line</p>
         </div>
       </aside>
     </>

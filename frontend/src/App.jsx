@@ -65,6 +65,7 @@ function NavigationIcon({ name }) {
     leave: "M9 4H4v16h5m5-12 4 4-4 4m-6-4h13",
     cloud: "M7 18a5 5 0 0 1-1-10 6 6 0 0 1 11-1 5.5 5.5 0 0 1 0 11H7Z",
     settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-2-5h4l1 3 3 1 3 3v4l-3 1-1 3-3 3h-4l-1-3-3-1-3-3v-4l3-1 1-3 3-3Z",
+    recovery: "M4 12a8 8 0 1 1 2.4 5.7M4 20v-6h6M12 8v4l3 2",
   };
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -109,6 +110,7 @@ function WorkspaceMenu({ studentView, data, syncStatus, onCloud, onLeave }) {
       </button>}
       {!studentView && (data.settings?.school?.name || data.settings?.school?.joinCode) && <Link className="nav-workspace-item" to="/school"><NavigationIcon name="home" /><span>School portal</span></Link>}
       <Link className="nav-workspace-item" to={studentView ? '/student/settings' : '/settings'}><NavigationIcon name="settings" /><span>{studentView ? 'My settings' : 'Classroom settings'}</span></Link>
+      <Link className="nav-workspace-item" to="/recovery"><NavigationIcon name="recovery" /><span>Recovery tools<small>Restore work that did not save</small></span></Link>
       <Link className="nav-workspace-item" to={studentView ? '/auth/login' : '/student-login'}><NavigationIcon name="switch" /><span>{studentView ? 'Educator view' : 'Student view'}</span></Link>
       {data.session && <div className="nav-workspace-divider"><button className="nav-workspace-item" type="button" onClick={() => { setOpen(false); onLeave(); }}><NavigationIcon name="leave" /><span>Leave view</span></button></div>}
     </div>}
@@ -329,10 +331,6 @@ function Shell({ children }) {
         </div>
 
         <nav className="app-account-links" aria-label="Workspace access">
-          <button type="button" onClick={toggleTutor} className={`nav-tutor-button${tutorOpen ? ' is-active' : ''}`}
-            aria-label="AI Tutor" aria-expanded={tutorOpen} aria-controls="gemini-tutor-drawer" title="AI Tutor">
-            <NavigationIcon name="agents" /><span className="nav-action-label">AI Tutor</span>
-          </button>
           <WorkspaceMenu studentView={studentView} data={data} syncStatus={remoteSyncStatus}
             onCloud={() => setShowCloudModal(true)}
             onLeave={() => dispatchWithPendingGuard({ type: 'session', session: null }, 'Some work could not be saved. Leave this view and discard its preserved text?')} />
@@ -422,7 +420,7 @@ function Shell({ children }) {
       </div>
 
       <div className="app-workspace" inert={modalNavigationOpen ? true : undefined}>
-        <main ref={main} id="app-main" tabIndex={-1} className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 sm:px-6 lg:px-8 py-8">
+        <main ref={main} id="app-main" tabIndex={-1} className="app-main mx-auto w-full min-w-0 flex-1 px-4 sm:px-6 lg:px-8 py-8">
           {error && <div className="notice storage-error" role="alert">{error} <Link to={studentView ? "/recovery" : "/settings"}>{studentView ? "Open recovery tools" : "Open Settings"}</Link></div>}
           <PendingWorkRecovery edits={pendingEdits.filter(edit => {
             if (edit.kind === 'draft') return !(studentView && location.pathname === `/student/assignments/${edit.taskId}` && data.activeStudentId === edit.studentId && data.tasks.some(task => task.id === edit.taskId));
@@ -434,11 +432,25 @@ function Shell({ children }) {
           }))} tasks={data.tasks} updateText={updatePendingText} retry={retryPendingEdit} discard={discardPendingEdit} />
           {children}
         </main>
-        <footer className="app-footer px-4 sm:px-6 lg:px-8 py-5 text-xs text-ink/65">
+        <footer className="app-footer app-footer-wide px-4 sm:px-6 lg:px-8 py-5 text-xs text-ink/65">
           <div className="footer-inner mx-auto max-w-7xl"><div><strong>OpenTutor</strong><span>A little progress. A bigger world.</span></div></div>
         </footer>
       </div>
       {showCloudModal && <CloudSyncModal onClose={() => setShowCloudModal(false)} />}
+      {!tutorOpen && (
+        <button
+          type="button"
+          className="tutor-edge-tab"
+          onClick={toggleTutor}
+          aria-controls="gemini-tutor-drawer"
+          aria-expanded={false}
+          aria-label="Open the OpenTutor AI assistant"
+          title="Open OpenTutor AI"
+        >
+          <span className="tutor-edge-tab-icon" aria-hidden="true">✦</span>
+          <span className="tutor-edge-tab-label" aria-hidden="true">AI Tutor</span>
+        </button>
+      )}
       <GeminiTutorSidebar isOpen={tutorOpen} onToggle={toggleTutor} onClose={() => setTutorOpen(false)} />
     </div>
   );

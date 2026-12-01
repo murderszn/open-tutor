@@ -348,6 +348,19 @@
       html[data-embedded] .keys { display: none; }
     }
 
+    /* Inside the study-tools panel the timer stretches to the full workspace height. */
+    html[data-embedded][data-layout="toolkit"] body,
+    html[data-embedded][data-layout="toolkit"] .app:not(:fullscreen) { min-height: 100dvh; }
+    html[data-embedded][data-layout="toolkit"] .app:not(:fullscreen) {
+      grid-template-rows: auto 1fr; align-content: stretch;
+    }
+    html[data-embedded][data-layout="toolkit"] .layout { min-height: 100%; align-content: center; }
+    html[data-embedded][data-layout="toolkit"] .studio { align-content: center; align-self: stretch; }
+    html[data-embedded][data-layout="toolkit"] .side { align-content: start; align-self: stretch; }
+    html[data-embedded][data-layout="toolkit"] .cube-wrap {
+      --s: clamp(150px, min(66cqw, 44vh, 420px), 420px);
+    }
+
     @media (max-width: 520px) {
       .site-link { display: none; }
       .card { padding: 16px; }

@@ -1,31 +1,41 @@
 /* The toolkit and each active tool share the same paper frame and inset. */
 .study-tools-page {
   container: study-tools / inline-size;
-  --toolkit-inset: clamp(14px, 2.5vw, 26px);
+  --toolkit-inset: clamp(16px, 2.2vw, 32px);
   --toolkit-tile-gap: 8px;
+  --toolkit-rail-width: clamp(228px, 15vw, 296px);
 }
-.study-tools-page .page-header { min-height: 140px; }
+.study-tools-page .page-header { min-height: 0; }
 .toolkit-layout {
-  display: grid; grid-template-columns: minmax(220px, 248px) minmax(0, 1fr);
-  gap: clamp(12px, 2vw, 24px); align-items: start;
+  display: grid; grid-template-columns: var(--toolkit-rail-width) minmax(0, 1fr);
+  gap: clamp(14px, 1.8vw, 26px); align-items: stretch;
 }
 .toolkit-rail, .toolkit-workspace {
   min-width: 0; border: 1px solid var(--border-panel);
   border-radius: var(--radius-control); background: var(--surface-panel);
 }
-.toolkit-rail { padding: 12px; }
+.toolkit-rail {
+  display: flex; flex-direction: column; padding: 12px;
+  align-self: stretch; min-height: 0;
+}
 .toolkit-rail-heading {
   display: flex; align-items: baseline; justify-content: space-between;
   gap: 8px; padding: 4px 4px 12px;
 }
 .toolkit-rail-heading h2 { font-size: 15px; font-weight: 700; }
 .tool-counter { font: 11px/1.5 var(--font-mono); color: var(--text-muted); }
-.toolkit-choices { display: grid; grid-auto-rows: 1fr; gap: var(--toolkit-tile-gap); }
+.toolkit-choices {
+  display: grid; grid-auto-rows: 1fr; gap: var(--toolkit-tile-gap);
+  min-height: 0; overflow-y: auto; padding-right: 2px;
+}
+.toolkit-choices::-webkit-scrollbar { width: 6px; }
+.toolkit-choices::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 .tool-choice {
   display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center;
-  gap: 10px; min-height: 64px; padding: 8px; text-align: left; cursor: pointer;
+  gap: 10px; min-height: 58px; padding: 8px; text-align: left; cursor: pointer;
   border: 1px solid var(--border-panel); border-radius: var(--radius-control);
   background: var(--surface-panel); color: var(--color-ink);
+  transition: background 120ms ease, border-color 120ms ease;
 }
 .tool-choice:not([aria-pressed='true']):hover { border-color: var(--color-cobalt); background: var(--surface-muted); }
 .tool-choice[aria-pressed='true'] { border-color: var(--color-cobalt); background: #edf1ff; box-shadow: inset 3px 0 var(--color-cobalt); }
@@ -38,44 +48,101 @@
 .tool-choice strong { font-size: 13px; line-height: 1.35; font-weight: 700; }
 .tool-choice small { font-size: 11px; line-height: 1.35; color: var(--text-muted); }
 .toolkit-rail-note { margin: 12px 4px 2px; font-size: 11px; color: var(--text-muted); }
+.toolkit-rail-tips {
+  margin-top: auto; padding: 14px; border: 1px solid var(--border-panel);
+  border-radius: var(--radius-control); background: var(--surface-muted);
+  display: grid; gap: 10px;
+}
+.toolkit-rail-tips strong {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.toolkit-rail-tips ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.toolkit-rail-tips li {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 8px;
+  font-size: 11.5px; line-height: 1.45; color: #3f4a5c;
+}
+.toolkit-rail-tips li > span {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px;
+  background: #ffffff; border: 1px solid var(--border-panel);
+  font: 600 10px var(--font-mono); color: var(--color-cobalt);
+}
+
+/* Workspace: tools size to their content so the frame never outlines empty space. */
+.toolkit-workspace {
+  display: flex; flex-direction: column;
+}
 .workbench-heading {
   display: flex; align-items: center; gap: 14px;
   padding: var(--toolkit-inset); border-bottom: 1px solid var(--border-panel);
-  background: var(--surface-muted); border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: linear-gradient(180deg, var(--surface-muted) 0%, var(--surface-panel) 100%);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
 }
-.workbench-heading h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.15; font-weight: 750; }
-.workbench-heading p { max-width: 62ch; margin-top: 5px; font-size: 13px; line-height: 1.55; color: var(--text-muted); }
-.tool-panel { min-width: 0; padding: var(--toolkit-inset); }
+.workbench-heading h2 { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.12; font-weight: 750; }
+.workbench-heading p { max-width: 76ch; margin-top: 5px; font-size: 13px; line-height: 1.55; color: var(--text-muted); }
+.tool-panel { min-width: 0; padding: var(--toolkit-inset); flex: 1; display: flex; flex-direction: column; }
 .tool-panel[hidden] { display: none; }
-.tool-panel > .tool-body { border: 0; border-radius: 0; padding: 0; background: transparent; }
+.tool-panel > .tool-body { flex: 1; border: 0; border-radius: 0; padding: 0; background: transparent; }
 .tool-body { display: flex; flex-direction: column; gap: 18px; }
 .tool-body form { min-width: 0; }
 .tool-body .toolbar { align-items: end; }
 .tool-feedback { min-height: 24px; line-height: 1.7; font-size: 13px; }
 .focus-timer-frame {
-  display: block; width: 100%; height: 660px; border: 0;
-  outline: 1px solid var(--border-panel); outline-offset: -1px;
+  display: block; width: 100%; height: 660px; min-height: max(660px, calc(100dvh - 300px));
+  border: 0; outline: 1px solid var(--border-panel); outline-offset: -1px;
 }
-.tool-panel .focus-timer-frame { outline: 0; border-radius: var(--radius-control); }
+.tool-panel .focus-timer-frame { outline: 0; border-radius: var(--radius-control); height: auto; flex: 1; min-height: clamp(560px, calc(100dvh - 340px), 940px); }
 .tool-result, .practice-question, .recall-question, .recall-summary {
-  padding: clamp(16px, 3vw, 28px); border-radius: var(--radius-control);
-  background: var(--color-ink); color: var(--color-paper); overflow-wrap: anywhere;
+  padding: clamp(16px, 2.4vw, 32px); border-radius: var(--radius-control);
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    var(--color-ink);
+  color: var(--color-paper); overflow-wrap: anywhere;
 }
-.tool-result { text-align: center; }
+.tool-result { text-align: center; display: grid; align-content: center; justify-items: center; gap: 4px; }
 .tool-result .section-kicker, .practice-question .section-kicker { justify-content: center; color: var(--color-brand); }
 .tool-result strong {
-  display: block; font: 500 clamp(26px, 4vw, 42px)/1.3 var(--font-mono); letter-spacing: -.04em;
+  display: block; font: 500 clamp(28px, 4.5vw, 56px)/1.15 var(--font-mono); letter-spacing: -.04em;
 }
 .tool-result strong small { font: 500 18px var(--font-sans); letter-spacing: 0; }
-.tool-result p { margin-top: 8px; }
+.tool-result p { margin-top: 4px; }
 .tool-result .muted { color: #cbd5e1; }
+.calculator-tool form { display: flex; flex-direction: column; gap: 6px; }
 .calculator-tool form > label input { font: 500 22px var(--font-mono); min-height: 64px; }
-.calculator-keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 24px 0; }
+.calculator-keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0; }
 .calculator-keypad button { min-height: 54px; background: white; border: 1px solid var(--border-strong); border-radius: var(--radius-control); font: 500 20px var(--font-mono); cursor: pointer; }
 .calculator-keypad button:hover { border-color: var(--color-cobalt); background: #edf1ff; }
 .calculator-keypad .operator-key { background: var(--surface-muted); color: var(--color-cobalt); }
 .calculator-keypad .equals-key { background: var(--color-cobalt); color: white; border-color: var(--color-cobalt); }
 .calculator-keypad .equals-key:hover { background: #173ecc; color: white; }
+.calculator-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.calculator-history {
+  display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  padding: 14px; border: 1px solid var(--border-panel);
+  border-radius: var(--radius-control); background: var(--surface-muted);
+}
+.calculator-history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.calculator-history-head span {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted);
+}
+.calculator-history-head button {
+  padding: 2px 6px; border: 0; background: transparent; cursor: pointer;
+  font-size: 11px; font-weight: 600; color: var(--color-cobalt);
+}
+.calculator-history ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.calculator-history li button {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 8px 10px; text-align: left; cursor: pointer;
+  background: #ffffff; border: 1px solid var(--border-panel); border-radius: 8px;
+}
+.calculator-history li button:hover { border-color: var(--color-cobalt); }
+.calculator-history li span {
+  font: 12px var(--font-mono); color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.calculator-history li strong { font: 600 13px var(--font-mono); color: var(--color-ink); flex: none; }
+.calculator-history.is-empty { justify-content: flex-start; }
+.calculator-history.is-empty p { font-size: 12px; line-height: 1.5; color: var(--text-muted); }
 .fraction-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, .65fr) minmax(0, 1fr); gap: 14px; align-items: center; }
 .fraction-inputs fieldset {
   display: grid; grid-template-columns: 1fr; gap: 12px; min-width: 0; padding: 14px;
@@ -85,7 +152,7 @@
 .fraction-inputs label { font-size: 11px; }
 .fraction-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .fraction-visual > span { display: block; font-size: 12px; margin-bottom: 12px; font-weight: 600; }
-.fraction-bar { position: relative; height: 40px; border: 1px solid var(--color-cobalt); background: #edf1ff; }
+.fraction-bar { position: relative; height: clamp(44px, 7vh, 76px); border: 1px solid var(--color-cobalt); background: #edf1ff; }
 .fraction-bar > span { display: block; height: 100%; background: var(--color-cobalt); }
 .fraction-divisions { display: grid; position: absolute; inset: 0; }
 .fraction-divisions i { border-right: 1px solid #ffffffaa; }
@@ -100,8 +167,11 @@
 .converter-units .converter-swap { width: var(--control-height); height: var(--control-height); padding: 0; }
 .tool-source { font-size: 11px; border-top: 1px solid var(--border-panel); padding-top: 16px; }
 .tool-source a { color: var(--color-cobalt); text-decoration: underline; }
+
+/* Flashcards & trivia */
 .recall-workspace { gap: 16px; min-width: 0; }
 .recall-workspace .muted { font-size: 13px; }
+.recall-lobby-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .recall-mode-picker, .recall-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .recall-mode {
   display: grid; gap: 4px; align-content: start; padding: 16px;
@@ -121,6 +191,41 @@
 .recall-setup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
 .recall-setup label { min-width: 0; }
 .recall-setup select { width: 100%; }
+.recall-preview {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  padding: 16px; border: 1px solid var(--border-panel);
+  border-radius: var(--radius-control); background: var(--surface-muted);
+}
+.recall-preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.recall-preview-head span { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.recall-preview-head strong { font: 500 13px var(--font-mono); color: var(--color-ink); }
+.recall-preview-meta { font-size: 12px; color: var(--text-muted); }
+.recall-preview-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.recall-preview-list li { padding: 10px 12px; background: #ffffff; border: 1px solid var(--border-panel); border-radius: 10px; }
+.recall-preview-list span { display: block; font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--color-cobalt); }
+.recall-preview-list p { margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--color-ink); }
+.recall-preview-foot { margin-top: auto; font-size: 11px; line-height: 1.5; }
+.recall-preview-topics { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border-panel); }
+.recall-preview-topics > strong {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted);
+}
+.recall-preview-topics > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.recall-preview-topics span {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
+  border: 1px solid var(--border-panel); border-radius: 999px; background: #ffffff;
+  font-size: 10.5px; font-weight: 600; color: #3f4a5c;
+}
+.recall-preview-topics em {
+  font: 500 10px var(--font-mono); font-style: normal; color: var(--color-cobalt);
+}
+.recall-preview-topics .is-more { color: var(--text-muted); font-weight: 550; }
+.recall-lobby-tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.recall-lobby-tips > div {
+  display: grid; gap: 3px; padding: 12px 14px; border: 1px solid var(--border-panel);
+  border-radius: var(--radius-control); background: var(--surface-muted);
+}
+.recall-lobby-tips strong { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-cobalt); }
+.recall-lobby-tips span { font-size: 12px; line-height: 1.45; color: #3f4a5c; }
 .recall-round-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; font-weight: 650; }
 .recall-progress { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; color: var(--text-muted); font: 12px/1.5 var(--font-mono); }
 .recall-progress progress { flex: 0 0 100%; width: 100%; height: 4px; }
@@ -129,10 +234,11 @@
 }
 .recall-question > span, .recall-summary > span { color: var(--color-brand); font-size: 13px; font-weight: 650; }
 .recall-question h3, .recall-summary h3 {
-  font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 4vw, 40px); line-height: 1.12;
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 2.6vw, 44px); line-height: 1.12;
   text-wrap: pretty; scroll-margin-block-start: 100px;
 }
 .recall-question h3:focus-visible, .recall-summary h3:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 6px; }
+.recall-answer-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .recall-option {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px;
   min-height: 54px; padding: 10px; text-align: left; background: var(--surface-panel);
@@ -158,25 +264,30 @@
 .recall-missed ol { display: grid; gap: 8px; }
 .recall-missed li { padding: 12px; background: var(--surface-muted); border: 1px solid var(--border-panel); }
 .recall-missed li p { margin-top: 4px; }
-.practice-question { text-align: center; margin-bottom: 16px; }
-.practice-question p { font: 500 clamp(26px, 4vw, 42px)/1.3 var(--font-mono); }
+
+/* Math practice */
+.practice-question { text-align: center; margin-bottom: 16px; display: grid; align-content: center; justify-items: center; gap: 6px; }
+.practice-question p { font: 500 clamp(26px, 3.4vw, 52px)/1.2 var(--font-mono); }
 .practice-question p > span { color: var(--color-brand); }
 .practice-correct { color: #346b3a; }
+
+/* Scratchpad fills the workspace */
+.scratchpad { display: flex; flex-direction: column; }
 .scratchpad-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
 .scratchpad textarea {
-  font-size: 15px; min-height: 240px; line-height: 1.8; background: var(--surface-muted);
-  padding: 14px; border-radius: var(--radius-control);
+  font-size: 15px; flex: 1; min-height: clamp(260px, 48vh, 720px); line-height: 1.8;
+  background: var(--surface-muted); padding: 16px; border-radius: var(--radius-control);
 }
+
+/* Tablet: the rail becomes a horizontal chooser. */
 @container study-tools (max-width: 60rem) {
   .toolkit-layout { grid-template-columns: minmax(0, 1fr); }
-  .toolkit-choices { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .tool-choice { grid-column: span 2; }
-  .tool-choice:nth-child(5) { grid-column: 2 / span 2; }
+  .toolkit-rail { position: static; max-height: none; }
+  .toolkit-choices { grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); overflow: visible; }
+  .toolkit-workspace { min-height: 0; }
 }
 @container study-tools (max-width: 45rem) {
-  .toolkit-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tool-choice:nth-child(5) { grid-column: span 2; }
-  .tool-choice:last-child { grid-column: 2 / span 2; }
+  .toolkit-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container study-tools (max-width: 31rem) {
   .tool-choice { min-height: 48px; grid-template-columns: 26px minmax(0, 1fr); gap: 7px; }
@@ -195,5 +306,79 @@
   .recall-setup, .recall-answers { grid-template-columns: 1fr; }
   .recall-mode { padding: 12px; }
   .tool-counter { font-size: 10px; }
+}
+
+/* Wide workbench: borrow the horizontal room instead of leaving it blank. */
+@container study-tools (min-width: 78rem) {
+  .tool-panel > .calculator-tool {
+    display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(300px, .82fr);
+    gap: clamp(20px, 2.2vw, 40px); align-items: stretch;
+  }
+  .calculator-tool .calculator-keypad { margin: 18px 0; gap: 10px; }
+  .calculator-keypad button { min-height: clamp(54px, 6.2vh, 76px); font-size: clamp(20px, 1.5vw, 25px); }
+  .calculator-tool .tool-result strong { font-size: clamp(46px, 4.6vw, 76px); }
+  .calculator-tool .calculator-side { align-self: stretch; }
+  .calculator-tool .calculator-side .tool-result { min-height: clamp(170px, 24vh, 260px); }
+  .calculator-tool .calculator-history { flex: 1; }
+
+  .tool-panel > .fraction-tool {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+    grid-template-areas: "inputs result" "bars result" "note result";
+    grid-template-rows: auto 1fr auto;
+    gap: 18px clamp(20px, 2.2vw, 38px);
+  }
+  .fraction-tool > .fraction-inputs { grid-area: inputs; align-self: start; }
+  .fraction-tool > .fraction-bars { grid-area: bars; align-self: center; }
+  .fraction-tool > .tool-result, .fraction-tool > .notice { grid-area: result; align-self: stretch; }
+  .fraction-tool > .muted:last-child { grid-area: note; }
+
+  .tool-panel > .converter-tool {
+    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(300px, .88fr);
+    grid-template-areas: "controls result" "units result" "note result" "source result";
+    grid-template-rows: auto auto 1fr auto;
+    gap: 16px clamp(20px, 2.2vw, 38px);
+  }
+  .converter-tool > .form-grid { grid-area: controls; }
+  .converter-tool > .converter-units { grid-area: units; }
+  .converter-tool > .tool-result { grid-area: result; align-self: stretch; }
+  .converter-tool > p.muted:not(.tool-source) { grid-area: note; align-self: end; }
+  .converter-tool > .tool-source { grid-area: source; }
+
+  .tool-panel > .practice-tool { gap: clamp(18px, 2vw, 28px); }
+  .practice-tool > .toolbar { align-items: center; justify-content: space-between; }
+  .practice-tool > form {
+    flex: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+    grid-template-areas: "question inputs" "question actions";
+    grid-template-rows: 1fr auto;
+    gap: 18px clamp(20px, 2.2vw, 38px); align-items: start;
+  }
+  .practice-tool .practice-question { grid-area: question; margin-bottom: 0; align-self: stretch; }
+  .practice-tool form > label { grid-area: inputs; }
+  .practice-tool form > .button-row { grid-area: actions; }
+
+  .recall-lobby {
+    display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(300px, .82fr);
+    grid-template-areas: "main preview" "form form";
+    gap: 20px clamp(20px, 2.2vw, 38px); align-content: stretch; height: 100%;
+  }
+  .recall-lobby > .recall-lobby-main { grid-area: main; }
+  .recall-lobby > .recall-preview { grid-area: preview; }
+  .recall-lobby > .recall-lobby-form { grid-area: form; }
+  .recall-lobby-tips { margin-top: auto; }
+  .recall-mode { padding: 20px; }
+
+  .recall-round {
+    display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    grid-template-areas: "line line" "progress progress" "question answers";
+    grid-template-rows: auto auto 1fr;
+    gap: 14px clamp(20px, 2.2vw, 38px); align-content: stretch;
+  }
+  .recall-round > .recall-round-line { grid-area: line; }
+  .recall-round > .recall-progress { grid-area: progress; }
+  .recall-round > .recall-question { grid-area: question; min-height: clamp(240px, 38vh, 400px); }
+  .recall-round > .recall-answer-side { grid-area: answers; }
+  .recall-round .recall-answers { flex: 1; grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+  .recall-round .recall-option { min-height: 58px; }
+  .recall-round .recall-question h3 { font-size: clamp(28px, 2.4vw, 42px); }
 }
 @media print { .toolkit-rail, .workbench-mark { display: none; } .toolkit-layout { display: block; } }

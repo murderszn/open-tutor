@@ -194,39 +194,52 @@ function RecallWorkspace({ storageKey }) {
   }
 
   if (!round) return (
-    <Card className="recall-workspace tool-body">
-      <div className="recall-mode-picker" role="group" aria-label="Game mode">
-        {MODES.map(option => (
-          <button
-            key={option.id}
-            type="button"
-            className="recall-mode"
-            aria-pressed={mode === option.id}
-            onClick={() => setMode(option.id)}
-          >
-            <strong>{option.name}</strong>
-            <span>{option.description}</span>
-          </button>
-        ))}
+    <Card className="recall-workspace tool-body recall-lobby">
+      <div className="recall-lobby-main">
+        <div className="recall-mode-picker" role="group" aria-label="Game mode">
+          {MODES.map(option => (
+            <button
+              key={option.id}
+              type="button"
+              className="recall-mode"
+              aria-pressed={mode === option.id}
+              onClick={() => setMode(option.id)}
+            >
+              <strong>{option.name}</strong>
+              <span>{option.description}</span>
+            </button>
+          ))}
+        </div>
+        <div className="recall-setup">
+          <label>Deck
+            <Select value={deckId} onChange={event => { setDeckId(event.target.value); setNotice(''); }}>
+              {BUILT_IN_DECKS.map(item => (
+                <option key={item.id} value={item.id}>
+                  {item.subject ? `${item.name} · ${item.subject}` : item.name} ({item.cards.length})
+                </option>
+              ))}
+              <option value="custom">My cards ({customCards.length})</option>
+            </Select>
+          </label>
+          <Button ref={lobbyButton} type="button" disabled={!roundLength && !clearedDeck} onClick={clearedDeck ? resetTriviaSession : startRound}>
+            {clearedDeck ? 'Start a new trivia session' : `Start ${mode} round`}
+          </Button>
+        </div>
+        <p className="muted" aria-live="polite">{roundNote}</p>
+        <div className="recall-lobby-tips">
+          <div>
+            <strong>Trivia</strong>
+            <span>Four choices per question. Correct answers leave the deck for this session.</span>
+          </div>
+          <div>
+            <strong>Recall</strong>
+            <span>Flip the card, then mark whether you remembered it.</span>
+          </div>
+        </div>
       </div>
-      <div className="recall-setup">
-        <label>Deck
-          <Select value={deckId} onChange={event => { setDeckId(event.target.value); setNotice(''); }}>
-            {BUILT_IN_DECKS.map(item => (
-              <option key={item.id} value={item.id}>
-                {item.subject ? `${item.name} · ${item.subject}` : item.name} ({item.cards.length})
-              </option>
-            ))}
-            <option value="custom">My cards ({customCards.length})</option>
-          </Select>
-        </label>
-        <Button ref={lobbyButton} type="button" disabled={!roundLength && !clearedDeck} onClick={clearedDeck ? resetTriviaSession : startRound}>
-          {clearedDeck ? 'Start a new trivia session' : `Start ${mode} round`}
-        </Button>
-      </div>
-      <p className="muted" aria-live="polite">{roundNote}</p>
+      <DeckPreview deck={deck} mode={mode} playable={eligibleCards.length} />
       {deckId === 'custom' && (
-        <form className="recall-custom-form" onSubmit={addCard}>
+        <form className="recall-custom-form recall-lobby-form" onSubmit={addCard}>
           <h3>Make a card</h3>
           <div className="form-grid">
             <label>Question
@@ -277,7 +290,7 @@ function RecallWorkspace({ storageKey }) {
   const trivia = round.mode === 'trivia';
   const correct = round.responses.filter(response => response.correct).length;
   return (
-    <Card className="recall-workspace tool-body">
+    <Card className={`recall-workspace tool-body recall-round${trivia ? ' is-trivia' : ''}`}>
       <div className="recall-round-line">
         <span>{round.review ? 'Review' : trivia ? 'Trivia' : 'Recall'} · {round.deckName}</span>
         <Button type="button" variant="ghost" onClick={returnToLobby}>End round</Button>
@@ -291,53 +304,84 @@ function RecallWorkspace({ storageKey }) {
         <span>{card.category}</span>
         <h3 ref={focusTarget} tabIndex={-1}>{card.question}</h3>
       </div>
-      {trivia ? (
-        <>
-          <div className="recall-answers" role="group" aria-label="Answer choices">
-            {card.options.map((option, position) => {
-              const isAnswer = currentResponse && option === card.answer;
-              const wasChosen = currentResponse?.choice === option;
-              return <button
-                key={option}
-                type="button"
-                className="recall-option"
-                data-result={isAnswer ? 'correct' : wasChosen ? 'incorrect' : undefined}
-                aria-disabled={Boolean(currentResponse)}
-                onClick={() => finishCard({ correct: option === card.answer, choice: option })}
-              >
-                <span className="recall-option-letter" aria-hidden="true">{'ABCD'[position]}</span>
-                <span>{option}</span>
-                {isAnswer && <small>Correct answer</small>}
-                {wasChosen && !isAnswer && <small>Your answer</small>}
-              </button>;
-            })}
-          </div>
-          {currentResponse && (
-            <>
-              <AnswerFeedback card={card} status={currentResponse.correct ? 'Correct' : 'Keep practicing'} />
-              <div className="button-row">
-                <Button ref={nextAction} type="button" onClick={advanceQuiz}>
-                  {round.index + 1 === round.cards.length ? 'See results' : 'Next question'}
-                </Button>
-              </div>
-            </>
-          )}
-        </>
-      ) : round.revealed ? (
-        <>
-          <AnswerFeedback card={card} status="Answer" />
+      <div className="recall-answer-side">
+        {trivia ? (
+          <>
+            <div className="recall-answers" role="group" aria-label="Answer choices">
+              {card.options.map((option, position) => {
+                const isAnswer = currentResponse && option === card.answer;
+                const wasChosen = currentResponse?.choice === option;
+                return <button
+                  key={option}
+                  type="button"
+                  className="recall-option"
+                  data-result={isAnswer ? 'correct' : wasChosen ? 'incorrect' : undefined}
+                  aria-disabled={Boolean(currentResponse)}
+                  onClick={() => finishCard({ correct: option === card.answer, choice: option })}
+                >
+                  <span className="recall-option-letter" aria-hidden="true">{'ABCD'[position]}</span>
+                  <span>{option}</span>
+                  {isAnswer && <small>Correct answer</small>}
+                  {wasChosen && !isAnswer && <small>Your answer</small>}
+                </button>;
+              })}
+            </div>
+            {currentResponse && (
+              <>
+                <AnswerFeedback card={card} status={currentResponse.correct ? 'Correct' : 'Keep practicing'} />
+                <div className="button-row">
+                  <Button ref={nextAction} type="button" onClick={advanceQuiz}>
+                    {round.index + 1 === round.cards.length ? 'See results' : 'Next question'}
+                  </Button>
+                </div>
+              </>
+            )}
+          </>
+        ) : round.revealed ? (
+          <>
+            <AnswerFeedback card={card} status="Answer" />
+            <div className="button-row">
+              <Button ref={nextAction} type="button" variant="secondary" onClick={() => finishCard({ correct: false })}>Practice again</Button>
+              <Button type="button" onClick={() => finishCard({ correct: true })}>I remembered</Button>
+            </div>
+          </>
+        ) : (
           <div className="button-row">
-            <Button ref={nextAction} type="button" variant="secondary" onClick={() => finishCard({ correct: false })}>Practice again</Button>
-            <Button type="button" onClick={() => finishCard({ correct: true })}>I remembered</Button>
+            <Button type="button" onClick={() => showRound({ ...round, revealed: true })}>Reveal answer</Button>
           </div>
-        </>
-      ) : (
-        <div className="button-row">
-          <Button type="button" onClick={() => showRound({ ...round, revealed: true })}>Reveal answer</Button>
-        </div>
-      )}
+        )}
+      </div>
     </Card>
   );
+}
+
+function DeckPreview({ deck, mode, playable }) {
+  const sample = deck.cards.slice(0, 3);
+  const counts = new Map();
+  for (const card of deck.cards) counts.set(card.category, (counts.get(card.category) || 0) + 1);
+  const topics = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const topicsShown = topics.slice(0, 8);
+  return <aside className="recall-preview" aria-label="Deck preview">
+    <header className="recall-preview-head">
+      <span>In this deck</span>
+      <strong>{deck.cards.length} cards</strong>
+    </header>
+    <p className="recall-preview-meta">
+      {deck.subject || 'Your own cards'} · {playable} playable as trivia
+    </p>
+    {sample.length ? <ol className="recall-preview-list">
+      {sample.map(card => <li key={card.id}><span>{card.category}</span><p>{card.question}</p></li>)}
+    </ol> : <p className="muted">Add a card to see it here.</p>}
+    {topics.length > 0 && <div className="recall-preview-topics">
+      <strong>Topics</strong>
+      <div>{topicsShown.map(([topic, count]) => <span key={topic}>{topic}<em>{count}</em></span>)}
+        {topics.length > topicsShown.length && <span className="is-more">+{topics.length - topicsShown.length} more</span>}
+      </div>
+    </div>}
+    <p className="recall-preview-foot muted">
+      {mode === 'trivia' ? 'Trivia shuffles four answers per question.' : 'Recall hides the answer until you flip the card.'}
+    </p>
+  </aside>;
 }
 
 function AnswerFeedback({ card, status }) {

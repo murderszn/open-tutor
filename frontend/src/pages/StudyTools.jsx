@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useClassroom } from '../state/Classroom.jsx';
 import { reconcileEditorValue } from '../state/editorSync.js';
 import { PageHeader, LearnerSelect, Card, Button, BrandMark } from '../components/AppUI.jsx';
@@ -18,8 +19,16 @@ const TOOLS = [
 ];
 export default function StudyTools() {
   const { data, student, dispatch, markUnsaved } = useClassroom();
-  const [activeTool, setActiveTool] = useState('focus');
-  const active = TOOLS.find(tool => tool.id === activeTool);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const active = TOOLS.find(tool => tool.id === searchParams.get('tool')) || TOOLS[0];
+  const activeTool = active.id;
+  function selectTool(id) {
+    setSearchParams(current => {
+      const next = new URLSearchParams(current);
+      next.set('tool', id);
+      return next;
+    }, { replace: true });
+  }
   const id = student?.id || 'educator';
   const [note, setNote] = useState(data.notes[id] || '');
   const [message, setMessage] = useState('');
@@ -91,12 +100,20 @@ export default function StudyTools() {
               className="tool-choice"
               aria-pressed={activeTool === tool.id}
               aria-controls={`tool-${tool.id}`}
-              onClick={() => setActiveTool(tool.id)}
+              onClick={() => selectTool(tool.id)}
             >
               <span className="tool-choice-icon"><BrandMark name={tool.mark} /></span>
               <span className="tool-choice-text"><strong>{tool.title}</strong><small>{tool.subtitle}</small></span>
             </button>
           ))}
+        </div>
+        <div className="toolkit-rail-tips">
+          <strong>Study habits</strong>
+          <ul>
+            <li><span aria-hidden="true">1</span>Pick one task before you start the timer.</li>
+            <li><span aria-hidden="true">2</span>Switch tools any time — the timer keeps going.</li>
+            <li><span aria-hidden="true">3</span>Finish with a quick recap in the scratchpad.</li>
+          </ul>
         </div>
         <p className="toolkit-rail-note">The timer keeps running while you use other tools.</p>
       </nav>
