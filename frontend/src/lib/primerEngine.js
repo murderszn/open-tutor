@@ -8,7 +8,12 @@ const BAND_TABLE = [
   { maxLevel: 2.9, gradeLabel: 'Grade 2', bandLabel: 'Fluent Reader', lexileBand: '420L–580L' },
   { maxLevel: 3.9, gradeLabel: 'Grade 3', bandLabel: 'Confident Reader', lexileBand: '550L–720L' },
   { maxLevel: 4.9, gradeLabel: 'Grade 4', bandLabel: 'Analytical Reader', lexileBand: '680L–840L' },
-  { maxLevel: 12.9, gradeLabel: 'Grade 5+', bandLabel: 'Independent Synthesis', lexileBand: '800L–1050L' },
+  { maxLevel: 5.9, gradeLabel: 'Grade 5', bandLabel: 'Independent Synthesis', lexileBand: '800L–960L' },
+  { maxLevel: 6.9, gradeLabel: 'Grade 6', bandLabel: 'Middle School Inquiry', lexileBand: '900L–1040L' },
+  { maxLevel: 7.9, gradeLabel: 'Grade 7', bandLabel: 'Critical Nonfiction & Literature', lexileBand: '980L–1120L' },
+  { maxLevel: 8.9, gradeLabel: 'Grade 8', bandLabel: 'Evidence & Argument Reading', lexileBand: '1050L–1190L' },
+  { maxLevel: 10.5, gradeLabel: 'Grades 9–10', bandLabel: 'High School Seminar', lexileBand: '1120L–1280L' },
+  { maxLevel: 12.9, gradeLabel: 'Grades 11–12', bandLabel: 'Advanced Synthesis & Rhetoric', lexileBand: '1220L–1400L' },
 ];
 
 export function roundLevel(value) {

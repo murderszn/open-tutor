@@ -10,6 +10,7 @@ const USER_KEY = 'opentutor.current_user';
 
 export function getApiBaseUrl() {
   if (typeof window === 'undefined') return '';
+  if (window.location.hostname === 'open-tutor.pages.dev') return '';
   const stored = window.localStorage.getItem(API_URL_KEY);
   if (stored) return stored.replace(/\/+$/, '');
   return (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
@@ -203,17 +204,23 @@ export async function saveRemoteClassroom(classroom, lastKnownUpdatedAt, force =
 export async function joinClassroomWithCode(code) {
   const trimmed = (code || '').trim().toUpperCase();
   if (!trimmed) throw new Error('Enter a valid school join code.');
-  const res = await request(`/api/classroom/join?code=${encodeURIComponent(trimmed)}`, {
-    method: 'GET',
+  return request('/api/classroom/join', {
+    method: 'POST',
+    body: JSON.stringify({ code: trimmed }),
   });
-  if (res?.classroom) {
-    setActiveJoinCode(res.joinCode || trimmed);
-  }
-  return res;
+}
+
+export async function fetchClassroomMaterial(path, classroomCode, signal) {
+  const joinCode = classroomCode || getActiveJoinCode();
+  return request(`/api/classroom/materials?${new URLSearchParams({ path })}`, {
+    method: 'GET',
+    headers: joinCode ? { 'X-Classroom-Code': joinCode } : {},
+    signal,
+  });
 }
 
 export async function syncRemoteClassroom(classroom, clientUpdatedAt) {
-  const joinCode = getActiveJoinCode() || classroom?.settings?.school?.joinCode;
+  const joinCode = classroom?.settings?.school?.joinCode || getActiveJoinCode();
   if (!isAuthenticated() && !joinCode) return null;
 
   const headers = {};

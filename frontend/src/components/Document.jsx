@@ -1,9 +1,11 @@
 import { Button, Select } from './AppUI.jsx';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import DatasetVisualizerRouter from './library/DatasetVisualizerRouter.jsx';
 import { useClassroom } from '../state/Classroom.jsx';
+import { fetchClassroomMaterial } from '../lib/api.js';
 import {
   GEMINI_VOICES,
   getSavedReaderSpeed,
@@ -49,12 +51,31 @@ function appendReference(target) {
 }
 
 function MarkdownLink({ href, children }) {
-  const { path, studentView, location, searchParams } = useContext(DocumentContext);
+  const { path, studentView, location, searchParams, schoolCode } = useContext(DocumentContext);
+  const [downloadError, setDownloadError] = useState(false);
   const target = resolveDocumentReference(href, path);
   if (!target || (studentView && target.path && isTeacherOnlyDocument(target.path))) return <span>{children}</span>;
   if (target.kind === 'document') return <Link to={documentRouteTarget(target, location, searchParams, path)}>{children}</Link>;
   if (target.kind === 'external') {
     return <a href={target.href} target={target.protocol === 'http:' || target.protocol === 'https:' ? '_blank' : undefined} rel="noreferrer">{children}</a>;
+  }
+  if (import.meta.env.PROD && target.path.startsWith('jfd/')) {
+    async function download(event) {
+      event.preventDefault();
+      setDownloadError(false);
+      try {
+        const body = await fetchClassroomMaterial(target.path, schoolCode);
+        const url = URL.createObjectURL(new Blob([body], { type: 'application/octet-stream' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = target.path.split('/').at(-1);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch {
+        setDownloadError(true);
+      }
+    }
+    return <><a href={appendReference(target)} onClick={download}>{children}</a>{downloadError && <span role="status"> This file is unavailable.</span>}</>;
   }
   return <a href={appendReference(target)}>{children}</a>;
 }
@@ -80,15 +101,17 @@ export function MarkdownContent({ body, path = 'assignments/README.md' }) {
   const { data } = useClassroom();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  return <div className="document-content"><DocumentContext.Provider value={{ path, studentView: data.session?.role === 'student', location, searchParams }}><Markdown remarkPlugins={[remarkGfm, remarkGithubHeadingIds]} components={MARKDOWN_COMPONENTS}>{body}</Markdown></DocumentContext.Provider></div>;
+  return <div className="document-content"><DocumentContext.Provider value={{ path, studentView: data.session?.role === 'student', schoolCode: data.settings?.school?.joinCode, location, searchParams }}><Markdown remarkPlugins={[remarkGfm, remarkGithubHeadingIds]} components={MARKDOWN_COMPONENTS}>{body}</Markdown></DocumentContext.Provider></div>;
 }
 
-export default function Document({ path }) {
+export default function Document({ path, onContent, transformBody }) {
   const { data, dispatch } = useClassroom();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const studentView = data.session?.role === 'student';
   const safePath = normalizeContentPath(path);
+  const schoolCode = data.settings?.school?.joinCode;
+  const requestKey = safePath || path || '';
   const section = searchParams.get('section') || '';
   const [result, setResult] = useState({ path: '', body: '', error: '' });
   const [attempt, setAttempt] = useState(0);
@@ -101,6 +124,7 @@ export default function Document({ path }) {
   const playTokenRef = useRef(0);
   const previousPath = useRef(safePath);
   const overrideBody = safePath ? data?.assignmentOverrides?.[safePath] : null;
+  const visibleBody = useMemo(() => transformBody ? transformBody(result.body) : result.body, [result.body, transformBody]);
 
   function stopDocumentAudio() {
     playTokenRef.current += 1;
@@ -128,7 +152,7 @@ export default function Document({ path }) {
   }, [safePath, overrideBody]);
 
   async function startDocumentAudio() {
-    const cleanText = stripMarkdownForSpeech(result.body);
+    const cleanText = stripMarkdownForSpeech(visibleBody);
     if (!cleanText) return;
     stopDocumentAudio();
     const token = playTokenRef.current;
@@ -212,16 +236,24 @@ export default function Document({ path }) {
     }
 
     setResult({ path: '', body: '', error: '' });
-    fetch(contentUrl(safePath), { signal: controller.signal }).then(async response => {
-      if (!response.ok) throw new Error('Document unavailable.');
-      const body = await response.text();
+    const reading = import.meta.env.PROD && safePath.startsWith('jfd/')
+      ? fetchClassroomMaterial(safePath, schoolCode, controller.signal)
+      : fetch(contentUrl(safePath), { signal: controller.signal }).then(response => {
+        if (!response.ok) throw new Error('Document unavailable.');
+        return response.text();
+      });
+    reading.then(body => {
       if (/^\s*<!doctype html>/i.test(body)) throw new Error('Document unavailable.');
       setResult({ path: safePath, body, error: '' });
     }).catch(error => {
       if (error.name !== 'AbortError') setResult({ path: safePath, body: '', error: 'We couldn’t open this document.' });
     });
     return () => controller.abort();
-  }, [safePath, path, attempt, studentView, overrideBody]);
+  }, [safePath, path, attempt, studentView, overrideBody, schoolCode]);
+
+  useEffect(() => {
+    onContent?.(result.path === requestKey ? result : null);
+  }, [onContent, requestKey, result]);
 
   useEffect(() => {
     if (!safePath || result.path !== safePath || result.error || !result.body.trim()) {
@@ -243,14 +275,27 @@ export default function Document({ path }) {
     }
   }, [safePath, section, result.path, result.body, result.error]);
 
-  const requestKey = safePath || path || '';
+  const tocSections = useMemo(() => {
+    if (!safePath.startsWith('resources/') || !safePath.toLowerCase().endsWith('.md') || !visibleBody) return [];
+    const slug = createHeadingSlugger();
+    const out = [];
+    for (const line of visibleBody.split(/\r?\n/)) {
+      const m = line.match(/^##\s+(.+?)\s*#*\s*$/);
+      if (m) {
+        const label = m[1].replace(/[`*_[\]()]/g, '').trim();
+        out.push({ id: slug(label), label });
+      }
+    }
+    return out.length >= 4 ? out : [];
+  }, [safePath, visibleBody]);
+
   if (result.path !== requestKey) return <p className="loading-state" role="status">Opening your reading…</p>;
   if (result.error) return <div className="notice" role="alert">
     <p>{result.error} Return to the library or retry this document.</p>
     <div className="button-row mt-3"><Button to="/library" variant="secondary">Open library</Button><Button variant="primary" onClick={() => setAttempt(count => count + 1)}>Retry</Button></div>
   </div>;
-  if (!result.body.trim()) return <div className="notice" role="status"><p>This document is empty.</p><Button variant="secondary" className="mt-3" onClick={() => setAttempt(count => count + 1)}>Retry</Button></div>;
-  if (!safePath.toLowerCase().endsWith('.md')) return <pre className="document-data">{result.body}</pre>;
+  if (!visibleBody.trim()) return <div className="notice" role="status"><p>This document is empty.</p><Button variant="secondary" className="mt-3" onClick={() => setAttempt(count => count + 1)}>Retry</Button></div>;
+  if (!safePath.toLowerCase().endsWith('.md')) return <DatasetVisualizerRouter path={safePath} rawBody={visibleBody} />;
 
   return <div className="document-content">
     <div className="document-audio-bar">
@@ -300,8 +345,23 @@ export default function Document({ path }) {
       </div>
     )}
     {sectionNotice && <p className="notice" role="status">{sectionNotice}</p>}
+    {tocSections.length > 0 && (
+      <nav className="doc-toc-bar" aria-label="Guide sections">
+        <span className="doc-toc-label">Sections</span>
+        {tocSections.map(item => (
+          <button
+            key={item.id}
+            type="button"
+            className="doc-toc-link"
+            onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+    )}
     <DocumentContext.Provider value={{ path: safePath, studentView, location, searchParams }}>
-      <Markdown remarkPlugins={[remarkGfm, remarkGithubHeadingIds]} components={MARKDOWN_COMPONENTS}>{result.body}</Markdown>
+      <Markdown remarkPlugins={[remarkGfm, remarkGithubHeadingIds]} components={MARKDOWN_COMPONENTS}>{visibleBody}</Markdown>
     </DocumentContext.Provider>
   </div>;
 }

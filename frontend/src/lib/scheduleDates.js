@@ -1,3 +1,5 @@
+import { stripTitleEmojis } from './displayTitle.js';
+
 export function localDate(now = new Date()) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
@@ -11,6 +13,12 @@ export function currentWeek(now = new Date()) {
 export function defaultScheduleWeek(tasks, now = new Date()) {
   const week = currentWeek(now);
   return tasks.some(task => task.week === week) ? week : 'All';
+}
+
+export function selectedScheduleWeek(tasks, selection, revision, now) {
+  if (selection && selection.revision === revision &&
+      (selection.week === 'All' || tasks.some(task => task.week === selection.week))) return selection.week;
+  return defaultScheduleWeek(tasks, now);
 }
 
 export function upcomingTasks(tasks, now = new Date()) {
@@ -97,7 +105,7 @@ export function groupTasksByDay(tasks = [], todayIso = localDate()) {
 }
 
 export function formatDisplayTitle(title, subject) {
-  const raw = typeof title === 'string' ? title.trim() : '';
+  const raw = stripTitleEmojis(typeof title === 'string' ? title.trim() : '');
   const subj = typeof subject === 'string' ? subject.trim() : '';
   if (!raw || !subj) return raw;
 
@@ -107,4 +115,8 @@ export function formatDisplayTitle(title, subject) {
     return match[1].trim();
   }
   return raw;
+}
+
+export function isChessTask(task) {
+  return /^chess$/i.test(task?.subject?.trim() || '') || /^chess\s*:/i.test(task?.title || '');
 }

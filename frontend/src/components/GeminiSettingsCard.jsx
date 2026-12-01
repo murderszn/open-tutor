@@ -105,14 +105,8 @@ export function GeminiSettingsCard({ joinCode: propJoinCode }) {
             Choose the default tutoring style, page-context behavior, and school or local browser Gemini keys.
           </p>
         </div>
-        <span
-          className="settings-tag"
-          style={{
-            background: cloudStatus?.configured || localKey ? '#dcfce7' : '#f1f5f9',
-            color: cloudStatus?.configured || localKey ? '#166534' : '#475569',
-          }}
-        >
-          {cloudStatus?.configured ? '☁️ Cloudflare Secured' : localKey ? '🖥 Local Key Active' : 'Setup Optional'}
+        <span className="muted font-mono text-xs">
+          {cloudStatus?.configured ? 'Cloudflare key active' : localKey ? 'Local key active' : 'Setup optional'}
         </span>
       </div>
 
@@ -160,7 +154,7 @@ export function GeminiSettingsCard({ joinCode: propJoinCode }) {
           />
           <span>
             Share active lesson context automatically
-            <span className="settings-field-help">Allows the AI sidebar to read the active passage or assignment unless paused in chat.</span>
+            <span className="settings-field-help">Allows the AI sidebar to read the active passage or assignment.</span>
           </span>
         </label>
       </div>

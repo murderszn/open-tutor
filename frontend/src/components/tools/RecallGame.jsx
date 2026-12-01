@@ -66,7 +66,8 @@ function RecallWorkspace({ storageKey }) {
   const [customCards, setCustomCards] = useState(() => readDeck(storageKey));
   const [draft, setDraft] = useState(EMPTY_CARD);
   const [notice, setNotice] = useState('');
-  const [round, setRound] = useState(null);
+  const [game, setGame] = useState(() => ({ round: null, correctTriviaIds: new Set() }));
+  const { round, correctTriviaIds } = game;
   const focusTarget = useRef(null);
   const lobbyButton = useRef(null);
   const nextAction = useRef(null);
@@ -77,10 +78,21 @@ function RecallWorkspace({ storageKey }) {
   const eligibleCards = mode === 'trivia'
     ? deck.cards.filter(card => card.distractors.length === 3)
     : deck.cards;
-  const roundLength = Math.min(ROUND_LENGTH, eligibleCards.length);
+  const availableCards = mode === 'trivia'
+    ? eligibleCards.filter(card => !correctTriviaIds.has(card.id))
+    : eligibleCards;
+  const roundLength = Math.min(ROUND_LENGTH, availableCards.length);
+  const clearedDeck = mode === 'trivia' && eligibleCards.length > 0 && !roundLength;
   const card = round?.cards[round.index];
   const finished = Boolean(round && !card);
   const currentResponse = round?.responses[round.index];
+  const roundNote = clearedDeck
+    ? 'You got every question in this deck right. Pick another deck to keep playing.'
+    : roundLength
+      ? `${roundLength} ${mode === 'trivia' ? (roundLength === 1 ? 'question' : 'questions') : (roundLength === 1 ? 'card' : 'cards')} per round. ${mode === 'trivia' ? 'Correct answers stay out of later rounds.' : 'No time limit.'}`
+      : mode === 'trivia'
+        ? 'Add a card with three wrong answers to play trivia.'
+        : 'Add a question and answer to start your deck.';
 
   useEffect(() => {
     focusTarget.current?.focus();
@@ -90,35 +102,59 @@ function RecallWorkspace({ storageKey }) {
     if (round?.revealed || currentResponse) nextAction.current?.focus({ preventScroll: true });
   }, [round?.revealed, currentResponse]);
 
+  function showRound(nextRound) {
+    setGame(current => ({ ...current, round: nextRound }));
+  }
+
   function startRound() {
-    let cards = shuffled(eligibleCards).slice(0, roundLength);
-    if (deckId === 'mixed') {
-      const firstPicks = RECALL_DECKS.map(topic => shuffled(topic.cards)[0]);
-      const picked = new Set(firstPicks.map(item => item.id));
-      const extras = shuffled(eligibleCards.filter(item => !picked.has(item.id)));
-      cards = shuffled([...firstPicks, ...extras.slice(0, roundLength - firstPicks.length)]);
+    if (!roundLength) return;
+    const pool = shuffled(availableCards);
+    if (deckId !== 'mixed') {
+      showRound(makeRound(pool.slice(0, roundLength), mode, deck.name));
+      return;
     }
-    setRound(makeRound(cards, mode, deck.name));
+    const firstByTopic = new Map();
+    for (const item of pool) {
+      if (!firstByTopic.has(item.category)) firstByTopic.set(item.category, item);
+    }
+    const firstPicks = [...firstByTopic.values()].slice(0, roundLength);
+    const extras = pool.filter(item => firstByTopic.get(item.category) !== item);
+    const cards = shuffled([...firstPicks, ...extras.slice(0, roundLength - firstPicks.length)]);
+    showRound(makeRound(cards, mode, deck.name));
   }
 
   function finishCard(response) {
-    setRound(current => {
-      if (!current?.cards[current.index] || current.responses[current.index]) return current;
-      if (current.mode === 'recall' && !current.revealed) return current;
-      const responses = [...current.responses, response];
-      if (current.mode === 'trivia') return { ...current, responses };
-      return { ...current, responses, index: current.index + 1, revealed: false };
+    setGame(current => {
+      const active = current.round;
+      const currentCard = active?.cards[active.index];
+      if (!currentCard || active.responses[active.index]) return current;
+      const trivia = active.mode === 'trivia';
+      if (!trivia && !active.revealed) return current;
+      const responses = [...active.responses, response];
+      return {
+        round: trivia ? { ...active, responses } : { ...active, responses, index: active.index + 1, revealed: false },
+        correctTriviaIds: trivia && response.correct
+          ? new Set(current.correctTriviaIds).add(currentCard.id)
+          : current.correctTriviaIds,
+      };
     });
   }
 
   function advanceQuiz() {
-    setRound(current => current.responses[current.index]
-      ? { ...current, index: current.index + 1 }
-      : current);
+    setGame(current => {
+      const active = current.round;
+      if (!active?.responses[active.index]) return current;
+      return { ...current, round: { ...active, index: active.index + 1 } };
+    });
   }
 
   function returnToLobby() {
-    setRound(null);
+    showRound(null);
+    requestAnimationFrame(() => lobbyButton.current?.focus());
+  }
+
+  function resetTriviaSession() {
+    setGame({ round: null, correctTriviaIds: new Set() });
     requestAnimationFrame(() => lobbyButton.current?.focus());
   }
 
@@ -184,15 +220,11 @@ function RecallWorkspace({ storageKey }) {
             <option value="custom">My cards ({customCards.length})</option>
           </Select>
         </label>
-        <Button ref={lobbyButton} type="button" disabled={!roundLength} onClick={startRound}>
-          Start {mode === 'trivia' ? 'trivia' : 'recall'} round
+        <Button ref={lobbyButton} type="button" disabled={!roundLength && !clearedDeck} onClick={clearedDeck ? resetTriviaSession : startRound}>
+          {clearedDeck ? 'Start a new trivia session' : `Start ${mode} round`}
         </Button>
       </div>
-      <p className="muted" aria-live="polite">
-        {roundLength
-          ? `${roundLength} ${mode === 'trivia' ? (roundLength === 1 ? 'question' : 'questions') : (roundLength === 1 ? 'card' : 'cards')} per round. No time limit.`
-          : mode === 'trivia' ? 'Add a card with three wrong answers to play trivia.' : 'Add a question and answer to start your deck.'}
-      </p>
+      <p className="muted" aria-live="polite">{roundNote}</p>
       {deckId === 'custom' && (
         <form className="recall-custom-form" onSubmit={addCard}>
           <h3>Make a card</h3>
@@ -235,8 +267,9 @@ function RecallWorkspace({ storageKey }) {
     <RoundSummary
       round={round}
       focusTarget={focusTarget}
-      onRetry={missed => setRound(makeRound(shuffled(missed), round.mode, round.deckName, true))}
-      onNewRound={startRound}
+      onRetry={missed => showRound(makeRound(shuffled(missed), round.mode, round.deckName, true))}
+      onNewRound={clearedDeck ? null : startRound}
+      onResetTrivia={clearedDeck ? resetTriviaSession : null}
       onBack={returnToLobby}
     />
   );
@@ -300,7 +333,7 @@ function RecallWorkspace({ storageKey }) {
         </>
       ) : (
         <div className="button-row">
-          <Button type="button" onClick={() => setRound(current => ({ ...current, revealed: true }))}>Reveal answer</Button>
+          <Button type="button" onClick={() => showRound({ ...round, revealed: true })}>Reveal answer</Button>
         </div>
       )}
     </Card>
@@ -314,7 +347,7 @@ function AnswerFeedback({ card, status }) {
   </div>;
 }
 
-function RoundSummary({ round, focusTarget, onRetry, onNewRound, onBack }) {
+function RoundSummary({ round, focusTarget, onRetry, onNewRound, onResetTrivia, onBack }) {
   const missed = round.cards.filter((_, index) => !round.responses[index].correct);
   const correct = round.cards.length - missed.length;
   let longestStreak = 0;
@@ -334,9 +367,11 @@ function RoundSummary({ round, focusTarget, onRetry, onNewRound, onBack }) {
         {trivia && <div><dt>Best streak</dt><dd>{longestStreak}</dd></div>}
       </dl>
     </div>
+    {onResetTrivia && <p>You got every question in this deck right this session.</p>}
     <div className="button-row">
       {missed.length > 0 && <Button type="button" onClick={() => onRetry(missed)}>Retry {missed.length} {trivia ? (missed.length === 1 ? 'question' : 'questions') : (missed.length === 1 ? 'card' : 'cards')}</Button>}
-      <Button type="button" variant={missed.length ? 'secondary' : 'primary'} onClick={onNewRound}>New round</Button>
+      {onNewRound && <Button type="button" variant={missed.length ? 'secondary' : 'primary'} onClick={onNewRound}>New round</Button>}
+      {onResetTrivia && <Button type="button" variant="secondary" onClick={onResetTrivia}>Start a new trivia session</Button>}
       <Button type="button" variant="ghost" onClick={onBack}>Change deck or mode</Button>
     </div>
     {missed.length > 0 && (

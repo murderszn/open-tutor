@@ -24,45 +24,79 @@ function parseDocument(rawJson, fallbackName) {
   };
 }
 
-function mergeStudentClassroom(serverDoc, clientDoc) {
-  // Merge tasks: union by task id
-  const taskMap = new Map();
-  for (const t of (serverDoc.tasks || [])) {
-    taskMap.set(t.id, t);
-  }
-  for (const t of (clientDoc.tasks || [])) {
-    if (!taskMap.has(t.id)) {
-      // Newly assigned task by student (e.g. Study Ahead)
-      taskMap.set(t.id, t);
-    } else {
-      const existing = taskMap.get(t.id);
-      if (t.status === 'Submitted' || (t.status === 'In Progress' && existing.status === 'Pending')) {
-        taskMap.set(t.id, { ...existing, status: t.status });
+function timeOf(value) {
+  if (typeof value !== 'string' || !value) return 0;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? time : 0;
+}
+
+function submissionTime(submission) {
+  if (!submission) return 0;
+  // A genuine educator review is newer evidence than its original submission.
+  return Math.max(timeOf(submission.submittedAt), submission.acknowledged ? 0 : timeOf(submission.review?.reviewedAt));
+}
+
+export function mergeStudentClassroom(serverDoc, clientDoc) {
+  const taskMap = new Map((serverDoc.tasks || []).map(task => [task.id, { ...task }]));
+  const submissions = { ...(serverDoc.submissions || {}) };
+  const clientSubmissions = clientDoc.submissions || {};
+
+  for (const task of (clientDoc.tasks || [])) {
+    const existing = taskMap.get(task.id);
+    if (!existing) {
+      taskMap.set(task.id, { ...task });
+      continue;
+    }
+    const serverSub = submissions[task.id];
+    const clientSub = clientSubmissions[task.id];
+    const serverUndo = timeOf(existing.acknowledgementUndoneAt);
+    const clientUndo = timeOf(task.acknowledgementUndoneAt);
+    const undo = Math.max(serverUndo, clientUndo);
+
+    // A marker is a tombstone for acknowledgements no newer than the undo.
+    // It never deletes real submitted work or a genuine review.
+    if (undo && (!serverSub || serverSub.acknowledged) && (!clientSub || clientSub.acknowledged)) {
+      const latestAck = Math.max(submissionTime(serverSub), submissionTime(clientSub));
+      if (undo >= latestAck) {
+        delete submissions[task.id];
+        taskMap.set(task.id, { ...existing, status: 'Pending', acknowledgementUndoneAt: clientUndo > serverUndo ? task.acknowledgementUndoneAt : existing.acknowledgementUndoneAt });
+        continue;
       }
     }
-  }
 
-  // Merge submissions (latest submittedAt wins)
-  const submissions = { ...(serverDoc.submissions || {}) };
-  for (const [taskId, sub] of Object.entries(clientDoc.submissions || {})) {
-    const existing = submissions[taskId];
-    if (!existing || new Date(sub.submittedAt || 0) >= new Date(existing.submittedAt || 0)) {
-      submissions[taskId] = sub;
+    const clientIsStaleAck = Boolean(clientSub?.acknowledged && undo >= submissionTime(clientSub));
+    const acceptedClient = clientSub && !clientIsStaleAck &&
+      !(clientSub.acknowledged && serverSub && !serverSub.acknowledged) &&
+      (!serverSub || submissionTime(clientSub) > submissionTime(serverSub));
+    if (acceptedClient) {
+      submissions[task.id] = clientSub;
+      const next = { ...existing, status: clientSub.acknowledged ? 'Completed' : 'Submitted' };
+      if (timeOf(clientSub.submittedAt) > undo) delete next.acknowledgementUndoneAt;
+      taskMap.set(task.id, next);
+    } else if (serverSub?.acknowledged && submissionTime(serverSub) > undo) {
+      const next = { ...existing, status: 'Completed' };
+      delete next.acknowledgementUndoneAt;
+      taskMap.set(task.id, next);
+    } else if (!clientSub && task.status === 'In Progress' && existing.status === 'Pending' && !undo) {
+      taskMap.set(task.id, { ...existing, status: 'In Progress' });
     }
   }
 
-  // Merge drafts
-  const drafts = { ...(serverDoc.drafts || {}), ...(clientDoc.drafts || {}) };
-
-  // Merge notes
-  const notes = { ...(serverDoc.notes || {}), ...(clientDoc.notes || {}) };
+  // New client tasks may bring a first submission; never resurrect an old
+  // acknowledgement behind a marker already held by the server.
+  for (const [taskId, sub] of Object.entries(clientSubmissions)) {
+    if (taskMap.has(taskId) && !submissions[taskId]) {
+      const undo = timeOf(taskMap.get(taskId)?.acknowledgementUndoneAt);
+      if (!sub.acknowledged || timeOf(sub.submittedAt) > undo) submissions[taskId] = sub;
+    }
+  }
 
   return {
     ...serverDoc,
     tasks: Array.from(taskMap.values()),
     submissions,
-    drafts,
-    notes,
+    drafts: { ...(serverDoc.drafts || {}), ...(clientDoc.drafts || {}) },
+    notes: { ...(serverDoc.notes || {}), ...(clientDoc.notes || {}) },
   };
 }
 
@@ -83,7 +117,52 @@ function mergeStudents(serverStudents = [], clientStudents = []) {
   return Array.from(map.values());
 }
 
-export async function onRequestPost({ request, env }) {
+function mergeRecentLearnerWork(serverDoc, clientDoc, clientTime) {
+  const learnerId = clientDoc.session?.role === 'student' ? clientDoc.session.studentId : null;
+  const tasks = (clientDoc.tasks || []).filter(task => {
+    const sub = clientDoc.submissions?.[task.id];
+    if (timeOf(task.acknowledgementUndoneAt) || sub?.acknowledged) return true;
+    return learnerId && task.studentId === learnerId && task.status === 'Submitted' &&
+      sub && !sub.review && timeOf(sub.submittedAt) > clientTime;
+  });
+  if (!tasks.length) return null;
+
+  const submissions = Object.fromEntries(tasks.flatMap(task => {
+    const sub = clientDoc.submissions?.[task.id];
+    return sub ? [[task.id, sub]] : [];
+  }));
+  const merged = mergeStudentClassroom(serverDoc, { tasks, submissions });
+  for (const task of tasks) {
+    const sub = submissions[task.id];
+    const draft = clientDoc.drafts?.[task.id];
+    if (sub && merged.submissions[task.id] === sub && typeof draft === 'string') merged.drafts[task.id] = draft;
+  }
+  if (JSON.stringify(merged.tasks) === JSON.stringify(serverDoc.tasks || []) &&
+      JSON.stringify(merged.submissions) === JSON.stringify(serverDoc.submissions || {})) return null;
+  return merged;
+}
+
+function mergeRecentReviews(serverDoc, clientDoc) {
+  const submissions = { ...(serverDoc.submissions || {}) };
+  const clientTasks = new Map((clientDoc.tasks || []).map(task => [task.id, task]));
+  let changed = false;
+  const tasks = (serverDoc.tasks || []).map(task => {
+    const work = submissions[task.id];
+    const candidate = clientDoc.submissions?.[task.id];
+    const submittedAt = work?.submittedAt;
+    const review = candidate?.review;
+    if (!submittedAt || work.acknowledged || candidate?.submittedAt !== submittedAt ||
+        timeOf(review?.reviewedAt) <= submissionTime(work)) return task;
+    const clientTask = clientTasks.get(task.id);
+    if (!clientTask || !['Completed', 'In Progress'].includes(clientTask.status)) return task;
+    submissions[task.id] = { ...work, review };
+    changed = true;
+    return { ...task, status: clientTask.status };
+  });
+  return changed ? { ...serverDoc, tasks, submissions } : null;
+}
+
+export async function onRequestPost({ request, env }, attempt = 0) {
   const headers = {
     'Content-Type': 'application/json',
     'Cache-Control': 'no-store',
@@ -110,7 +189,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     let current;
-    let isStudentSession = false;
+    let isStudentSession = clientClassroom.session?.role === 'student';
 
     if (account) {
       current = await env.DB.prepare(
@@ -119,8 +198,8 @@ export async function onRequestPost({ request, env }) {
     } else if (joinCodeHeader) {
       isStudentSession = true;
       current = await env.DB.prepare(
-        'SELECT id, owner_id, document_json, version, updated_at, join_code FROM classrooms WHERE UPPER(join_code) = ? OR document_json LIKE ? ORDER BY updated_at DESC LIMIT 1'
-      ).bind(joinCodeHeader, `%"joinCode":"${joinCodeHeader}"%`).first();
+        'SELECT id, owner_id, document_json, version, updated_at, join_code FROM classrooms WHERE UPPER(join_code) = ? OR (join_code IS NULL AND UPPER(json_extract(document_json, \'$.settings.school.joinCode\')) = ?) ORDER BY updated_at DESC LIMIT 1'
+      ).bind(joinCodeHeader, joinCodeHeader).first();
 
       if (!current) {
         return Response.json({ error: 'Classroom matching the provided join code was not found.' }, { status: 404, headers });
@@ -132,13 +211,24 @@ export async function onRequestPost({ request, env }) {
 
     // Determine canonical joinCode to persist
     const extractedJoinCode = (
-      clientClassroom?.settings?.school?.joinCode ||
       current?.join_code ||
+      clientClassroom?.settings?.school?.joinCode ||
       joinCodeHeader ||
       (clientClassroom.students?.[0]?.id ? `OT-${clientClassroom.students[0].id.slice(-4).toUpperCase()}` : 'OT-1001')
     ).toUpperCase();
 
     const serverDoc = parseDocument(current?.document_json, account?.display_name);
+    const staleSchedule = serverDoc.scheduleRevision &&
+      serverDoc.scheduleRevision !== clientClassroom.scheduleRevision;
+    const workMerge = current && (isStudentSession
+      ? mergeRecentLearnerWork(serverDoc, clientClassroom, clientTime)
+      : mergeRecentReviews(serverDoc, clientClassroom));
+    if (staleSchedule && !workMerge) {
+      return Response.json({
+        status: 'pulled',
+        classroom: { ...serverDoc, updatedAt: current.updated_at },
+      }, { status: 200, headers });
+    }
     const serverHasContent = Boolean(serverDoc.students?.length || serverDoc.tasks?.length);
     const clientHasContent = Boolean(clientClassroom.students?.length || clientClassroom.tasks?.length);
 
@@ -156,7 +246,7 @@ export async function onRequestPost({ request, env }) {
     const clientMissingServerStudents = (serverDoc.students || []).some(
       s => !(clientClassroom.students || []).some(c => c.id === s.id)
     );
-    if (current && clientMissingServerStudents) {
+    if (current && clientMissingServerStudents && !workMerge) {
       const mergedStudents = mergeStudents(serverDoc.students, clientClassroom.students);
       const mergedDoc = {
         ...serverDoc,
@@ -170,13 +260,17 @@ export async function onRequestPost({ request, env }) {
       }, { status: 200, headers });
     }
 
-    // Client is ahead by > 1s: Push client state into D1
-    if (clientTime > serverTime + 1000 || !current) {
+    // Task events can be newer than their own server record even when an
+    // unrelated update gives the server a newer classroom timestamp.
+    const clientAhead = clientTime > serverTime + 1000;
+    if (clientAhead || !current || workMerge) {
       const newVersion = (current?.version || 1) + 1;
       const now = new Date().toISOString();
 
       let mergedDoc;
-      if (isStudentSession && current) {
+      if (workMerge && (staleSchedule || !clientAhead)) {
+        mergedDoc = workMerge;
+      } else if (isStudentSession && current) {
         mergedDoc = mergeStudentClassroom(serverDoc, clientClassroom);
       } else if (current) {
         // Educator push: merge students with server so students created on other devices are preserved
@@ -200,9 +294,13 @@ export async function onRequestPost({ request, env }) {
       };
 
       if (current) {
-        await env.DB.prepare(
-          'UPDATE classrooms SET document_json = ?, version = ?, join_code = ?, updated_at = ? WHERE id = ?'
-        ).bind(JSON.stringify(updatedDoc), newVersion, extractedJoinCode, now, current.id).run();
+        const saved = await env.DB.prepare(
+          'UPDATE classrooms SET document_json = ?, version = ?, join_code = ?, updated_at = ? WHERE id = ? AND version = ?'
+        ).bind(JSON.stringify(updatedDoc), newVersion, extractedJoinCode, now, current.id, current.version).run();
+        if (saved.meta?.changes === 0) {
+          if (attempt >= 2) return Response.json({ error: 'The classroom is changing on another device. OpenTutor will retry the sync.' }, { status: 409, headers });
+          return onRequestPost({ request: new Request(request.url, { method: 'POST', headers: request.headers, body: JSON.stringify(body) }), env }, attempt + 1);
+        }
       } else if (account) {
         const newId = `cls_${crypto.randomUUID()}`;
         await env.DB.prepare(
@@ -211,7 +309,7 @@ export async function onRequestPost({ request, env }) {
       }
 
       return Response.json({
-        status: 'pushed',
+        status: staleSchedule ? 'pulled' : 'pushed',
         classroom: updatedDoc
       }, { status: 200, headers });
     }

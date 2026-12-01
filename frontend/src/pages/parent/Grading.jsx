@@ -2,13 +2,18 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useClassroom } from '../../state/Classroom.jsx';
 import { runAgents } from '../../lib/agentRunner.js';
+import { parseAssignmentQuizScore } from '../../lib/assignmentQuiz.js';
+import { parseMathSubmissionScore } from '../../lib/mathQuizGenerator.js';
+import { stripTitleEmojis } from '../../lib/displayTitle.js';
 import { EmptyState, LearnerSelect, NeedsLearner, PageHeader, Status, Card, Button, Select } from '../../components/AppUI.jsx';
 import { AttachmentList } from '../../components/AssignmentFiles.jsx';
 
 function Review({ task, submission, student, joinCode }) {
   const { dispatch } = useClassroom();
-  const [score, setScore] = useState(submission.review?.score ?? '');
-  const [max, setMax] = useState(submission.review?.max ?? 10);
+  const quizScore = submission.review ? null : (submission.text.startsWith('Math Quiz: ')
+    ? parseMathSubmissionScore(submission.text) : parseAssignmentQuizScore(submission.text));
+  const [score, setScore] = useState(submission.review?.score ?? quizScore?.score ?? '');
+  const [max, setMax] = useState(submission.review?.max ?? quizScore?.max ?? 10);
   const [feedback, setFeedback] = useState(submission.review?.feedback || '');
   const [revise, setRevise] = useState(false);
   const [message, setMessage] = useState('');
@@ -74,7 +79,7 @@ function Review({ task, submission, student, joinCode }) {
     <div className="review-grid">
       <Card as="section">
         <div className="panel-heading"><h2>Submitted work</h2><Status value={task.status} /></div>
-        <h3>{task.title}</h3>
+        <h3>{stripTitleEmojis(task.title)}</h3>
         <p className="muted mb-4">Submitted {new Date(submission.submittedAt).toLocaleString()}</p>
         <pre className="document-data">{submission.text}</pre>
         <AttachmentList files={submission.files} />
@@ -85,6 +90,7 @@ function Review({ task, submission, student, joinCode }) {
           <div>
             <h2>Your review</h2>
             <p className="muted">Use the assignment’s criteria and your judgment. Give one clear next step.</p>
+            {quizScore && <p className="muted">Score suggested by the quiz’s answer key.</p>}
           </div>
           <Button type="button" variant="secondary" onClick={draftAiReview} disabled={aiDrafting}>
             {aiDrafting ? 'Drafting…' : '✨ Draft AI Rubric Review'}
@@ -117,12 +123,16 @@ export default function Grading() {
   const { data, student, dispatch } = useClassroom();
   const [selected, setSelected] = useState('');
   const [filter, setFilter] = useState('All submissions');
-  const tasks = data.tasks.filter(t => t.studentId === student?.id && data.submissions[t.id]);
+  const submissions = data.tasks.filter(task => {
+    const submission = data.submissions[task.id];
+    return submission && !submission.acknowledged;
+  });
+  const tasks = submissions.filter(t => t.studentId === student?.id);
   const shown = tasks.filter(t => filter === 'All submissions' || !data.submissions[t.id].review);
   const task = shown.find(t => t.id === selected) || shown[0];
 
   const otherStudentsWithPending = data.students.filter(
-    s => s.id !== student?.id && data.tasks.some(t => t.studentId === s.id && data.submissions[t.id] && !data.submissions[t.id].review)
+    s => s.id !== student?.id && submissions.some(t => t.studentId === s.id && !data.submissions[t.id].review)
   );
 
   return (
@@ -133,7 +143,7 @@ export default function Grading() {
           <div className="button-row" style={{ borderBottom: '1px solid var(--border-panel, #d6dce5)', paddingBottom: '12px' }}>
             {data.students.map(s => {
               const isSelected = s.id === student?.id;
-              const pendingCount = data.tasks.filter(t => t.studentId === s.id && data.submissions[t.id] && !data.submissions[t.id].review).length;
+              const pendingCount = submissions.filter(t => t.studentId === s.id && !data.submissions[t.id].review).length;
               return (
                 <Button
                   key={s.id}
@@ -181,8 +191,8 @@ export default function Grading() {
           </div>
         ) : (
           <>
-            <label className="card panel">Choose a submission<Select value={task.id} onChange={e => setSelected(e.target.value)}>{shown.map(t => <option key={t.id} value={t.id}>{t.title} · {data.submissions[t.id].review ? 'Reviewed' : 'Awaiting review'}</option>)}</Select></label>
-            <Review key={task.id} task={task} submission={data.submissions[task.id]} student={student} joinCode={data?.settings?.school?.joinCode} />
+            <label className="card panel">Choose a submission<Select value={task.id} onChange={e => setSelected(e.target.value)}>{shown.map(t => <option key={t.id} value={t.id}>{stripTitleEmojis(t.title)} · {data.submissions[t.id].review ? 'Reviewed' : 'Awaiting review'}</option>)}</Select></label>
+            <Review key={`${task.id}-${data.submissions[task.id].submittedAt}`} task={task} submission={data.submissions[task.id]} student={student} joinCode={data?.settings?.school?.joinCode} />
           </>
         )}
       </>}

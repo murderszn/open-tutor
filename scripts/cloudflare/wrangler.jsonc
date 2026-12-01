@@ -6,8 +6,8 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "opentutor",
-			"database_id": "e98c35ce-b74b-41e7-8af3-5ab0c3d3d755",
+			"database_name": "opentutor-hosted",
+			"database_id": "b79cd59b-9c62-4792-b119-648cb19a8d80",
 			"migrations_dir": "migrations"
 		}
 	]

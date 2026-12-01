@@ -1,6 +1,8 @@
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inferArtifactHint } from '../src/lib/taskInteraction.js';
+import { stripTitleEmojis } from '../src/lib/displayTitle.js';
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -21,11 +23,11 @@ const subjectFor = p => p.includes('/math/') ? 'Math' : p.includes('/language-ar
 
 function getTitle(body, relative) {
   const heading = body.match(/^#\s+(.+)$/m)?.[1];
-  if (heading) return clean(heading);
-  return path.basename(relative, path.extname(relative))
+  if (heading) return stripTitleEmojis(clean(heading));
+  return stripTitleEmojis(path.basename(relative, path.extname(relative))
     .split(/[-_\s]+/).filter(Boolean)
     .map(word => word.length <= 3 ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1))
-    .join(' ');
+    .join(' '));
 }
 
 function getSummary(body, extension) {
@@ -166,6 +168,7 @@ export async function prepareContent({ sourceRoot = repositoryRoot, outputRoot =
         subject: subjectFor(relative),
         kind: assignmentKind(relative),
         summary: getSummary(body, extension),
+        ...(['Assignment', 'Project'].includes(assignmentKind(relative)) && inferArtifactHint(body) ? { artifactActivity: true } : {}),
       });
     }
   }

@@ -151,12 +151,58 @@ describe('Cloudflare School AI Tutor & Edge Security', () => {
     assert.equal((await defaultResponse.json()).model, 'gemini-4-hydrogen');
     const defaultUrl = new URL(fetchMock.mock.calls[1].arguments[0]);
     assert.equal(defaultUrl.pathname, '/v1beta/models/gemini-4-hydrogen:generateContent');
-    assert.equal(defaultUrl.searchParams.get('key'), 'test-school-key');
+    assert.equal(fetchMock.mock.calls[1].arguments[1].headers['x-goog-api-key'], 'test-school-key');
 
     env.DB = createMockDb({ id: 'cls_ai_1', ai_config_json: '{}' });
     const projectResponse = await tutorEndpoint({ request: request(), env });
     assert.equal((await projectResponse.json()).model, 'gemini-4-hydrogen');
-    assert.equal(new URL(fetchMock.mock.calls[2].arguments[0]).searchParams.get('key'), 'test-project-key');
+    assert.equal(fetchMock.mock.calls[2].arguments[1].headers['x-goog-api-key'], 'test-project-key');
+  });
+
+  test('Tutor retries high demand and uses Flash for one turn without changing the configured model', async t => {
+    const headers = await createAuthHeaders();
+    const env = {
+      DB: createMockDb({ id: 'cls_ai_1', ai_config_json: '{"apiKey":"test-school-key","model":"gemini-4-hydrogen"}' }),
+      JWT_SECRET: secret,
+    };
+    const models = [];
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+      assert.equal(options.headers['x-goog-api-key'], 'test-school-key');
+      const { contents } = JSON.parse(options.body);
+      assert.deepEqual(contents, [{ role: 'user', parts: [{ text: 'Can I get a hint?' }] }]);
+      models.push(new URL(url).pathname.split('/').pop().split(':')[0]);
+      if (models.length <= 2) return Response.json({ error: { message: 'High demand' } }, { status: 503 });
+      return Response.json({ candidates: [{ content: { parts: [{ text: 'Draw a bar first.' }] } }] });
+    });
+    const request = () => new Request('https://open-tutor.pages.dev/api/tutor', {
+      method: 'POST', headers, body: JSON.stringify({ prompt: 'Can I get a hint?' }),
+    });
+    const res = await tutorEndpoint({ request: request(), env });
+    assert.equal(res.status, 200);
+    assert.deepEqual(models, ['gemini-4-hydrogen', 'gemini-4-hydrogen', 'gemini-3.8-flash']);
+    const { response, model, requestedModel } = await res.json();
+    assert.deepEqual({ response, model, requestedModel }, { response: 'Draw a bar first.', model: 'gemini-3.8-flash', requestedModel: 'gemini-4-hydrogen' });
+    await tutorEndpoint({ request: request(), env });
+    assert.equal(models.at(-1), 'gemini-4-hydrogen');
+  });
+
+  test('Tutor keeps a busy response retryable and leaves a quota error intact', async t => {
+    const headers = await createAuthHeaders();
+    const env = { DB: createMockDb({ id: 'cls_ai_1', ai_config_json: '{"apiKey":"test-school-key"}' }), JWT_SECRET: secret };
+    const request = () => new Request('https://open-tutor.pages.dev/api/tutor', {
+      method: 'POST', headers, body: JSON.stringify({ prompt: 'Can I get a hint?' }),
+    });
+    let status = 503;
+    const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({ error: { message: 'Upstream report' } }, { status, headers: { 'Retry-After': '20' } }));
+    const busy = await tutorEndpoint({ request: request(), env });
+    assert.equal(busy.status, 503);
+    assert.equal((await busy.json()).code, 'GEMINI_BUSY');
+    assert.equal(fetchMock.mock.callCount(), 2);
+    status = 429;
+    const quota = await tutorEndpoint({ request: request(), env });
+    assert.equal(quota.status, 429);
+    assert.equal((await quota.json()).error, 'Upstream report');
+    assert.equal(fetchMock.mock.callCount(), 3);
   });
 
   test('GET /api/classroom/ai-config returns masked key for educator and hides key for student', async () => {

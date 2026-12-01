@@ -4,7 +4,7 @@ import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useClassroom } from '../../state/Classroom.jsx';
 import { downloadFile, EmptyState, LearnerSelect, NeedsLearner, PageHeader, Stat, Status, Card, Button } from '../../components/AppUI.jsx';
-import { currentReviewMetrics } from '../../lib/reportMetrics.js';
+import { currentReviewMetrics, scoredReview } from '../../lib/reportMetrics.js';
 import { bandForLevel, defaultLevelForGrade } from '../../lib/primerEngine.js';
 import { runAgents } from '../../lib/agentRunner.js';
 
@@ -32,7 +32,7 @@ export function reportCardMarkdown(student, rows, submissions = {}, readingProfi
     '| Week | Subject | Task | Status | Score | Feedback |',
     '| --- | --- | --- | --- | --- | --- |',
     ...rows.map(t => {
-      const r = submissions[t.id]?.review;
+      const r = scoredReview(submissions[t.id]);
       return `| ${cell(t.week)} | ${cell(t.subject)} | ${cell(t.title)} | ${t.status} | ${r ? `${r.score}/${r.max}` : '—'} | ${cell(r?.feedback)} |`;
     }),
   ].join('\n');
@@ -122,7 +122,7 @@ export default function Reports() {
     try {
       const reviewedList = tasks
         .map(t => {
-          const r = data.submissions[t.id]?.review;
+          const r = scoredReview(data.submissions[t.id]);
           return `${t.subject}: ${t.title} [${t.status}]${r ? ` (${r.score}/${r.max}: ${r.feedback})` : ''}`;
         })
         .join('\n');
@@ -251,18 +251,19 @@ export default function Reports() {
             <table className="app-table">
               <thead><tr><th>Task</th><th>Week</th><th>Status</th><th>Score</th></tr></thead>
               <tbody>
-                {tasks.map(t => (
-                  <tr key={t.id}>
+                {tasks.map(t => {
+                  const review = scoredReview(data.submissions[t.id]);
+                  return <tr key={t.id}>
                     <td>
                       <strong>{t.title}</strong>
                       <small>{t.subject}</small>
-                      {data.submissions[t.id]?.review && <p>{data.submissions[t.id].review.feedback}</p>}
+                      {review && <p>{review.feedback}</p>}
                     </td>
                     <td>{t.week}</td>
                     <td><Status value={t.status} /></td>
-                    <td>{data.submissions[t.id]?.review ? `${data.submissions[t.id].review.score}/${data.submissions[t.id].review.max}` : '—'}</td>
-                  </tr>
-                ))}
+                    <td>{review ? `${review.score}/${review.max}` : '—'}</td>
+                  </tr>;
+                })}
               </tbody>
             </table>
           </div>

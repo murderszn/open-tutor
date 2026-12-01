@@ -154,16 +154,12 @@ export default function Assistants() {
               <span className="section-kicker">{wf.badge}</span>
               <h2>{wf.name}</h2>
               <p>{wf.description}</p>
-              <div className="flex flex-wrap gap-1.5 mt-2">
+              <p className="text-xs font-mono text-ink/70 mt-1">
                 {wf.steps.map((stepId, idx) => {
                   const spec = AGENT_SPECS.find(a => a.id === stepId);
-                  return (
-                    <span key={stepId} className="text-[11px] font-mono px-2 py-0.5 bg-[#f1f5f9] border border-[#cbd5e1] rounded">
-                      {idx + 1}. {spec?.badge || stepId}
-                    </span>
-                  );
-                })}
-              </div>
+                  return `${idx > 0 ? ' → ' : ''}${idx + 1}. ${spec?.badge || stepId}`;
+                }).join('')}
+              </p>
               <span className="task-open">{workflowId === wf.id ? 'Selected ✓' : 'Choose pipeline →'}</span>
             </button>
           ))}
@@ -299,9 +295,7 @@ export default function Assistants() {
             <Card as="article" key={`${step.agentId}-${index}`} className="page-stack">
               <div className="panel-heading">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 text-xs font-mono font-bold bg-[#b2f522] text-[#090d18]">
-                    STEP {index + 1}
-                  </span>
+                  <span className="text-xs font-mono text-ink/70">Step {index + 1}</span>
                   <h3>{step.role}</h3>
                 </div>
                 <span className="text-xs font-mono text-ink/60">{step.agentId}</span>

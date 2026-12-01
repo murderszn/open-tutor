@@ -29,8 +29,8 @@ export async function onRequestGet({ request, env }) {
       ).bind(account.id).first();
     } else {
       row = await env.DB.prepare(
-        'SELECT id, ai_config_json, join_code FROM classrooms WHERE UPPER(join_code) = ? OR document_json LIKE ? ORDER BY updated_at DESC LIMIT 1'
-      ).bind(joinCodeHeader, `%"joinCode":"${joinCodeHeader}"%`).first();
+        'SELECT id, ai_config_json, join_code FROM classrooms WHERE UPPER(join_code) = ? OR (join_code IS NULL AND UPPER(json_extract(document_json, \'$.settings.school.joinCode\')) = ?) ORDER BY updated_at DESC LIMIT 1'
+      ).bind(joinCodeHeader, joinCodeHeader).first();
     }
 
     if (!row) {

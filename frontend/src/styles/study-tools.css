@@ -33,7 +33,7 @@
   display: grid; place-items: center; width: 36px; aspect-ratio: 1; flex: none;
   border-radius: var(--radius-control); background: var(--surface-muted);
 }
-.tool-choice[aria-pressed='true'] .tool-choice-icon, .workbench-mark { background: var(--color-brand); }
+.tool-choice[aria-pressed='true'] .tool-choice-icon, .workbench-mark { background: #eef2ff; border: 1px solid #dbe4ff; }
 .tool-choice-text { display: grid; gap: 2px; min-width: 0; }
 .tool-choice strong { font-size: 13px; line-height: 1.35; font-weight: 700; }
 .tool-choice small { font-size: 11px; line-height: 1.35; color: var(--text-muted); }

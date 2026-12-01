@@ -1,5 +1,21 @@
 import { validateClassroom } from './model.js';
 
+/** Refresh explicitly revised local PINs once, using the imported learner ID. */
+export function reconcileLocalLearnerPins(current, imported) {
+  const revisions = new Map((imported?.students || [])
+    .filter(student => Number.isSafeInteger(student.pinRevision) && /^\d{4}$/.test(student.pin))
+    .map(student => [student.id, student]));
+  if (!revisions.size) return current;
+  let changed = false;
+  const students = current.students.map(student => {
+    const source = revisions.get(student.id);
+    if (!source || source.pinRevision <= (student.pinRevision || 0)) return student;
+    changed = true;
+    return { ...student, pin: source.pin, pinRevision: source.pinRevision };
+  });
+  return changed ? { ...current, students } : current;
+}
+
 /** Append imported plans without changing existing profiles, drafts, or feedback. */
 export function mergeLearningCenter(current, imported) {
   current = validateClassroom(current);

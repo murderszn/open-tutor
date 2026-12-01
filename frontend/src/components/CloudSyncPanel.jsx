@@ -5,7 +5,7 @@ import { Card, Button } from './AppUI.jsx';
 import { inspectSnapshot } from '../state/persistence.js';
 import { validateClassroom, STORAGE_KEY } from '../state/model.js';
 
-export function CloudSyncPanel({ id = 'cloud-sync' }) {
+export function CloudSyncPanel({ id = 'cloud-sync', openSchedule = false }) {
   const { data, remoteSyncStatus, triggerRemoteSync, forcePullFromCloud, forcePushToCloud } = useClassroom();
   const [currentUser, setCurrentUserState] = useState(getCurrentUser);
   const [authed, setAuthed] = useState(isAuthenticated);
@@ -57,6 +57,15 @@ export function CloudSyncPanel({ id = 'cloud-sync' }) {
 
       // Perform bidirectional sync immediately
       const syncResult = await syncRemoteClassroom(data, data?.updatedAt);
+      if (openSchedule && syncResult?.classroom) {
+        const classroom = { ...syncResult.classroom, version: 1, session: { role: 'educator' } };
+        const inspected = inspectSnapshot(JSON.stringify(classroom), validateClassroom);
+        if (inspected.status !== 'valid') throw new Error(inspected.error);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inspected.data));
+        window.location.hash = inspected.data.students.length ? '#/parent/schedule' : '#/onboarding';
+        window.location.reload();
+        return;
+      }
       if (syncResult?.status === 'pulled' && syncResult?.classroom) {
         const normalized = { ...syncResult.classroom, version: 1 };
         const inspected = inspectSnapshot(JSON.stringify(normalized), validateClassroom);

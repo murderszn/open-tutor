@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { importLearningCenter, isoDate, weekFor } from '../scripts/import-learning-center.mjs';
-import { mergeLearningCenter } from '../src/state/learningCenter.js';
+import { mergeLearningCenter, reconcileLocalLearnerPins } from '../src/state/learningCenter.js';
 import { emptyClassroom } from '../src/state/model.js';
 import { localLearningCenter } from '../scripts/local-learning-center.mjs';
 import { defaultScheduleWeek, upcomingTasks } from '../src/lib/scheduleDates.js';
@@ -13,6 +13,19 @@ async function put(root, file, text) {
   await mkdir(path.dirname(path.join(root, file)), { recursive: true });
   await writeFile(path.join(root, file), text);
 }
+
+test('an explicit local PIN revision applies once to the matching learner ID', () => {
+  const learner = { id: 'local-learner', nickname: 'Learner', grade: '5', pin: '1234' };
+  const current = { ...emptyClassroom(), students: [learner, { ...learner, id: 'another-learner' }], notes: { 'local-learner': 'Keep this note.' } };
+  const source = { students: [{ ...learner, pin: '6789', pinRevision: 2 }] };
+  const next = reconcileLocalLearnerPins(current, source);
+  assert.equal(next.students[0].pin, '6789');
+  assert.equal(next.students[0].pinRevision, 2);
+  assert.equal(next.students[1], current.students[1]);
+  assert.equal(next.notes, current.notes);
+  assert.equal(reconcileLocalLearnerPins(next, source), next);
+  assert.equal(reconcileLocalLearnerPins(current, { students: [{ ...learner, pin: '6789' }] }), current);
+});
 
 test('import reconciles master and longer student schedules without losing repeats, dates, or encoded links', async t => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'opentutor-import-'));

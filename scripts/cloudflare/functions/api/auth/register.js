@@ -5,6 +5,7 @@ export async function onRequestPost({ request, env }) {
     'Content-Type': 'application/json',
     'Cache-Control': 'no-store',
   };
+  if (!env.JWT_SECRET) return Response.json({ error: 'Account registration is unavailable.' }, { status: 503, headers });
 
   try {
     const body = await request.json().catch(() => ({}));
@@ -56,8 +57,7 @@ export async function onRequestPost({ request, env }) {
       ).bind(classroomId, accountId, `${name}'s Classroom`, '{}', JSON.stringify(initialClassroom), 1, initialClassroom.updatedAt)
     ]);
 
-    const secret = env.JWT_SECRET || 'dev_cf_secret_change_in_production';
-    const token = await signJwt({ userId: accountId, role: 'educator' }, secret);
+    const token = await signJwt({ userId: accountId, role: 'educator' }, env.JWT_SECRET);
 
     return Response.json({
       token,

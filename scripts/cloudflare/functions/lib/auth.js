@@ -190,7 +190,8 @@ export async function authenticateRequest(request, env) {
   }
 
   const token = authHeader.slice(7).trim();
-  const secret = env.JWT_SECRET || 'dev_cf_secret_change_in_production';
+  const secret = env.JWT_SECRET;
+  if (!secret) return null;
 
   try {
     const payload = await verifyJwt(token, secret);

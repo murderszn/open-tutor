@@ -395,8 +395,9 @@ function Shell({ children }) {
                   </button>
                   <div className="sidebar-learner-meta sidebar-label">
                     <div className="sidebar-learner-eyebrow">
-                      <span className="sidebar-learner-role">Learner</span>
-                      <span className="sidebar-learner-grade-pill">{activeLearner.grade === 'K' ? 'K' : `G${activeLearner.grade}`}</span>
+                      <span className="sidebar-learner-role">
+                        {activeLearner.grade === 'K' ? 'Kindergarten' : `Grade ${activeLearner.grade}`}
+                      </span>
                     </div>
                     <select
                       className="sidebar-learner-select"

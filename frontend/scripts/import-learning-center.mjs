@@ -4,6 +4,7 @@ import { createHash, randomInt } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseCsvRecords } from '../src/lib/csv.js';
 import { emptyClassroom, validateClassroom } from '../src/state/model.js';
+import { stripTitleEmojis } from '../src/lib/displayTitle.js';
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const hash = text => createHash('sha256').update(text).digest('hex').slice(0, 20);
@@ -91,6 +92,7 @@ export async function importLearningCenter({ sourceRoot, outputRoot, publicCatal
     const id = `learning-center-${slug}`;
     const previous = old?.classroom?.students?.find(s => s.id === id);
     const student = { id, nickname: name, grade, pin: previous?.pin || String(randomInt(1000, 10000)), avatar: ['🦊','🦁','🐼'][classroom.students.length % 3], pacing: 'Flexible' };
+    if (Number.isSafeInteger(previous?.pinRevision)) student.pinRevision = previous.pinRevision;
     classroom.students.push(student);
     const currentTrack = `students/${slug}/${grade === 'K' ? 'kindergarten' : `grade-${grade}`}/`;
     const records = parseCsvRecords(await readFile(path.join(sourceRoot, `students/${slug}/schedule.csv`), 'utf8')).filter(r => r.cells.some(c => c.trim()));
@@ -130,7 +132,7 @@ export async function importLearningCenter({ sourceRoot, outputRoot, publicCatal
         const relative = path.posix.relative(path.posix.dirname(row.source), target.path).split('/').map(part => part === '..' ? part : encodeFilename(part)).join('/');
         return `[${label}](${relative}${target.section ? `#${target.section}` : ''})`;
       });
-      const task = { id: taskId, studentId: id, title: clean(row.Task), subject: row['Study Area'].trim(), week: weekFor(row.Date), due: row.Date, status, minutes: grade === 'K' ? 15 : 25, instructions, instructionPath: `jfd/${row.source}`, source: { file: row.source, row: row.row, originalStatus: row.Status, replaySourceDate: row['Replay Source Date'] || '' } };
+      const task = { id: taskId, studentId: id, title: stripTitleEmojis(clean(row.Task)), subject: row['Study Area'].trim(), week: weekFor(row.Date), due: row.Date, status, minutes: grade === 'K' ? 15 : 25, instructions, instructionPath: `jfd/${row.source}`, source: { file: row.source, row: row.row, originalStatus: row.Status, replaySourceDate: row['Replay Source Date'] || '' } };
       if (linked) task.assignmentId = `jfd-${hash(linked.path)}`;
       classroom.tasks.push(task);
       return task;
@@ -157,14 +159,14 @@ export async function importLearningCenter({ sourceRoot, outputRoot, publicCatal
       if (!assignable && !linkedDocuments.has(documentId)) continue;
       if (catalog.some(a => a.id === documentId)) continue;
       const body = await readFile(path.join(sourceRoot, file), 'utf8');
-      const title = clean(body.match(/^#\s+(.+)$/m)?.[1] || path.basename(file, '.md'));
+      const title = stripTitleEmojis(clean(body.match(/^#\s+(.+)$/m)?.[1] || path.basename(file, '.md')));
       const part = file.split('/')[3];
       catalog.push({ id: documentId, title, path: `jfd/${file}`, grade: inTrack ? grade : null, subject: file.startsWith('students/') ? subjectFor(part || 'general') : 'General', kind: file.includes('/quizzes/') ? 'Quiz' : 'Assignment', summary: 'Imported learning-center material. Original instructions and links are preserved.', studentId: file.startsWith('students/') ? id : undefined, local: true });
     }
     // Every current-track Markdown document is discoverable, including scope and sequence.
     for (const file of trackDocuments) {
       const body = await readFile(path.join(sourceRoot, file), 'utf8');
-      resources.push({ id: `jfd-resource-${hash(file)}`, title: clean(body.match(/^#\s+(.+)$/m)?.[1] || path.basename(file, '.md')), path: `jfd/${file}`, subject: subjectFor(file.split('/')[3] || 'general'), grades: grade, type: 'student guide', summary: `${name} · Current grade ${grade} learning-center content.`, studentId: id, local: true });
+      resources.push({ id: `jfd-resource-${hash(file)}`, title: stripTitleEmojis(clean(body.match(/^#\s+(.+)$/m)?.[1] || path.basename(file, '.md'))), path: `jfd/${file}`, subject: subjectFor(file.split('/')[3] || 'general'), grades: grade, type: 'student guide', summary: `${name} · Current grade ${grade} learning-center content.`, studentId: id, local: true });
     }
     const studentTasks = classroom.tasks.filter(t => t.studentId === id);
     report.students.push({ nickname: name, grade, personalRows: personal.length, masterRows: masterRows.length, overlapRows: overlaps, importedTasks: studentTasks.length, currentGradeDocuments: trackDocuments.length, dateRange: [personal[0]?.Date, personal.at(-1)?.Date] });

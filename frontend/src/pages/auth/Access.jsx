@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useClassroom } from '../../state/Classroom.jsx';
 import { PageHeader, Card, Button, Select } from '../../components/AppUI.jsx';
 import { Avatar } from '../../components/Avatar.jsx';
 import { CloudSyncPanel } from '../../components/CloudSyncPanel.jsx';
-import { joinClassroomWithCode, isAuthenticated } from '../../lib/api.js';
+import { joinClassroomWithCode, isAuthenticated, setActiveJoinCode } from '../../lib/api.js';
 import { inspectSnapshot } from '../../state/persistence.js';
 import { validateClassroom, STORAGE_KEY } from '../../state/model.js';
 
@@ -28,10 +28,12 @@ function extractJoinCodeFromUrl() {
 export default function Access({ studentMode = false }) {
   const { data, dispatch, loadDemoClassroom } = useClassroom();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Educator state
   const [name, setName] = useState(data.educator || '');
-  const [educatorTab, setEducatorTab] = useState(isAuthenticated() ? 'cloud' : (data.students.length ? 'local' : 'cloud'));
+  const [educatorTab, setEducatorTab] = useState(() =>
+    import.meta.env.DEV && !isAuthenticated() && data.students.length ? 'local' : 'cloud');
 
   // Learner state
   const [selected, setSelected] = useState(data.activeStudentId || data.students[0]?.id || '');
@@ -39,19 +41,21 @@ export default function Access({ studentMode = false }) {
   const [error, setError] = useState('');
 
   // Join Code state
-  const [showCodeInput, setShowCodeInput] = useState(false);
+  const [showCodeInput, setShowCodeInput] = useState(() => new URLSearchParams(location.search).get('join') === '1');
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [joinLoading, setJoinLoading] = useState(false);
   const [joinMessage, setJoinMessage] = useState('');
 
   // Auto-join from URL parameter if present
   useEffect(() => {
+    if (!studentMode) return;
+    if (new URLSearchParams(location.search).get('join') === '1') setShowCodeInput(true);
     const codeFromUrl = extractJoinCodeFromUrl();
     if (codeFromUrl && (!data.students.length || codeFromUrl !== data.settings?.school?.joinCode)) {
       setJoinCodeInput(codeFromUrl);
       handleJoin(codeFromUrl);
     }
-  }, [studentMode]);
+  }, [studentMode, location.search]);
 
   async function handleJoin(codeToJoin) {
     const code = (codeToJoin || joinCodeInput).trim().toUpperCase();
@@ -67,8 +71,13 @@ export default function Access({ studentMode = false }) {
         const inspected = inspectSnapshot(JSON.stringify(res.classroom), validateClassroom);
         if (inspected.status === 'valid') {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(inspected.data));
+          setActiveJoinCode(res.joinCode || code);
           setJoinMessage(`Connected to ${res.schoolName || 'School'}! Loading...`);
           setTimeout(() => {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('code');
+            url.hash = '/student-login';
+            window.history.replaceState(window.history.state, '', url);
             window.location.reload();
           }, 400);
           return;
@@ -200,7 +209,7 @@ export default function Access({ studentMode = false }) {
                 <input
                   type="text"
                   required
-                  maxLength={16}
+                  maxLength={35}
                   placeholder="e.g. OT-1001"
                   value={joinCodeInput}
                   onChange={e => setJoinCodeInput(e.target.value.toUpperCase())}
@@ -270,7 +279,7 @@ export default function Access({ studentMode = false }) {
           </div>
 
           {educatorTab === 'cloud' ? (
-            <CloudSyncPanel id="access-cloud-sync" />
+            <CloudSyncPanel id="access-cloud-sync" openSchedule />
           ) : (
             <Card as="form" className="page-stack" onSubmit={enter}>
               <div className="profile-summary">

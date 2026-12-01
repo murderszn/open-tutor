@@ -85,8 +85,16 @@ export async function onRequestPut({ request, env }) {
     }
 
     const current = await env.DB.prepare(
-      'SELECT id, document_json, version, updated_at FROM classrooms WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1'
+      'SELECT id, document_json, version, updated_at, join_code FROM classrooms WHERE owner_id = ? ORDER BY updated_at DESC LIMIT 1'
     ).bind(account.id).first();
+
+    const serverDoc = normalizeClassroomDocument(current?.document_json, account.display_name);
+    if (serverDoc.scheduleRevision && serverDoc.scheduleRevision !== payload.scheduleRevision) {
+      return Response.json({
+        error: 'Cloud has a newer schedule. Use Sync now before uploading from this device.',
+        serverClassroom: { ...serverDoc, updatedAt: current.updated_at }
+      }, { status: 409, headers });
+    }
 
     if (current && !force && lastKnownUpdatedAt && current.updated_at) {
       const clientTime = new Date(lastKnownUpdatedAt).getTime();
@@ -108,6 +116,12 @@ export async function onRequestPut({ request, env }) {
       version: 1,
       updatedAt: now
     };
+    if (current?.join_code) {
+      updatedDoc.settings = {
+        ...payload.settings,
+        school: { ...payload.settings?.school, joinCode: current.join_code },
+      };
+    }
 
     if (current) {
       await env.DB.prepare(

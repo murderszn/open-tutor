@@ -4,6 +4,7 @@ import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useClassroom } from '../../state/Classroom.jsx';
 import { PRIMER_PASSAGES } from '../../data/primerPassages.js';
+import { PRIMER_OPEN_CATALOG } from '../../data/primerOpenCatalog.js';
 import {
   bandForLevel,
   computeNextReadingLevel,
@@ -12,7 +13,32 @@ import {
   scoreComprehension,
   selectRecommendedPassage,
 } from '../../lib/primerEngine.js';
+import {
+  fetchOpenPassage,
+  searchOpenPassages,
+  selectDailyCatalogEntry,
+} from '../../lib/primerLibrary.js';
 import { runAgents } from '../../lib/agentRunner.js';
+
+const LOCAL_CATALOG = PRIMER_PASSAGES.map(p => ({
+  ...p,
+  source: 'local',
+  category: 'Built-in Offline',
+  sourceAttribution: { name: 'OpenTutor Built-in Offline', license: 'OpenTutor Curriculum', url: null },
+}));
+
+const ALL_CATALOG = [...LOCAL_CATALOG, ...PRIMER_OPEN_CATALOG];
+
+const GRADE_BANDS = [
+  { id: 'my-level', label: 'My Level' },
+  { id: 'k-1', label: 'K–1', min: 0, max: 1.99 },
+  { id: '2-3', label: 'Gr 2–3', min: 2.0, max: 3.99 },
+  { id: '4-5', label: 'Gr 4–5', min: 4.0, max: 5.99 },
+  { id: '6-8', label: 'Gr 6–8', min: 6.0, max: 8.99 },
+  { id: '9-12', label: 'Gr 9–12', min: 9.0, max: 13.0 },
+];
+
+const CATEGORIES = ['All', 'Stories & Fables', 'Animals & Nature', 'Science & Space', 'History & People', 'Built-in Offline'];
 import {
   GEMINI_VOICES,
   getSavedReaderSpeed,
@@ -41,16 +67,104 @@ export default function Primer() {
     };
   }, [data.readingProfiles, student]);
 
-  const recommended = useMemo(() => selectRecommendedPassage(profile, PRIMER_PASSAGES), [profile]);
-  const [selectedId, setSelectedId] = useState(recommended?.id || PRIMER_PASSAGES[0].id);
+  const [dailyOffset, setDailyOffset] = useState(0);
+  const [bandFilter, setBandFilter] = useState('my-level');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchingTopics, setSearchingTopics] = useState(false);
+  const [searchError, setSearchError] = useState('');
 
+  const todayISO = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const recommended = useMemo(
+    () => selectDailyCatalogEntry(profile, ALL_CATALOG, todayISO, dailyOffset) || selectRecommendedPassage(profile, PRIMER_PASSAGES),
+    [profile, todayISO, dailyOffset]
+  );
+
+  const [selectedEntry, setSelectedEntry] = useState(() => recommended || LOCAL_CATALOG[0]);
+  const [loadedPassage, setLoadedPassage] = useState(() =>
+    selectedEntry?.source === 'local' ? selectedEntry : (selectRecommendedPassage(profile, PRIMER_PASSAGES) || PRIMER_PASSAGES[0])
+  );
+  const [loadingPassage, setLoadingPassage] = useState(false);
+  const [passageError, setPassageError] = useState('');
+
+  const filteredCatalog = useMemo(() => {
+    const targetLevel = profile?.level ?? 1.0;
+    const bandObj = GRADE_BANDS.find(b => b.id === bandFilter);
+    const list = ALL_CATALOG.filter(item => {
+      if (categoryFilter !== 'All' && item.category !== categoryFilter) return false;
+      if (bandFilter === 'my-level') return Math.abs(item.level - targetLevel) <= 1.5;
+      if (bandObj) return item.level >= bandObj.min && item.level <= bandObj.max;
+      return true;
+    });
+    return list.length ? list : ALL_CATALOG;
+  }, [bandFilter, categoryFilter, profile?.level]);
+
+  // Reset daily pick & filters when active learner changes
   useEffect(() => {
-    if (recommended?.id) {
-      setSelectedId(recommended.id);
-    }
+    setDailyOffset(0);
+    setBandFilter('my-level');
+    setSearchResults([]);
+    setSearchQuery('');
+    const nextRec = selectDailyCatalogEntry(profile, ALL_CATALOG, todayISO, 0) || LOCAL_CATALOG[0];
+    setSelectedEntry(nextRec);
   }, [student?.id]);
 
-  const passage = PRIMER_PASSAGES.find(p => p.id === selectedId) || recommended || PRIMER_PASSAGES[0];
+  // Load selected entry (local instant OR live Wikimedia fetch with offline fallback)
+  useEffect(() => {
+    if (!selectedEntry) return;
+    if (selectedEntry.source === 'local') {
+      setLoadedPassage(selectedEntry);
+      setLoadingPassage(false);
+      setPassageError('');
+      return;
+    }
+    let cancelled = false;
+    setLoadingPassage(true);
+    setPassageError('');
+    fetchOpenPassage(selectedEntry)
+      .then(ready => {
+        if (cancelled) return;
+        setLoadedPassage(ready);
+        setLoadingPassage(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        const fallback = selectRecommendedPassage(profile, PRIMER_PASSAGES) || LOCAL_CATALOG[0];
+        setLoadedPassage(fallback);
+        setLoadingPassage(false);
+        setPassageError(`Could not reach "${selectedEntry.title}" online — showing built-in offline passage "${fallback.title}" instead.`);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedEntry?.id, selectedEntry?.pageTitle]);
+
+  async function handleTopicSearch(e) {
+    e.preventDefault();
+    const clean = searchQuery.trim();
+    if (!clean) return;
+    setSearchingTopics(true);
+    setSearchError('');
+    try {
+      const hits = await searchOpenPassages(clean, profile?.level ?? 5.0);
+      setSearchResults(hits);
+      if (!hits.length) setSearchError(`No open articles found for "${clean}". Try another keyword.`);
+    } catch {
+      setSearchError('Topic search requires an internet connection.');
+    } finally {
+      setSearchingTopics(false);
+    }
+  }
+
+  function nextDailyPick() {
+    const nextOff = dailyOffset + 1;
+    setDailyOffset(nextOff);
+    const nextEntry = selectDailyCatalogEntry(profile, ALL_CATALOG, todayISO, nextOff);
+    if (nextEntry) setSelectedEntry(nextEntry);
+  }
+
+  const passage = loadedPassage || PRIMER_PASSAGES[0];
   const fullPassageText = passage.sentences.join(' ');
 
   // Read-aloud synthesis state
@@ -475,23 +589,123 @@ export default function Primer() {
           <Card as="section" className="page-stack">
             <div className="panel-heading">
               <div>
-                <span className="section-kicker">Passage Selector · Adaptive Match</span>
+                <span className="section-kicker">
+                  {selectedEntry?.id === recommended?.id ? 'Today’s Daily Open Pick · Adaptive Match' : 'Open Reading Library · Adaptive Match'}
+                </span>
                 <h2>{passage.title}</h2>
                 <p className="muted">
-                  Level {passage.level} ({passage.gradeLabel} · {passage.lexileBand}) · Focus: <strong>{passage.phonicsLabel}</strong>
+                  Level {passage.level} ({passage.gradeLabel} · {passage.lexileBand})
+                  {passage.estimatedGrade ? ` · Est. Gr ${passage.estimatedGrade}` : ''} · Focus: <strong>{passage.phonicsLabel}</strong>
                 </p>
+                {passage.sourceAttribution && (
+                  <p className="text-xs text-ink/70 mt-1">
+                    Source:{' '}
+                    {passage.sourceAttribution.url ? (
+                      <a
+                        href={passage.sourceAttribution.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline"
+                      >
+                        {passage.sourceAttribution.name} ({passage.sourceAttribution.license}) ↗
+                      </a>
+                    ) : (
+                      <span>{passage.sourceAttribution.name}</span>
+                    )}
+                  </p>
+                )}
               </div>
-              <label className="inline-field">
-                Choose passage
-                <select value={passage.id} onChange={e => setSelectedId(e.target.value)} aria-label="Choose reading passage">
-                  {PRIMER_PASSAGES.map(p => (
-                    <option key={p.id} value={p.id}>
-                      Lv {p.level} · {p.title}{p.id === recommended?.id ? ' ★ Recommended' : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="button-row">
+                <Button type="button" variant="secondary" onClick={nextDailyPick} disabled={loadingPassage}>
+                  🎲 Next Daily Text
+                </Button>
+              </div>
             </div>
+
+            {/* Grade-band & category filters + passage dropdown + live search */}
+            <div className="p-4 border border-[#d6dce5] bg-[#f8fafc] rounded space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Reading grade band">
+                  {GRADE_BANDS.map(b => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setBandFilter(b.id)}
+                      className={`filter-chip${bandFilter === b.id ? ' active' : ''}`}
+                      aria-pressed={bandFilter === b.id}
+                    >
+                      {b.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Select
+                    aria-label="Filter by topic category"
+                    value={categoryFilter}
+                    onChange={e => setCategoryFilter(e.target.value)}
+                  >
+                    {CATEGORIES.map(c => (
+                      <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>
+                    ))}
+                  </Select>
+                  <Select
+                    aria-label="Choose reading passage"
+                    value={filteredCatalog.some(x => x.id === selectedEntry?.id) ? selectedEntry.id : (filteredCatalog[0]?.id || '')}
+                    onChange={e => {
+                      const picked = filteredCatalog.find(item => item.id === e.target.value);
+                      if (picked) setSelectedEntry(picked);
+                    }}
+                  >
+                    {filteredCatalog.map(item => (
+                      <option key={item.id} value={item.id}>
+                        Lv {item.level} · {item.title}{item.id === recommended?.id ? ' ★ Daily Pick' : ''}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
+
+              <form onSubmit={handleTopicSearch} className="flex flex-wrap gap-2 items-center">
+                <input
+                  type="search"
+                  className="flex-1 min-w-[220px]"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Search any live topic to read today (e.g., dolphins, Mars, Roman Empire)…"
+                  aria-label="Search open reading library topic"
+                />
+                <Button type="submit" variant="secondary" disabled={searchingTopics || !searchQuery.trim()}>
+                  {searchingTopics ? 'Searching…' : 'Search Open Library'}
+                </Button>
+              </form>
+
+              {searchError && <p className="text-xs text-ink/75">{searchError}</p>}
+
+              {searchResults.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1" aria-label="Search results">
+                  {searchResults.map(hit => (
+                    <button
+                      key={hit.id}
+                      type="button"
+                      onClick={() => setSelectedEntry(hit)}
+                      className={`filter-chip${selectedEntry?.id === hit.id ? ' active' : ''}`}
+                      title={hit.snippet || hit.title}
+                    >
+                      📖 {hit.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {loadingPassage && (
+              <div className="notice" role="status">
+                ⏳ Loading "{selectedEntry?.title}" from {selectedEntry?.source === 'wikisource' ? 'Wikisource' : selectedEntry?.source === 'wikijunior' ? 'Wikijunior' : 'Wikipedia'}…
+              </div>
+            )}
+            {passageError && (
+              <div className="notice" role="status">{passageError}</div>
+            )}
 
             {/* Read-aloud controls */}
             <div className="button-row">

@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, realpathSync, statSync, createReadStream } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inferArtifactHint } from '../src/lib/taskInteraction.js';
 
 const localRoot = fileURLToPath(new URL('../../.local/learning-center/', import.meta.url));
 const virtualId = 'virtual:learning-center';
@@ -25,6 +26,17 @@ export function localLearningCenter({ root = localRoot } = {}) {
       const file = path.join(root, 'manifest.json');
       if (development && existsSync(file)) this.addWatchFile?.(file);
       const manifest = (development || allowBuildBundle) && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : empty;
+      if (manifest !== empty && Array.isArray(manifest.catalog)) {
+        const contentRoot = existsSync(path.join(root, 'content')) ? realpathSync(path.join(root, 'content')) : null;
+        if (contentRoot) for (const item of manifest.catalog) {
+          if (item.kind !== 'Assignment' || !item.path?.startsWith('jfd/')) continue;
+          try {
+            const source = realpathSync(path.join(contentRoot, item.path.slice(4)));
+            if (!source.startsWith(`${contentRoot}${path.sep}`) || !statSync(source).isFile()) continue;
+            if (inferArtifactHint(readFileSync(source, 'utf8'))) item.artifactActivity = true;
+          } catch { /* An unavailable local document leaves its hint unset. */ }
+        }
+      }
       return `export default ${JSON.stringify(manifest)};`;
     },
     configureServer(server) {

@@ -4,18 +4,22 @@ import { useClassroom } from '../../state/Classroom.jsx';
 import { getClassroomSettings } from '../../state/preferences.js';
 import { newId } from '../../state/model.js';
 import { MAX_SCHEDULE_CSV_BYTES, parseScheduleCsv, serializeScheduleCsv } from '../../lib/csv.js';
+import { assignmentMaterials, missingAssignmentMaterials } from '../../lib/assignmentMaterials.js';
 import {
-  defaultScheduleWeek,
+  currentWeek,
   formatDayMeta,
   formatDisplayTitle,
   formatWeekLabel,
   groupTasksByDay,
+  isChessTask,
   localDate,
+  selectedScheduleWeek,
 } from '../../lib/scheduleDates.js';
 import { Avatar } from '../../components/Avatar.jsx';
 import { downloadFile, EmptyState, NeedsLearner, PageHeader, Stat, Button, Card, Select } from '../../components/AppUI.jsx';
 import { MatriculationModal } from '../../components/MatriculationModal.jsx';
 import { CloudSyncModal } from '../../components/CloudSyncModal.jsx';
+import ScheduleConnectionNotice from '../../components/ScheduleConnectionNotice.jsx';
 import { isAuthenticated } from '../../lib/api.js';
 import '../../styles/schedule.css';
 
@@ -160,20 +164,10 @@ export default function Schedule() {
     }
   }, [data.activeStudentId]);
 
-  const allWeeks = useMemo(() => {
-    return [...new Set(data.tasks.map(t => t.week).filter(Boolean))].sort((a, b) =>
-      a.localeCompare(b, undefined, { numeric: true })
-    );
-  }, [data.tasks]);
-
-  const [filterWeek, setFilterWeek] = useState(() => defaultScheduleWeek(data.tasks));
+  const [weekSelection, setWeekSelection] = useState(null);
   const [filterDay, setFilterDay] = useState('All');
   const [filterSubject, setFilterSubject] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
-
-  useEffect(() => {
-    setFilterDay('All');
-  }, [filterWeek]);
 
   // Task editing & cloud modals
   const [editing, setEditing] = useState(null);
@@ -201,6 +195,21 @@ export default function Schedule() {
     const nickSlug = cur?.nickname ? `learning-center-${cur.nickname.toLowerCase()}` : '';
     return data.tasks.filter(t => t.studentId === selectedLearnerId || (nickSlug && t.studentId === nickSlug));
   }, [data.tasks, selectedLearnerId, studentMap]);
+
+  const allWeeks = useMemo(() => (
+    [...new Set(scopedTasks.map(task => task.week).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  ), [scopedTasks]);
+  const filterWeek = selectedScheduleWeek(scopedTasks, weekSelection, data.scheduleRevision);
+
+  function setFilterWeek(week) {
+    setWeekSelection({ week, revision: data.scheduleRevision });
+  }
+
+  useEffect(() => {
+    setFilterDay('All');
+    setFilterSubject('All');
+  }, [filterWeek, selectedLearnerId]);
 
   // Scope by active Week
   const weekScopedTasks = useMemo(() => {
@@ -230,6 +239,7 @@ export default function Schedule() {
       return true;
     });
   }, [weekScopedTasks, filterDay, filterSubject, filterStatus, todayIso]);
+  const dayGroups = useMemo(() => groupTasksByDay(visibleTasks, todayIso), [visibleTasks, todayIso]);
 
   // Scoped metrics reflect current week/learner selection
   const metrics = useMemo(() => {
@@ -293,13 +303,24 @@ export default function Schedule() {
 
   function save(e) {
     e.preventDefault();
+    const dated = isChessTask(form);
     const patch = {
       ...form,
       title: form.title.trim(),
-      week: form.week.trim(),
+      week: dated && form.due ? currentWeek(new Date(`${form.due}T12:00:00`)) : form.week.trim(),
+      instructions: form.instructions?.trim() || '',
       minutes: Number(form.minutes) || 25,
     };
     if (!patch.title || !patch.week) return;
+    if (dated && !patch.due) {
+      setError('Choose a date for this chess lesson.');
+      return;
+    }
+    if (!patch.assignmentId && (!patch.instructions || missingAssignmentMaterials(patch, assignmentMaterials(patch)?.reading))) {
+      setError('Add the reading, video link, or instructions the learner needs to do this task.');
+      return;
+    }
+    setError('');
 
     if (editing === 'new') {
       if (targetStudentId === 'all') {
@@ -450,8 +471,6 @@ export default function Schedule() {
     );
   }
 
-  const dayGroups = useMemo(() => groupTasksByDay(visibleTasks, todayIso), [visibleTasks, todayIso]);
-
   return (
     <div className="page-stack schedule-page">
       {/* 1. Focused Page Header */}
@@ -477,6 +496,8 @@ export default function Schedule() {
           </div>
         }
       />
+
+      <ScheduleConnectionNotice />
 
       {/* 2. Weekly Scoped Stats */}
       <div className="stats-grid">
@@ -733,14 +754,14 @@ export default function Schedule() {
               </Select>
             </label>
 
-            <label>
+            {!isChessTask(form) && <label>
               Week
               <input required value={form.week} onChange={e => setForm({ ...form, week: e.target.value })} />
-            </label>
+            </label>}
 
             <label>
-              Due date (optional)
-              <input type="date" value={form.due || ''} onChange={e => setForm({ ...form, due: e.target.value })} />
+              {isChessTask(form) ? 'Lesson date' : 'Due date (optional)'}
+              <input type="date" required={isChessTask(form)} value={form.due || ''} onChange={e => setForm({ ...form, due: e.target.value })} />
             </label>
 
             <label>
@@ -750,12 +771,13 @@ export default function Schedule() {
           </div>
 
           <label>
-            Instructions
+            {form.assignmentId ? 'Additional instructions' : 'Instructions and materials'}
             <textarea
               rows="3"
+              required={!form.assignmentId}
               value={form.instructions || ''}
               onChange={e => setForm({ ...form, instructions: e.target.value })}
-              placeholder="Give your learner a clear starting point and what to turn in."
+              placeholder="Paste the passage or link, or describe an activity the learner can start."
             />
           </label>
 

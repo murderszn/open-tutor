@@ -10,6 +10,7 @@ const PIN = /^\d{4}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 const RESERVED_IDS = new Set(['__proto__', 'constructor', 'prototype', 'educator']);
+const ACKNOWLEDGED_TEXT = 'Acknowledged completed by learner.';
 
 export function emptyClassroom() {
   return { version: 1, students: [], activeStudentId: '', tasks: [], submissions: {}, drafts: {}, bookmarks: [], notes: {}, assignmentOverrides: {}, educator: '', session: null };
@@ -119,6 +120,14 @@ function validateReadingProfile(profile) {
 
 function hasSubmissionWork(submission) { return typeof submission.text === 'string' && (submission.text.trim() || submission.files?.length); }
 
+function assignmentForWrite(state, id) {
+  const task = state.tasks.find(item => item.id === id);
+  if (!task || (state.session?.role === 'student' && task.studentId !== state.session.studentId)) {
+    throw new Error('Choose an assignment in your own learning plan.');
+  }
+  return task;
+}
+
 function validateHistory(history) {
   if (!Array.isArray(history)) throw new Error('Submission history is invalid.');
   for (const entry of history) {
@@ -195,6 +204,7 @@ export function validateClassroom(data) {
     optionalString(task, 'week');
     optionalString(task, 'instructions');
     optionalString(task, 'assignmentId', { nonempty: true });
+    if (Object.hasOwn(task, 'acknowledgementUndoneAt') && !validTimestamp(task.acknowledgementUndoneAt)) throw new Error('An acknowledgement timestamp is invalid.');
     if (Object.hasOwn(task, 'minutes') && (!Number.isFinite(task.minutes) || task.minutes <= 0 || task.minutes > 480)) throw new Error('A task duration is invalid.');
     if (Object.hasOwn(task, 'due') && task.due !== '' && !validDate(task.due)) throw new Error('A task due date is invalid.');
   }
@@ -377,7 +387,8 @@ function applyAction(state, action) {
       const [task] = tasks.splice(from, 1); tasks.splice(to, 0, task); return { ...state, tasks };
     }
     case 'draft': {
-      if (!state.tasks.some(task => task.id === action.id) || typeof action.text !== 'string') throw new Error('A saved draft is invalid.');
+      assignmentForWrite(state, action.id);
+      if (typeof action.text !== 'string') throw new Error('A saved draft is invalid.');
       return {
         ...state,
         tasks: state.tasks.map(task => task.id === action.id && task.status === 'Pending' ? { ...task, status: 'In Progress' } : task),
@@ -385,10 +396,12 @@ function applyAction(state, action) {
       };
     }
     case 'submit': {
-      if (!state.tasks.some(task => task.id === action.id)) throw new Error('Task not found.');
+      const { acknowledgementUndoneAt, ...task } = assignmentForWrite(state, action.id);
       const files = state.attachments?.[action.id] || [];
       if (typeof action.text !== 'string' || !action.text.trim() && !files.length) throw new Error('Add an answer or attach a file before turning it in.');
       if (!validTimestamp(action.at)) throw new Error('A submission timestamp is invalid.');
+      const draftText = action.draftText ?? action.text;
+      if (typeof draftText !== 'string') throw new Error('A saved draft is invalid.');
       const previous = state.submissions[action.id];
       const history = previous ? [
         ...(previous.history || []),
@@ -402,10 +415,51 @@ function applyAction(state, action) {
         ...(files.length || previous?.files ? { files:[...files] } : {}),
         ...(history ? { history } : {}),
       };
-      return { ...state, tasks: state.tasks.map(t => t.id === action.id ? { ...t, status: 'Submitted' } : t), submissions: { ...state.submissions, [action.id]: submission }, drafts: { ...state.drafts, [action.id]: action.text } };
+      delete submission.acknowledged;
+      return { ...state, tasks: state.tasks.map(t => t.id === action.id ? { ...task, status: 'Submitted' } : t), submissions: { ...state.submissions, [action.id]: submission }, drafts: { ...state.drafts, [action.id]: draftText } };
+    }
+    case 'acknowledge': {
+      const { acknowledgementUndoneAt, ...task } = assignmentForWrite(state, action.id);
+      if (!validTimestamp(action.at)) throw new Error('An acknowledgement timestamp is invalid.');
+      const note = typeof action.note === 'string' ? action.note.trim() : '';
+      const previous = state.submissions[action.id];
+      if (previous && !previous.acknowledged) throw new Error('This task already has work turned in for review.');
+      const submission = {
+        ...(previous || {}),
+        text: note ? `${ACKNOWLEDGED_TEXT}\n\nNotes: ${note}` : ACKNOWLEDGED_TEXT,
+        submittedAt: action.at,
+        acknowledged: true,
+        review: null,
+      };
+      return {
+        ...state,
+        tasks: state.tasks.map(t => t.id === action.id ? { ...task, status: 'Completed' } : t),
+        submissions: { ...state.submissions, [action.id]: submission },
+        drafts: { ...state.drafts, [action.id]: note },
+      };
+    }
+    case 'unacknowledge': {
+      const task = assignmentForWrite(state, action.id);
+      const previous = state.submissions[action.id];
+      if (!previous?.acknowledged) return state;
+      const at = action.at ?? previous.submittedAt;
+      if (!validTimestamp(at)) throw new Error('An acknowledgement timestamp is invalid.');
+      const submissions = { ...state.submissions };
+      const history = (previous.history || []).filter(entry => !entry.text.startsWith(ACKNOWLEDGED_TEXT));
+      const restored = history.pop();
+      if (restored) submissions[action.id] = { ...restored, ...(history.length ? { history } : {}) };
+      else delete submissions[action.id];
+      return {
+        ...state,
+        tasks: state.tasks.map(t => t.id !== action.id ? t : {
+          ...task, status: restored ? restored.review ? 'Completed' : 'Submitted' : 'Pending', acknowledgementUndoneAt: at,
+        }),
+        submissions,
+      };
     }
     case 'review': {
       if (!state.submissions[action.id]) throw new Error('This task has not been submitted.');
+      if (state.submissions[action.id].acknowledged) throw new Error('This acknowledgement does not need a review.');
       const review = action.review;
       validateReview(review);
       if (review === null || !validTimestamp(review.reviewedAt)) throw new Error('Enter a valid review timestamp.');

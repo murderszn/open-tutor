@@ -226,12 +226,12 @@
   },
   {
     "id": "r026",
-    "title": "periodic_table_elements.csv",
+    "title": "Periodic Table of Elements (Interactive)",
     "subject": "Science",
     "grades": "K-12",
     "type": "dataset",
     "path": "resources/periodic_table_elements.csv",
-    "summary": "Dataset (118 records)."
+    "summary": "Explore all 118 elements interactively by category, block, room-temperature state, and electron shells."
   },
   {
     "id": "r027",
@@ -280,12 +280,12 @@
   },
   {
     "id": "r032",
-    "title": "solar_system_planets.csv",
+    "title": "Solar System Planets Explorer",
     "subject": "Science",
     "grades": "K-12",
     "type": "dataset",
     "path": "resources/solar_system_planets.csv",
-    "summary": "Dataset (8 records)."
+    "summary": "Compare planet sizes, orbital distances, moons, surface gravity, and planetary weights across all 8 planets."
   },
   {
     "id": "r033",
@@ -307,21 +307,21 @@
   },
   {
     "id": "r035",
-    "title": "un_countries.csv",
+    "title": "UN Countries & World Geography Explorer",
     "subject": "Social Studies",
     "grades": "K-12",
     "type": "dataset",
     "path": "resources/un_countries.csv",
-    "summary": "Dataset (195 records)."
+    "summary": "Search and filter 195 UN member countries by region, subregion, capital, area, and coordinates."
   },
   {
     "id": "r036",
-    "title": "un_countries.json",
+    "title": "World Countries & Territories Reference (JSON)",
     "subject": "Social Studies",
     "grades": "K-12",
     "type": "dataset",
     "path": "resources/un_countries.json",
-    "summary": "Dataset (250 records)."
+    "summary": "Interactive country explorer and structured JSON records covering 250 countries and territories."
   },
   {
     "id": "r037",
@@ -334,21 +334,21 @@
   },
   {
     "id": "r038",
-    "title": "us_presidents.csv",
+    "title": "U.S. Presidents Timeline & Profiles",
     "subject": "Social Studies",
     "grades": "K-12",
     "type": "dataset",
     "path": "resources/us_presidents.csv",
-    "summary": "Dataset (47 records)."
+    "summary": "Explore all 47 U.S. presidencies chronologically by era, political party, home state, and term length."
   },
   {
     "id": "r039",
-    "title": "us_states.csv",
+    "title": "U.S. States Atlas & Fact Explorer",
     "subject": "Social Studies",
     "grades": "K-12",
     "type": "dataset",
     "path": "resources/us_states.csv",
-    "summary": "Dataset (50 records)."
+    "summary": "Browse all 50 states interactively by region with capitals, biggest cities, populations, area, and statehood years."
   },
   {
     "id": "r040",

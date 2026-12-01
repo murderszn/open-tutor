@@ -162,7 +162,10 @@ export default function SchoolPortal() {
     dispatch({ type: 'school-profile', school: updatedSchool });
   }
 
-  const shareableJoinUrl = `${window.location.origin}${window.location.pathname}#/student-login?code=${joinCode}`;
+  const hostedApp = window.location.hostname === 'open-tutor.pages.dev' ||
+    window.location.hostname.endsWith('.open-tutor.pages.dev') || Boolean(data.scheduleRevision);
+  const inviteBase = hostedApp ? 'https://open-tutor.pages.dev/app/' : new URL(import.meta.env.BASE_URL, window.location.origin).href;
+  const shareableJoinUrl = `${inviteBase}#/student-login?code=${encodeURIComponent(joinCode)}`;
 
   return (
     <div className="page-stack school-portal-page">
@@ -244,7 +247,9 @@ export default function SchoolPortal() {
             </div>
             <div>
               <span style={{ opacity: 0.75, display: 'block', fontSize: '0.75rem' }}>Classroom Join Code</span>
-              <strong style={{ fontFamily: 'monospace', letterSpacing: '0.05em' }}>{joinCode}</strong>
+              <strong style={{ fontFamily: 'monospace', letterSpacing: '0.05em', overflowWrap: 'anywhere' }}>
+                {schoolSettings.joinCode || 'Connect to cloud'}
+              </strong>
             </div>
           </div>
         </div>
@@ -378,8 +383,8 @@ export default function SchoolPortal() {
             <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--ink-muted)' }}>
               Join Code
             </span>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '0.1em', fontFamily: 'monospace' }}>
-              {joinCode}
+            <div style={{ fontSize: joinCode.length > 16 ? '1rem' : '1.75rem', fontWeight: 800, letterSpacing: '0.05em', fontFamily: 'monospace', overflowWrap: 'anywhere' }}>
+              {schoolSettings.joinCode || 'Connect to cloud'}
             </div>
           </div>
 
@@ -387,6 +392,7 @@ export default function SchoolPortal() {
             <Button
               type="button"
               variant="secondary"
+              disabled={!schoolSettings.joinCode}
               onClick={() => {
                 navigator.clipboard.writeText(shareableJoinUrl);
                 alert('Copied student join link to clipboard!');
@@ -397,6 +403,7 @@ export default function SchoolPortal() {
             <Button
               type="button"
               variant="ghost"
+              disabled={!schoolSettings.joinCode}
               onClick={() => {
                 navigator.clipboard.writeText(joinCode);
                 alert(`Copied Code: ${joinCode}`);

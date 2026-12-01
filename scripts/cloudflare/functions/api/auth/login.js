@@ -5,6 +5,7 @@ export async function onRequestPost({ request, env }) {
     'Content-Type': 'application/json',
     'Cache-Control': 'no-store',
   };
+  if (!env.JWT_SECRET) return Response.json({ error: 'Account sign-in is unavailable.' }, { status: 503, headers });
 
   try {
     const body = await request.json().catch(() => ({}));
@@ -28,8 +29,7 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: 'Invalid email or password.' }, { status: 401, headers });
     }
 
-    const secret = env.JWT_SECRET || 'dev_cf_secret_change_in_production';
-    const token = await signJwt({ userId: account.id, role: account.role }, secret);
+    const token = await signJwt({ userId: account.id, role: account.role }, env.JWT_SECRET);
 
     return Response.json({
       token,

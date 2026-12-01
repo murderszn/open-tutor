@@ -182,6 +182,28 @@ export function createDemoClassroom() {
         status: 'Pending',
         due: '',
       },
+      {
+        id: 'demo-task-leo-3',
+        studentId: leoId,
+        title: 'Chess: Play one full game of chess today. Review your moves afterward.',
+        subject: 'Chess',
+        week: 'Week 2',
+        minutes: 20,
+        status: 'Pending',
+        due: '',
+        instructions: 'Play one complete game of chess today and review at least one key tactic or missed move.',
+      },
+      {
+        id: 'demo-task-leo-4',
+        studentId: leoId,
+        title: "Bible: This week's scripture — Proverbs 3:5-6: Trust in the LORD with all your heart and lean not on your own understanding.",
+        subject: 'Bible',
+        week: 'Week 2',
+        minutes: 15,
+        status: 'Pending',
+        due: '',
+        instructions: 'Read Proverbs 3:5-6 aloud or quietly and reflect on trusting guidance today.',
+      },
     ],
     submissions: {
       'demo-task-maya-1': {

@@ -1,5 +1,6 @@
 import { authenticateRequest } from '../lib/auth.js';
-import { geminiAnswer, geminiGenerationConfig, normalizeGeminiModel, schoolGeminiModel } from '../../../../frontend/src/lib/geminiModels.js';
+import { normalizeGeminiModel, schoolGeminiModel } from '../../../../frontend/src/lib/geminiModels.js';
+import { generateTutorReply } from '../../../../frontend/src/lib/geminiTutor.js';
 import { getAgentSpec } from '../../../../frontend/src/data/agentSpecs.js';
 
 export async function onRequestPost({ request, env }) {
@@ -30,8 +31,8 @@ export async function onRequestPost({ request, env }) {
       ).bind(account.id).first();
     } else {
       row = await env.DB.prepare(
-        'SELECT id, ai_config_json, join_code FROM classrooms WHERE UPPER(join_code) = ? OR document_json LIKE ? ORDER BY updated_at DESC LIMIT 1'
-      ).bind(joinCodeHeader, `%"joinCode":"${joinCodeHeader}"%`).first();
+        'SELECT id, ai_config_json, join_code FROM classrooms WHERE UPPER(join_code) = ? OR (join_code IS NULL AND UPPER(json_extract(document_json, \'$.settings.school.joinCode\')) = ?) ORDER BY updated_at DESC LIMIT 1'
+      ).bind(joinCodeHeader, joinCodeHeader).first();
     }
 
     if (!row) {
@@ -106,39 +107,18 @@ Pedagogical Directives:
       });
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-    const googleRes = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: systemPrompt }],
-        },
-        contents,
-        generationConfig: geminiGenerationConfig(activeModel),
-      }),
+    const reply = await generateTutorReply({
+      apiKey, model: activeModel, contents, signal: request.signal,
+      systemInstruction: { parts: [{ text: systemPrompt }] },
     });
 
-    const resJson = await googleRes.json();
-
-    if (!googleRes.ok) {
-      const errMsg = resJson?.error?.message || `Google Gemini API error (${googleRes.status})`;
-      return Response.json({ error: errMsg }, { status: googleRes.status, headers });
-    }
-
-    const answer = geminiAnswer(resJson);
-    if (!answer) {
-      return Response.json({ error: 'No answer generated from Gemini. Please try again.' }, { status: 502, headers });
-    }
-
     return Response.json({
-      response: answer,
-      model: activeModel,
+      ...reply,
       schoolManaged: true,
       joinCode: row.join_code,
     }, { status: 200, headers });
   } catch (error) {
+    if (error.status) return Response.json({ error: error.message, code: error.code }, { status: error.status, headers });
     return Response.json({ error: 'AI Tutor request failed: ' + (error?.message || 'Server error') }, { status: 500, headers });
   }
 }

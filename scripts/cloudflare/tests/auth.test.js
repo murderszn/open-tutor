@@ -4,9 +4,9 @@ import { hashPassword, verifyPassword, signJwt, verifyJwt } from '../functions/l
 import { onRequestPost as registerEndpoint } from '../functions/api/auth/register.js';
 import { onRequestPost as loginEndpoint } from '../functions/api/auth/login.js';
 
-describe('Cloudflare Web Crypto Authentication', () => {
-  const testSecret = 'cf_test_secret_1234567890_super_safe';
+const testSecret = 'cf_test_secret_1234567890_super_safe';
 
+describe('Cloudflare Web Crypto Authentication', () => {
   test('PBKDF2 hashes password and verifies valid/invalid passwords', async () => {
     const rawPassword = 'EducatorMasterPassword#2026';
     const hash = await hashPassword(rawPassword);
@@ -75,7 +75,7 @@ describe('Cloudflare Auth API Endpoints', () => {
       method: 'POST',
       body: JSON.stringify({ email: 'teacher@test.com', password: '123' })
     });
-    const res = await registerEndpoint({ request: req, env: { DB: createMockDb() } });
+    const res = await registerEndpoint({ request: req, env: { DB: createMockDb(), JWT_SECRET: testSecret } });
     assert.equal(res.status, 400);
     const data = await res.json();
     assert.ok(data.error.includes('6 characters'));
@@ -86,7 +86,7 @@ describe('Cloudflare Auth API Endpoints', () => {
       method: 'POST',
       body: JSON.stringify({ email: 'nonexistent@test.com', password: 'password123' })
     });
-    const res = await loginEndpoint({ request: req, env: { DB: createMockDb() } });
+    const res = await loginEndpoint({ request: req, env: { DB: createMockDb(), JWT_SECRET: testSecret } });
     assert.equal(res.status, 401);
   });
 });

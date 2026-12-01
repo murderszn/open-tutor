@@ -25,8 +25,8 @@ export async function onRequestGet({ request, env }) {
 
   try {
     const row = await env.DB.prepare(
-      'SELECT id, owner_id, title, document_json, version, updated_at, join_code FROM classrooms WHERE UPPER(join_code) = ? OR document_json LIKE ? ORDER BY updated_at DESC LIMIT 1'
-    ).bind(code, `%"joinCode":"${code}"%`).first();
+      'SELECT id, owner_id, title, document_json, version, updated_at, join_code FROM classrooms WHERE UPPER(join_code) = ? OR (join_code IS NULL AND UPPER(json_extract(document_json, \'$.settings.school.joinCode\')) = ?) ORDER BY updated_at DESC LIMIT 1'
+    ).bind(code, code).first();
 
     if (!row) {
       return Response.json({
@@ -40,6 +40,7 @@ export async function onRequestGet({ request, env }) {
     }
 
     doc.updatedAt = row.updated_at || doc.updatedAt;
+    doc.session = null;
 
     // Extract school branding summary
     const school = doc.settings?.school || {};
@@ -67,7 +68,7 @@ export async function onRequestPost(context) {
     if (code) {
       const url = new URL(request.url);
       url.searchParams.set('code', code);
-      return onRequestGet({ ...context, request: new Request(url, request) });
+      return onRequestGet({ ...context, request: new Request(url) });
     }
   } catch {
     // Fall through

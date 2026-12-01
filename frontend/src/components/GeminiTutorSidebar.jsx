@@ -11,7 +11,8 @@ import {
   getActiveJoinCode,
   submitCurriculumProposal,
 } from '../lib/api.js';
-import { GEMINI_MODELS, geminiAnswer, geminiGenerationConfig, normalizeGeminiModel } from '../lib/geminiModels.js';
+import { GEMINI_MODELS, normalizeGeminiModel } from '../lib/geminiModels.js';
+import { GEMINI_BUSY_MESSAGE, generateTutorReply } from '../lib/geminiTutor.js';
 import {
   getSavedReaderSpeed,
   getSavedReaderVoice,
@@ -29,7 +30,6 @@ import {
   loadAiThreads,
   saveAiThreads,
   setLocalGeminiKey,
-  setSharePageContext,
 } from '../lib/aiSettings.js';
 
 const STARTER_PROMPTS = [
@@ -134,17 +134,6 @@ function extractPageContext(data, location, includePageSnippet = true) {
   return context;
 }
 
-function activeContextLabel(pageContext) {
-  if (pageContext.assignment?.title) return pageContext.assignment.title;
-  if (pageContext.task?.title) return pageContext.task.title;
-  const path = pageContext.path || '/';
-  if (path.startsWith('/primer') || path.startsWith('/student/primer')) return 'The Primer · Reading Studio';
-  if (path.startsWith('/settings')) return 'Workspace Settings';
-  if (path.startsWith('/library') || path.startsWith('/student/library')) return 'Resource Library';
-  if (path.startsWith('/student/today')) return 'Today’s Plan';
-  return `${pageContext.learnerName} · ${pageContext.learnerGrade === 'K' ? 'Kindergarten' : `Grade ${pageContext.learnerGrade}`}`;
-}
-
 export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   const { data, dispatch } = useClassroom();
   const location = useLocation();
@@ -194,7 +183,6 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   const [submittingPropId, setSubmittingPropId] = useState(null);
   const [feedback, setFeedback] = useState('');
   const [activeAgentId, setActiveAgentId] = useState(() => getDefaultAiMode());
-  const [shareContext, setShareContext] = useState(() => getSharePageContext());
 
   const [threads, setThreads] = useState(() => loadAiThreads(ownerKey));
   const [activeThreadId, setActiveThreadId] = useState(() => {
@@ -229,7 +217,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   const joinCode = data?.settings?.school?.joinCode || getActiveJoinCode();
   const selectedModel = modelChoice?.joinCode === joinCode ? modelChoice?.model : undefined;
   const model = normalizeGeminiModel(selectedModel || schoolConfig?.model);
-  const pageContext = extractPageContext(data, location, shareContext);
+  const pageContext = extractPageContext(data, location, false);
 
   // Sync threads when switching learners
   useEffect(() => {
@@ -548,9 +536,8 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   }
 
   async function callDirectGemini(key, modelId, history, ctx, signal) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(key)}`;
     const modeObj = AI_TUTOR_MODES.find(m => m.id === activeAgentId) || AI_TUTOR_MODES[0];
-    const contextNote = shareContext && ctx.pageSnippet
+    const contextNote = ctx.pageSnippet
       ? `\n\nActive workspace (${ctx.path}): ${ctx.pageSnippet.slice(0, 900)}`
       : '';
     const systemPrompt = `You are OpenTutor AI (${modeObj.label}), an encouraging pedagogical guide. Target Learner: ${ctx.learnerName} (Grade ${ctx.learnerGrade}). Guide clearly using questions, hints, and age-appropriate steps without doing the student's work for them.${contextNote}`;
@@ -559,21 +546,10 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
       parts: [{ text: m.text }],
     }));
 
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      signal,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents,
-        generationConfig: geminiGenerationConfig(modelId),
-      }),
+    return generateTutorReply({
+      apiKey: key, model: modelId, contents, signal,
+      systemInstruction: { parts: [{ text: systemPrompt }] },
     });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json?.error?.message || 'Google API error');
-    const answer = geminiAnswer(json);
-    if (!answer) throw new Error('No answer generated from Gemini. Please try again.');
-    return answer;
   }
 
   async function sendTurn(userText, baseHistory = messages) {
@@ -584,6 +560,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
     setPanelView('chat');
     setShowPrompts(false);
     setError('');
+    setFeedback('');
 
     const userMsg = {
       id: `usr-${Date.now()}`,
@@ -599,12 +576,21 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
-    const latestCtx = extractPageContext(data, location, shareContext);
+    const latestCtx = extractPageContext(data, location, getSharePageContext());
+
+    function appendReply(reply) {
+      if (controller.signal.aborted) return;
+      setMessages(prev => [...prev, {
+        id: `asst-${Date.now()}`, role: 'assistant', mode: activeAgentId,
+        text: reply.response, timestamp: Date.now(),
+      }]);
+      if (reply.requestedModel) setFeedback('Gemini 3.8 Flash answered this turn while your selected model was busy.');
+    }
 
     try {
       const res = await askSchoolTutor({
         prompt: cleanText,
-        history: nextHistory,
+        history: baseHistory,
         pageContext: latestCtx,
         model: selectedModel,
         joinCode,
@@ -613,13 +599,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
       });
 
       if (res?.response) {
-        setMessages(prev => [...prev, {
-          id: `asst-${Date.now()}`,
-          role: 'assistant',
-          mode: activeAgentId,
-          text: res.response,
-          timestamp: Date.now(),
-        }]);
+        appendReply(res);
         return;
       }
       throw new Error('No answer received from Cloudflare AI Tutor.');
@@ -627,18 +607,16 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
       if (cloudflareErr?.name === 'AbortError' || controller.signal.aborted) {
         return;
       }
+      if (cloudflareErr?.data?.code === 'GEMINI_BUSY' || cloudflareErr?.status === 503) {
+        setError(GEMINI_BUSY_MESSAGE);
+        return;
+      }
 
       const localKey = getLocalGeminiKey();
       if (localKey) {
         try {
           const directRes = await callDirectGemini(localKey, model, nextHistory, latestCtx, controller.signal);
-          setMessages(prev => [...prev, {
-            id: `asst-${Date.now()}`,
-            role: 'assistant',
-            mode: activeAgentId,
-            text: directRes,
-            timestamp: Date.now(),
-          }]);
+          appendReply(directRes);
           return;
         } catch (directErr) {
           if (directErr?.name === 'AbortError' || controller.signal.aborted) return;
@@ -687,11 +665,6 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
     }
   }
 
-  function toggleShareContext() {
-    const next = !shareContext;
-    setShareContext(setSharePageContext(next));
-  }
-
   const assignmentPrompt = pageContext.assignment
     ? `Please generate a complete, rigorous assignment to replace the framework for "${pageContext.assignment.title}". Include: 1) Core Concept & Background, 2) Curated Reference Reading Links, 3) 5-8 Progressive Questions/Exercises with clear instructions, 4) Complete Self-Check Model Answer Key with grading criteria, 5) Deliverable requirements. Output the complete assignment formatted in clean Markdown so it can replace the starter file directly.`
     : null;
@@ -702,22 +675,6 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
 
   return (
     <>
-      {!isOpen && (
-        <button
-          type="button"
-          onClick={handleToggle}
-          className="tutor-floating-tab"
-          aria-label="Open Gemini AI Tutor"
-          title="Open OpenTutor AI"
-        >
-          <span className="text-sm" aria-hidden="true">✦</span>
-          <span className="tab-label">AI Tutor</span>
-          {activeStudent && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#b2f522]" title={`Ready for ${activeStudent.nickname}`} />
-          )}
-        </button>
-      )}
-
       {isOpen && (
         <div
           className="tutor-backdrop"
@@ -737,10 +694,6 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
           <div className="tutor-brand-pill">
             <span className="tutor-brand-spark" aria-hidden="true">✦</span>
             <h3>OpenTutor AI</h3>
-            <span
-              className={`tutor-conn-dot ${isConnected ? 'is-ready' : 'is-idle'}`}
-              title={isConnected ? 'Gemini connected' : 'API key setup needed'}
-            />
           </div>
 
           <div className="tutor-drawer-actions">
@@ -797,24 +750,6 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
               ✕
             </button>
           </div>
-        </div>
-
-        {/* Active context bar */}
-        <div className="tutor-context-bar">
-          <span className="tutor-context-label" title={activeContextLabel(pageContext)}>
-            <span className="tutor-context-prefix">{shareContext ? 'Viewing:' : 'General chat ·'}</span>{' '}
-            {shareContext ? activeContextLabel(pageContext) : `${pageContext.learnerName}`}
-          </span>
-          <button
-            type="button"
-            onClick={toggleShareContext}
-            className={`tutor-context-toggle${shareContext ? ' is-on' : ''}`}
-            aria-pressed={shareContext}
-            title={shareContext ? 'Pause automatic page context' : 'Include active lesson context'}
-          >
-            <span className="tutor-context-dot" aria-hidden="true" />
-            <span>{shareContext ? 'Context on' : 'Paused'}</span>
-          </button>
         </div>
 
         {/* History Drawer */}
@@ -1078,7 +1013,9 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
             {error && (
               <div className="notice storage-error text-xs" role="alert">
                 <strong>Notice:</strong> {error}{' '}
-                {!isConnected && (
+                {error === GEMINI_BUSY_MESSAGE ? (
+                  <button type="button" onClick={handleRegenerate} disabled={loading} className="underline font-semibold ml-1">Try again</button>
+                ) : !isConnected && (
                   <button
                     type="button"
                     onClick={() => setPanelView('settings')}

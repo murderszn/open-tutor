@@ -5,12 +5,23 @@ import {
   formatDisplayTitle,
   formatWeekLabel,
   groupTasksByDay,
+  selectedScheduleWeek,
 } from '../src/lib/scheduleDates.js';
 
 test('formatWeekLabel formats ISO Week-of labels cleanly while preserving plain week strings', () => {
   assert.equal(formatWeekLabel('Week of 2026-11-30'), 'Week of Nov 30, 2026');
   assert.equal(formatWeekLabel('Week 1'), 'Week 1');
   assert.equal(formatWeekLabel('All'), 'All');
+});
+
+test('the schedule switches to the current dated week when a restored plan arrives', () => {
+  const now = new Date(2026, 11, 1, 12);
+  const legacy = [{ week: 'Week 1' }];
+  const restored = [...legacy, { week: 'Week of 2026-11-30' }];
+  const priorSelection = { week: 'Week 1', revision: undefined };
+  assert.equal(selectedScheduleWeek(legacy, priorSelection, undefined, now), 'Week 1');
+  assert.equal(selectedScheduleWeek(restored, priorSelection, 'restored', now), 'Week of 2026-11-30');
+  assert.equal(selectedScheduleWeek(restored, { week: 'All', revision: 'restored' }, 'restored', now), 'All');
 });
 
 test('formatDayMeta formats valid ISO dates and falls back gracefully for missing dates', () => {

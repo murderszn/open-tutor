@@ -3,6 +3,7 @@ import { getClassroomSettings } from '../state/preferences.js';
 import { useClassroom } from '../state/Classroom.jsx';
 import { upcomingTasks } from '../lib/scheduleDates.js';
 import { bandForLevel, defaultLevelForGrade } from '../lib/primerEngine.js';
+import { stripTitleEmojis } from '../lib/displayTitle.js';
 import { EmptyState, LearnerSelect, PageHeader, Stat, Status, Button, Card, BrandArt, BrandMark } from '../components/AppUI.jsx';
 
 export default function Dashboard() {
@@ -84,7 +85,7 @@ export default function Dashboard() {
             <div className="task-list">
               {next.map(t => (
                 <Link key={t.id} className="task-row" to={`/parent/tasks/${t.id}`}>
-                  <div><small>{t.subject} · {t.week}</small><h3>{t.title}</h3></div>
+                  <div><small>{t.subject} · {t.week}</small><h3>{stripTitleEmojis(t.title)}</h3></div>
                   <Status value={t.status} />
                 </Link>
               ))}

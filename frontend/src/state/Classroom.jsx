@@ -4,7 +4,7 @@ import { inspectSnapshot, isClassroomStorageChange, retainClassroomExportAvailab
 import { isSameSectionNavigation, runGuardedAction } from './editorSync.js';
 import { localClassroom } from '../data/content.js';
 import { createDemoClassroom } from '../data/demoClassroom.js';
-import { mergeLearningCenter } from './learningCenter.js';
+import { mergeLearningCenter, reconcileLocalLearnerPins } from './learningCenter.js';
 import { classroomFiles } from '../lib/attachmentMetadata.js';
 import { deleteLocalFiles } from '../lib/fileStorage.js';
 import { isAuthenticated, isSyncCapable, syncRemoteClassroom, fetchRemoteClassroom, saveRemoteClassroom } from '../lib/api.js';
@@ -16,21 +16,21 @@ function load(storage = localStorage) {
     if (raw !== null) {
       const inspected = inspectSnapshot(raw, validateClassroom);
       if (inspected.status === 'valid') {
+        let loaded = reconcileLocalLearnerPins(inspected.data, localClassroom);
         if (localClassroom && Array.isArray(localClassroom.tasks) && localClassroom.tasks.length > 0) {
-          const hasMissingTasks = !inspected.data.tasks.length ||
-            localClassroom.tasks.some(lt => !inspected.data.tasks.some(t => t.id === lt.id));
+          const hasMissingTasks = !loaded.tasks.length ||
+            localClassroom.tasks.some(lt => !loaded.tasks.some(t => t.id === lt.id));
           if (hasMissingTasks) {
             try {
-              const merged = mergeLearningCenter(inspected.data, localClassroom);
-              const mergedRaw = JSON.stringify(merged);
-              const saved = writeSnapshotIfUnchanged(storage, STORAGE_KEY, raw, mergedRaw);
-              if (saved.status === 'stored') {
-                return { data: merged, error: '', baselineRaw: mergedRaw, recoveryRaw: null, blocked: false, canExportCurrentBackup: true };
-              }
+              loaded = mergeLearningCenter(loaded, localClassroom);
             } catch {
               /* Preserved current state if merge requires manual educator profile reconciliation */
             }
           }
+        }
+        if (loaded !== inspected.data) {
+          const saved = writeSnapshotIfUnchanged(storage, STORAGE_KEY, raw, JSON.stringify(loaded));
+          if (saved.status === 'written') return { data: loaded, error: '', baselineRaw: saved.raw, recoveryRaw: null, blocked: false, canExportCurrentBackup: true };
         }
         return { data: inspected.data, error: '', baselineRaw: raw, recoveryRaw: null, blocked: false, canExportCurrentBackup: true };
       }
@@ -88,6 +88,22 @@ export function ClassroomProvider({ children }) {
   const pendingWork = useRef(new Map());
   const syncTimeoutRef = useRef(null);
 
+  function applyBackgroundPull(response, snapshot) {
+    if (response?.status !== 'pulled' || !response.classroom || current.current !== snapshot || pendingWork.current.size) return;
+    const incoming = {
+      ...response.classroom, version: 1,
+      session: snapshot.session, activeStudentId: snapshot.activeStudentId,
+    };
+    const inspected = inspectSnapshot(JSON.stringify(incoming), validateClassroom);
+    if (inspected.status !== 'valid') return;
+    const restored = reconcileLocalLearnerPins(inspected.data, localClassroom);
+    const saved = writeSnapshotIfUnchanged(localStorage, STORAGE_KEY, baselineRaw.current, JSON.stringify(restored));
+    if (saved.status !== 'written') return;
+    current.current = restored;
+    baselineRaw.current = saved.raw;
+    setData(restored);
+  }
+
   function triggerRemoteSync(classroomData) {
     if (typeof window === 'undefined' || !isSyncCapable(classroomData)) return;
     if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
@@ -99,16 +115,7 @@ export function ClassroomProvider({ children }) {
           setRemoteSyncStatus(isAuthenticated() ? 'synced' : 'local');
           return;
         }
-        if (res?.status === 'pulled' && res?.classroom) {
-          const normalized = { ...res.classroom, version: 1 };
-          const inspected = inspectSnapshot(JSON.stringify(normalized), validateClassroom);
-          if (inspected.status === 'valid') {
-            current.current = inspected.data;
-            baselineRaw.current = JSON.stringify(inspected.data);
-            localStorage.setItem(STORAGE_KEY, baselineRaw.current);
-            setData(inspected.data);
-          }
-        }
+        applyBackgroundPull(res, classroomData);
         setRemoteSyncStatus('synced');
       } catch (err) {
         if (err?.isOffline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
@@ -302,17 +309,10 @@ export function ClassroomProvider({ children }) {
       if (typeof window === 'undefined' || !navigator.onLine || !isSyncCapable(current.current)) return;
       if (pendingWork.current.size > 0) return;
       setRemoteSyncStatus('syncing');
-      syncRemoteClassroom(current.current, current.current?.updatedAt)
+      const snapshot = current.current;
+      syncRemoteClassroom(snapshot, snapshot.updatedAt)
         .then(res => {
-          if (res?.status === 'pulled' && res?.classroom) {
-            const inspected = inspectSnapshot(JSON.stringify(res.classroom), validateClassroom);
-            if (inspected.status === 'valid') {
-              current.current = inspected.data;
-              baselineRaw.current = JSON.stringify(inspected.data);
-              localStorage.setItem(STORAGE_KEY, baselineRaw.current);
-              setData(inspected.data);
-            }
-          }
+          applyBackgroundPull(res, snapshot);
           setRemoteSyncStatus('synced');
         })
         .catch(err => {
