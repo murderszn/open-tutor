@@ -36,25 +36,21 @@ const STARTER_PROMPTS = [
   {
     id: 'explain',
     title: 'Explain this page',
-    hint: 'Core idea in simple terms',
     prompt: 'Can you explain what is on this page and what the core learning goal is?',
   },
   {
     id: 'hint',
     title: 'Give me a hint',
-    hint: 'Nudge me on the next step',
     prompt: 'Can you give me a gentle hint for this assignment without giving away the direct answer?',
   },
   {
     id: 'steps',
     title: 'Break into 3 steps',
-    hint: 'Turn big work into small actions',
     prompt: 'Can you break down what I need to do into 3 simple, achievable steps?',
   },
   {
     id: 'quiz',
     title: 'Quick check quiz',
-    hint: 'Practice to test understanding',
     prompt: 'Quiz me on this concept with 3 quick questions, one at a time, to test my understanding!',
   },
 ];
@@ -212,6 +208,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
 
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
+  const promptsButtonRef = useRef(null);
   const abortControllerRef = useRef(null);
 
   const joinCode = data?.settings?.school?.joinCode || getActiveJoinCode();
@@ -263,7 +260,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
-  }, [inputPrompt, isOpen]);
+  }, [inputPrompt, isOpen, panelView]);
 
   // Load school AI status from Cloudflare
   useEffect(() => {
@@ -299,9 +296,11 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.key === 'Escape' && isOpen) {
-        if (showPrompts) setShowPrompts(false);
-        else if (panelView !== 'chat') setPanelView('chat');
-        else handleClose();
+        if (panelView !== 'chat') setPanelView('chat');
+        else if (showPrompts) {
+          setShowPrompts(false);
+          promptsButtonRef.current?.focus();
+        } else handleClose();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -464,7 +463,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   async function handleSaveSchoolKey(e) {
     e?.preventDefault();
     const trimmed = schoolKeyInput.trim();
-    if (!trimmed) return;
+    if (savingKey || !trimmed) return;
     setSavingKey(true);
     setError('');
     try {
@@ -672,17 +671,6 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   const modelLabel = GEMINI_MODELS.find(option => option.id === model)?.label || model;
   const isConnected = Boolean(schoolConfig?.configured || hasLocalKey);
   const lastAssistantId = [...messages].reverse().find(m => m.role === 'assistant')?.id;
-  const PAGE_NAMES = {
-    '/tools': 'Study tools', '/browse': 'Assignments', '/library': 'Library', '/primer': 'The Primer',
-    '/student/today': 'Today', '/agents': 'AI assistants', '/school': 'School portal',
-    '/parent/schedule': 'Schedule', '/parent/curriculum': 'Curriculum', '/parent/grading': 'Grading',
-    '/parent/reports': 'Reports', '/settings': 'Classroom settings', '/student/settings': 'My settings',
-  };
-  const pageLabel = pageContext.task?.title || pageContext.assignment?.title || PAGE_NAMES[location.pathname] || 'This page';
-  const gradeLabel = activeStudent?.grade
-    ? (activeStudent.grade === 'K' ? 'Kindergarten' : `Grade ${activeStudent.grade}`)
-    : null;
-  const activeMode = AI_TUTOR_MODES.find(m => m.id === activeAgentId);
 
   return (
     <>
@@ -698,20 +686,11 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
         id="gemini-tutor-drawer"
         aria-label="OpenTutor AI Sidebar"
         aria-hidden={!isOpen}
+        inert={!isOpen}
         className={`app-tutor-sidebar ${isOpen ? 'is-open' : 'is-closed'}`}
       >
-        {/* Minimal Gemini/Claude/ChatGPT-style header */}
         <div className="tutor-drawer-header">
-          <div className="tutor-brand-pill">
-            <span className="tutor-brand-spark" aria-hidden="true">✦</span>
-            <span className="tutor-brand-text">
-              <h3>OpenTutor AI</h3>
-              <span className={`tutor-conn${isConnected ? ' is-ok' : ''}`}>
-                <span className="tutor-conn-dot" aria-hidden="true" />
-                {isConnected ? modelLabel : 'Connect a key to start'}
-              </span>
-            </span>
-          </div>
+          <h3>AI Tutor</h3>
 
           <div className="tutor-drawer-actions">
             <button
@@ -769,18 +748,11 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
           </div>
         </div>
 
-        <div className="tutor-context-bar" aria-label="Tutor context">
-          <span className="tutor-context-chip is-page" title={pageLabel}>{pageLabel}</span>
-          {activeStudent && <span className="tutor-context-chip">{activeStudent.nickname}{gradeLabel ? ` · ${gradeLabel}` : ''}</span>}
-          {activeMode && <span className="tutor-context-chip is-mode">{activeMode.shortLabel || activeMode.label}</span>}
-        </div>
-
         {/* History Drawer */}
         {panelView === 'history' && (
           <div id="tutor-history" className="tutor-subpanel tutor-history-panel">
             <div className="tutor-subpanel-head">
               <h4>Recent chats</h4>
-              <button type="button" className="tutor-text-link" onClick={startNewChat}>+ New chat</button>
             </div>
             {threads.length === 0 ? (
               <p className="tutor-subpanel-empty">
@@ -793,10 +765,10 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
                     <button
                       type="button"
                       className="tutor-history-open"
+                      aria-current={thread.id === activeThreadId && messages.length > 0 ? 'true' : undefined}
                       onClick={() => openThread(thread)}
                     >
                       <span className="tutor-history-title">{thread.title}</span>
-                      <span className="tutor-history-meta">{thread.messages?.length || 0} msgs</span>
                     </button>
                     <button
                       type="button"
@@ -823,23 +795,17 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
                 onClick={handleClose}
                 className="tutor-text-link"
               >
-                Full settings →
+                Full settings
               </Link>
             </div>
 
             {schoolConfig?.configured && !schoolConfig.isLocal ? (
-              <div className="tutor-status-banner is-ok">
-                <strong>✓ School Key active on Cloudflare</strong>
-                <span>Key: <code>{schoolConfig.maskedKey || '••••••••'}</code></span>
-              </div>
+              <p className="tutor-subpanel-copy">School key in use <code>{schoolConfig.maskedKey || '••••••••'}</code></p>
             ) : hasLocalKey ? (
-              <div className="tutor-status-banner is-ok">
-                <strong>✓ Local Browser Key active</strong>
-                <span>Stored in this browser for direct Gemini calls.</span>
-              </div>
+              <p className="tutor-subpanel-copy">Using the key saved in this browser.</p>
             ) : (
               <p className="tutor-subpanel-copy">
-                Connect your School Gemini Key (Cloudflare D1) or add a local browser key for instant replies and voice TTS.
+                Add a Gemini API key to connect the tutor.
               </p>
             )}
 
@@ -853,12 +819,14 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
                   value={schoolKeyInput}
                   onChange={e => setSchoolKeyInput(e.target.value)}
                 />
-                <button type="submit" disabled={savingKey || !schoolKeyInput.trim()} className="tutor-key-save">
-                  {savingKey ? 'Saving…' : 'Save'}
-                </button>
+                {savingKey ? (
+                  <span className="tutor-key-status" role="status">Saving…</span>
+                ) : schoolKeyInput.trim() && (
+                  <button type="submit" className="tutor-key-save">Save</button>
+                )}
               </div>
 
-              <label htmlFor="tutor-local-key">Local Browser Key (offline/dev fallback)</label>
+              <label htmlFor="tutor-local-key">Local Gemini API key</label>
               <div className="tutor-key-row">
                 <input
                   id="tutor-local-key"
@@ -867,9 +835,11 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
                   value={localKeyInput}
                   onChange={e => setLocalKeyInput(e.target.value)}
                 />
-                <button type="button" onClick={handleSaveLocalKeyOnly} className="tutor-key-save is-secondary">
-                  {localKeyInput.trim() ? 'Use local' : 'Clear'}
-                </button>
+                {(localKeyInput.trim() || hasLocalKey) && (
+                  <button type="button" onClick={handleSaveLocalKeyOnly} className="tutor-key-save is-secondary">
+                    {localKeyInput.trim() ? 'Save locally' : 'Clear key'}
+                  </button>
+                )}
               </div>
 
               <label htmlFor="tutor-model">Model</label>
@@ -893,47 +863,11 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
           <div className="tutor-message-list">
             {messages.length === 0 ? (
               <div className="tutor-welcome">
-                <span className="tutor-welcome-eyebrow">AI study partner</span>
-                <div className="tutor-welcome-badge" aria-hidden="true">✦</div>
-                <h4>How can I help {activeStudent?.nickname || 'you'} today?</h4>
-                <p>
-                  Ask about this lesson, get a step-by-step hint, or practice out loud together.
-                </p>
-                <div className="tutor-welcome-context">
-                  <span className="tutor-context-chip is-page">{pageLabel}</span>
-                  {gradeLabel && <span className="tutor-context-chip">{gradeLabel}</span>}
-                </div>
-
-                <div className="tutor-starter-grid">
-                  {STARTER_PROMPTS.map(item => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      disabled={loading}
-                      onClick={() => sendTurn(item.prompt)}
-                      className="tutor-starter-card"
-                    >
-                      <strong>{item.title}</strong>
-                      <span>{item.hint}</span>
-                    </button>
-                  ))}
-                  {assignmentPrompt && (
-                    <button
-                      type="button"
-                      disabled={loading}
-                      onClick={() => sendTurn(assignmentPrompt)}
-                      className="tutor-starter-card tutor-starter-accent"
-                    >
-                      <strong>Generate assignment with answer key</strong>
-                      <span>Draft a complete markdown lesson for this topic</span>
-                    </button>
-                  )}
-                </div>
+                <h4>What are you working on?</h4>
               </div>
             ) : (
               messages.map(msg => {
                 const isUser = msg.role === 'user';
-                const modeObj = AI_TUTOR_MODES.find(m => m.id === (msg.mode || activeAgentId));
                 const isLastAssistant = !isUser && msg.id === lastAssistantId;
                 const isSpeaking = speakingMsgId === msg.id;
                 const isLoadingSpeech = loadingSpeechMsgId === msg.id;
@@ -948,11 +882,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
                       <div className="tutor-msg-user">{msg.text}</div>
                     ) : (
                       <>
-                        <div className="tutor-msg-byline">
-                          <span className="tutor-msg-spark" aria-hidden="true">✦</span>
-                          <span>OpenTutor</span>
-                          {modeObj && <span className="tutor-msg-mode-tag">· {modeObj.shortLabel}</span>}
-                        </div>
+                        <div className="tutor-msg-byline">AI Tutor</div>
                         <div className="tutor-prose prose prose-sm max-w-none break-words">
                           <Markdown remarkPlugins={[remarkGfm]}>
                             {msg.text}
@@ -966,25 +896,24 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
                             className="tutor-msg-action-btn"
                             title="Copy response"
                           >
-                            {copiedId === msg.id ? '✓ Copied' : 'Copy'}
+                            {copiedId === msg.id ? 'Copied' : 'Copy'}
                           </button>
                           <button
                             type="button"
                             onClick={() => toggleSpeakMessage(msg)}
                             className={`tutor-msg-action-btn${isSpeaking ? ' is-speaking' : ''}`}
-                            title={isSpeaking ? 'Stop reading aloud' : 'Read response aloud'}
+                            title={isSpeaking || isLoadingSpeech ? 'Stop audio' : 'Read response aloud'}
                           >
-                            {isLoadingSpeech ? 'Loading…' : isSpeaking ? '■ Stop' : '🔊 Listen'}
+                            {isSpeaking || isLoadingSpeech ? 'Stop audio' : 'Listen'}
                           </button>
-                          {isLastAssistant && (
+                          {isLastAssistant && !loading && (
                             <button
                               type="button"
                               onClick={handleRegenerate}
-                              disabled={loading}
                               className="tutor-msg-action-btn"
                               title="Regenerate response"
                             >
-                              ↻ Regenerate
+                              Regenerate
                             </button>
                           )}
                         </div>
@@ -992,26 +921,28 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
                         {looksLikeDraft && (
                           <div className="tutor-revision-card">
                             <div className="tutor-revision-head">
-                              <span>Curriculum In-Place Revision</span>
+                              <span>Assignment draft</span>
                               <code>{pageContext.assignment.path.split('/').pop()}</code>
                             </div>
-                            <p>Apply this draft live on your screen or submit it to Cloudflare as a suggested PR.</p>
                             <div className="tutor-revision-actions">
                               <button
                                 type="button"
                                 onClick={() => handleApplyLiveOverride(pageContext.assignment.path, msg.text)}
                                 className="tutor-action-btn tutor-action-primary"
                               >
-                                ⚡ Apply live overwrite
+                                Apply to assignment
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => handleSubmitProposal(pageContext.assignment, msg.text, msg.id)}
-                                disabled={submittingPropId === msg.id}
-                                className="tutor-action-btn tutor-action-dark"
-                              >
-                                {submittingPropId === msg.id ? 'Submitting…' : '☁️ Submit suggested PR'}
-                              </button>
+                              {submittingPropId === msg.id ? (
+                                <span className="tutor-key-status" role="status">Submitting…</span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSubmitProposal(pageContext.assignment, msg.text, msg.id)}
+                                  className="tutor-action-btn tutor-action-dark"
+                                >
+                                  Submit suggested PR
+                                </button>
+                              )}
                             </div>
                           </div>
                         )}
@@ -1031,18 +962,11 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
               </div>
             )}
 
-            {feedback && (
-              <div className="tutor-feedback-banner" role="status">
-                <span>{feedback}</span>
-                <button type="button" onClick={() => setFeedback('')} aria-label="Dismiss notice">✕</button>
-              </div>
-            )}
-
             {error && (
               <div className="notice storage-error text-xs" role="alert">
-                <strong>Notice:</strong> {error}{' '}
-                {error === GEMINI_BUSY_MESSAGE ? (
-                  <button type="button" onClick={handleRegenerate} disabled={loading} className="underline font-semibold ml-1">Try again</button>
+                {error}{' '}
+                {error === GEMINI_BUSY_MESSAGE ? !loading && (
+                  <button type="button" onClick={handleRegenerate} className="underline font-semibold ml-1">Try again</button>
                 ) : !isConnected && (
                   <button
                     type="button"
@@ -1059,127 +983,128 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
           </div>
         )}
 
-        {/* Modern Gemini/Claude/ChatGPT floating pill composer */}
-        <div className="tutor-input-area">
-          {showPrompts && (
-            <div id="tutor-prompts" className="tutor-prompts-popover" role="menu">
-              {STARTER_PROMPTS.map(item => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="menuitem"
-                  disabled={loading}
-                  onClick={() => sendTurn(item.prompt)}
-                  className="tutor-popover-item"
-                >
-                  <strong>{item.title}</strong>
-                  <span>{item.hint}</span>
-                </button>
-              ))}
-              {assignmentPrompt && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={loading}
-                  onClick={() => sendTurn(assignmentPrompt)}
-                  className="tutor-popover-item is-accent"
-                >
-                  <strong>Generate assignment + key</strong>
-                  <span>Create markdown assignment</span>
-                </button>
-              )}
-            </div>
-          )}
+        {feedback && (
+          <div className="tutor-feedback" role="status">
+            <span>{feedback}</span>
+            <button type="button" onClick={() => setFeedback('')} aria-label="Dismiss notice">✕</button>
+          </div>
+        )}
 
-          <form
-            onSubmit={e => {
-              e.preventDefault();
-              sendTurn(inputPrompt);
-            }}
-            className="tutor-composer-shell"
-          >
-            <textarea
-              ref={textareaRef}
-              rows="1"
-              value={inputPrompt}
-              onChange={e => setInputPrompt(e.target.value)}
-              onKeyDown={handleKeyDown}
-              aria-label="Message OpenTutor AI"
-              placeholder={activeAgentId === 'primer-coach' ? 'Ask about a tricky word or sound…' : 'Ask OpenTutor AI…'}
-              readOnly={loading}
-              className="tutor-textarea"
-            />
-            <div className="tutor-composer-bar">
-              <div className="tutor-composer-tools">
-                <select
-                  aria-label="Tutor mode"
-                  className="tutor-mode-pill"
-                  value={activeAgentId}
-                  onChange={event => setActiveAgentId(event.target.value)}
-                >
-                  {AI_TUTOR_MODES.map(m => (
-                    <option key={m.id} value={m.id}>{m.label}</option>
-                  ))}
-                </select>
+        {panelView === 'chat' && (
+          <div className="tutor-input-area">
+            <form
+              onSubmit={e => {
+                e.preventDefault();
+                sendTurn(inputPrompt);
+              }}
+              className="tutor-composer-shell"
+            >
+              <textarea
+                ref={textareaRef}
+                rows="1"
+                value={inputPrompt}
+                onChange={e => setInputPrompt(e.target.value)}
+                onKeyDown={handleKeyDown}
+                aria-label="Message OpenTutor AI"
+                placeholder={activeAgentId === 'primer-coach' ? 'Ask about a tricky word or sound…' : 'Ask OpenTutor AI…'}
+                readOnly={loading}
+                className="tutor-textarea"
+              />
+              <div className="tutor-composer-bar">
+                <div className="tutor-composer-tools">
+                  <select
+                    aria-label="Tutor mode"
+                    className="tutor-mode-select"
+                    value={activeAgentId}
+                    onChange={event => setActiveAgentId(event.target.value)}
+                  >
+                    {AI_TUTOR_MODES.map(m => (
+                      <option key={m.id} value={m.id}>{m.label}</option>
+                    ))}
+                  </select>
 
-                <button
-                  type="button"
-                  onClick={() => setShowPrompts(prev => !prev)}
-                  className={`tutor-icon-pill${showPrompts ? ' is-active' : ''}`}
-                  aria-expanded={showPrompts}
-                  aria-controls="tutor-prompts"
-                  title="Quick prompts"
-                  aria-label="Quick prompts"
-                >
-                  ✦
-                </button>
+                  {!loading && (
+                    <button
+                      ref={promptsButtonRef}
+                      type="button"
+                      onClick={() => setShowPrompts(prev => !prev)}
+                      className="tutor-composer-action"
+                      aria-expanded={showPrompts}
+                      aria-controls={showPrompts ? 'tutor-prompts' : undefined}
+                    >
+                      Prompts
+                    </button>
+                  )}
 
-                {speechSupported && (
+                  {showPrompts && (
+                    <div id="tutor-prompts" className="tutor-prompts-popover">
+                      {STARTER_PROMPTS.map(item => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => sendTurn(item.prompt)}
+                          className="tutor-popover-item"
+                        >
+                          {item.title}
+                        </button>
+                      ))}
+                      {assignmentPrompt && (
+                        <button
+                          type="button"
+                          onClick={() => sendTurn(assignmentPrompt)}
+                          className="tutor-popover-item"
+                        >
+                          Generate assignment with answer key
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {speechSupported && (
+                    <button
+                      type="button"
+                      onClick={toggleDictation}
+                      className={`tutor-tool-btn${dictating ? ' is-recording' : ''}`}
+                      title={dictating ? 'Stop voice input' : 'Dictate question'}
+                      aria-label={dictating ? 'Stop voice input' : 'Dictate question'}
+                      aria-pressed={dictating}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" x2="12" y1="19" y2="22" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+
+                {loading ? (
                   <button
                     type="button"
-                    onClick={toggleDictation}
-                    className={`tutor-icon-pill${dictating ? ' is-recording' : ''}`}
-                    title={dictating ? 'Stop voice input' : 'Dictate question'}
-                    aria-label={dictating ? 'Stop voice input' : 'Dictate question'}
-                    aria-pressed={dictating}
+                    onClick={() => abortControllerRef.current?.abort()}
+                    className="tutor-send-circle is-stop"
+                    aria-label="Stop generating"
+                    title="Stop generating"
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                      <line x1="12" x2="12" y1="19" y2="22" />
+                    ■
+                  </button>
+                ) : inputPrompt.trim() && (
+                  <button
+                    type="submit"
+                    className="tutor-send-circle"
+                    aria-label="Send message"
+                    title="Send message"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 19V5" />
+                      <path d="m5 12 7-7 7 7" />
                     </svg>
                   </button>
                 )}
               </div>
-
-              {loading ? (
-                <button
-                  type="button"
-                  onClick={() => abortControllerRef.current?.abort()}
-                  className="tutor-send-circle is-stop"
-                  aria-label="Stop generating"
-                  title="Stop generating"
-                >
-                  ■
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={!inputPrompt.trim()}
-                  className="tutor-send-circle"
-                  aria-label="Send message"
-                  title="Send message"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 19V5" />
-                    <path d="m5 12 7-7 7 7" />
-                  </svg>
-                </button>
-              )}
-            </div>
-          </form>
-          <p className="tutor-composer-hint">Enter to send · Shift + Enter for a new line</p>
-        </div>
+            </form>
+          </div>
+        )}
       </aside>
     </>
   );
