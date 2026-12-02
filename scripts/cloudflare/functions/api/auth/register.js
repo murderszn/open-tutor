@@ -33,6 +33,7 @@ export async function onRequestPost({ request, env }) {
     const classroomId = `cls_${crypto.randomUUID()}`;
     const name = (displayName && typeof displayName === 'string') ? displayName.trim() : normalizedEmail.split('@')[0];
 
+    const joinCode = 'OT-' + crypto.randomUUID().replaceAll('-', '').toUpperCase();
     const initialClassroom = {
       version: 1,
       students: [],
@@ -43,7 +44,7 @@ export async function onRequestPost({ request, env }) {
       bookmarks: [],
       notes: {},
       educator: name,
-      settings: {},
+      settings: { school: { joinCode } },
       updatedAt: new Date().toISOString()
     };
 
@@ -53,8 +54,8 @@ export async function onRequestPost({ request, env }) {
         'INSERT INTO accounts (id, auth_subject, email, password_hash, display_name, role) VALUES (?, ?, ?, ?, ?, ?)'
       ).bind(accountId, normalizedEmail, normalizedEmail, passwordHash, name, 'educator'),
       env.DB.prepare(
-        'INSERT INTO classrooms (id, owner_id, title, settings_json, document_json, version, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      ).bind(classroomId, accountId, `${name}'s Classroom`, '{}', JSON.stringify(initialClassroom), 1, initialClassroom.updatedAt)
+        'INSERT INTO classrooms (id, owner_id, title, settings_json, document_json, version, updated_at, join_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(classroomId, accountId, `${name}'s Classroom`, '{}', JSON.stringify(initialClassroom), 1, initialClassroom.updatedAt, joinCode)
     ]);
 
     const token = await signJwt({ userId: accountId, role: 'educator' }, env.JWT_SECRET);

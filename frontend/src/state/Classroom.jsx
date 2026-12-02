@@ -1,13 +1,14 @@
+import { openCloudDocument } from './cloudCache.js';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { emptyClassroom, newId, reduceClassroom, STORAGE_KEY, validateClassroom } from './model.js';
 import { inspectSnapshot, isClassroomStorageChange, retainClassroomExportAvailability, writeSnapshotIfUnchanged } from './persistence.js';
 import { isSameSectionNavigation, runGuardedAction } from './editorSync.js';
 import { localClassroom } from '../data/content.js';
 import { createDemoClassroom } from '../data/demoClassroom.js';
-import { mergeLearningCenter, reconcileLocalLearnerPins } from './learningCenter.js';
+import { mergeLearningCenter } from './learningCenter.js';
 import { classroomFiles } from '../lib/attachmentMetadata.js';
-import { deleteLocalFiles } from '../lib/fileStorage.js';
-import { isAuthenticated, isSyncCapable, syncRemoteClassroom, fetchRemoteClassroom, saveRemoteClassroom } from '../lib/api.js';
+import { deleteLocalFiles, uploadPendingFiles } from '../lib/fileStorage.js';
+import { getActiveJoinCode, getCloudScope, isSyncCapable, syncRemoteClassroom, fetchRemoteClassroom, joinClassroomWithCode } from '../lib/api.js';
 
 const Context = createContext(null);
 function load(storage = localStorage) {
@@ -16,22 +17,6 @@ function load(storage = localStorage) {
     if (raw !== null) {
       const inspected = inspectSnapshot(raw, validateClassroom);
       if (inspected.status === 'valid') {
-        let loaded = reconcileLocalLearnerPins(inspected.data, localClassroom);
-        if (localClassroom && Array.isArray(localClassroom.tasks) && localClassroom.tasks.length > 0) {
-          const hasMissingTasks = !loaded.tasks.length ||
-            localClassroom.tasks.some(lt => !loaded.tasks.some(t => t.id === lt.id));
-          if (hasMissingTasks) {
-            try {
-              loaded = mergeLearningCenter(loaded, localClassroom);
-            } catch {
-              /* Preserved current state if merge requires manual educator profile reconciliation */
-            }
-          }
-        }
-        if (loaded !== inspected.data) {
-          const saved = writeSnapshotIfUnchanged(storage, STORAGE_KEY, raw, JSON.stringify(loaded));
-          if (saved.status === 'written') return { data: loaded, error: '', baselineRaw: saved.raw, recoveryRaw: null, blocked: false, canExportCurrentBackup: true };
-        }
         return { data: inspected.data, error: '', baselineRaw: raw, recoveryRaw: null, blocked: false, canExportCurrentBackup: true };
       }
       return {
@@ -47,17 +32,6 @@ function load(storage = localStorage) {
     const legacy = JSON.parse(storage.getItem('opentutor.students') || '[]');
     state.students = (Array.isArray(legacy) ? legacy : []).filter(s => s.nickname && s.grade && /^\d{4}$/.test(s.pin)).map(s => ({ ...s, id: s.id || newId() }));
     state.activeStudentId = state.students[0]?.id || '';
-    if (localClassroom) {
-      let candidate = localClassroom;
-      if (state.students.length) {
-        try { candidate = mergeLearningCenter(state, localClassroom); } catch { /* keep localClassroom */ }
-      }
-      const seeded = validateClassroom({ ...candidate, session: null });
-      const raw = JSON.stringify(seeded);
-      const saved = writeSnapshotIfUnchanged(storage, STORAGE_KEY, null, raw);
-      if (saved.status === 'conflict') return load(storage);
-      return { data: seeded, error: '', baselineRaw: saved.raw, recoveryRaw: null, blocked: false, canExportCurrentBackup: true };
-    }
     if (typeof window !== 'undefined' && window.location.hash.includes('demo=1')) {
       const demo = createDemoClassroom();
       const raw = JSON.stringify(demo);
@@ -88,78 +62,72 @@ export function ClassroomProvider({ children }) {
   const pendingWork = useRef(new Map());
   const syncTimeoutRef = useRef(null);
 
-  function applyBackgroundPull(response, snapshot) {
-    if (response?.status !== 'pulled' || !response.classroom || current.current !== snapshot || pendingWork.current.size) return;
-    const incoming = {
-      ...response.classroom, version: 1,
-      session: snapshot.session, activeStudentId: snapshot.activeStudentId,
-    };
-    const inspected = inspectSnapshot(JSON.stringify(incoming), validateClassroom);
-    if (inspected.status !== 'valid') return;
-    const restored = reconcileLocalLearnerPins(inspected.data, localClassroom);
-    const saved = writeSnapshotIfUnchanged(localStorage, STORAGE_KEY, baselineRaw.current, JSON.stringify(restored));
-    if (saved.status !== 'written') return;
-    current.current = restored;
+  const inFlight = useRef(false);
+
+  async function performRemoteSync() {
+    const snapshot = current.current;
+    const scope = getCloudScope();
+    if (inFlight.current || blocked.current || pendingWork.current.size || !isSyncCapable(snapshot)) return;
+    if (snapshot.cloudSave?.scope && snapshot.cloudSave.scope !== scope) return;
+    if (!navigator.onLine) { setRemoteSyncStatus('offline'); return; }
+    inFlight.current = true;
+    const mutationId = snapshot.cloudSave?.pendingId;
+    setRemoteSyncStatus('syncing');
+    try {
+      let remote;
+      if (mutationId) {
+        await uploadPendingFiles(snapshot, scope);
+        if (scope !== getCloudScope()) return;
+        const result = await syncRemoteClassroom(snapshot, mutationId);
+        if (result?.mutationId !== mutationId || result.status !== 'pushed') throw new Error('The server did not acknowledge this edit.');
+        remote = result.classroom;
+      } else {
+        remote = scope.startsWith('account/') ? await fetchRemoteClassroom() : (await joinClassroomWithCode(getActiveJoinCode())).classroom;
+      }
+      if (scope !== getCloudScope() || blocked.current || pendingWork.current.size) return;
+      const latest = current.current;
+      if (latest !== snapshot && (!mutationId || latest.cloudSave?.scope !== scope || latest.updatedAt !== snapshot.updatedAt)) return;
+      const acknowledged = openCloudDocument(remote, scope, latest);
+      const next = latest === snapshot || latest.cloudSave?.pendingId === mutationId ? acknowledged
+        : { ...latest, updatedAt: acknowledged.updatedAt };
+      const raw = JSON.stringify(next);
+      if (raw !== baselineRaw.current) {
+        if (!snapshot.cloudSave && baselineRaw.current) {
+          localStorage.setItem(STORAGE_KEY + '.cache.legacy', baselineRaw.current);
+        }
+        const saved = writeSnapshotIfUnchanged(localStorage, STORAGE_KEY, baselineRaw.current, raw);
+        if (saved.status !== 'written') return;
+        baselineRaw.current = saved.raw;
+        current.current = next;
+        setData(next);
+      }
+      setRemoteSyncStatus(next.cloudSave?.pendingId ? 'syncing' : 'synced');
+      if (next.cloudSave?.pendingId) triggerRemoteSync(next);
+    } catch (err) {
+      if (scope === getCloudScope()) setRemoteSyncStatus(err?.status === 409 ? 'conflict' : err?.isOffline || !navigator.onLine ? 'offline' : 'error');
+    } finally {
+      inFlight.current = false;
+    }
+  }
+
+  async function useCloudVersion(snapshot) {
+    const scope = getCloudScope();
+    const remote = scope.startsWith('account/') ? await fetchRemoteClassroom() : (await joinClassroomWithCode(getActiveJoinCode())).classroom;
+    if (getCloudScope() !== scope || current.current !== snapshot || pendingWork.current.size) throw new Error('Your classroom changed. Try again.');
+    const next = openCloudDocument(remote, scope, snapshot);
+    const saved = writeSnapshotIfUnchanged(localStorage, STORAGE_KEY, baselineRaw.current, JSON.stringify(next));
+    if (saved.status !== 'written') throw new Error('Another tab updated your work. Try again.');
+    current.current = next;
     baselineRaw.current = saved.raw;
-    setData(restored);
+    setData(next);
+    setRemoteSyncStatus('synced');
   }
 
   function triggerRemoteSync(classroomData) {
-    if (typeof window === 'undefined' || !isSyncCapable(classroomData)) return;
-    if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
-    syncTimeoutRef.current = setTimeout(async () => {
-      try {
-        setRemoteSyncStatus('syncing');
-        const res = await syncRemoteClassroom(classroomData, classroomData?.updatedAt);
-        if (!res) {
-          setRemoteSyncStatus(isAuthenticated() ? 'synced' : 'local');
-          return;
-        }
-        applyBackgroundPull(res, classroomData);
-        setRemoteSyncStatus('synced');
-      } catch (err) {
-        if (err?.isOffline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-          setRemoteSyncStatus('offline');
-        } else {
-          setRemoteSyncStatus('error');
-        }
-      }
-    }, 1200);
-  }
-
-  async function forcePullFromCloud() {
-    if (typeof window === 'undefined') return { success: false, error: 'No browser.' };
-    setRemoteSyncStatus('syncing');
-    try {
-      const res = await fetchRemoteClassroom();
-      if (!res) throw new Error('Please sign in to your educator account to pull classroom data.');
-      const normalized = { ...res, version: 1 };
-      const inspected = inspectSnapshot(JSON.stringify(normalized), validateClassroom);
-      if (inspected.status !== 'valid') throw new Error(inspected.error || 'Remote classroom data could not be validated.');
-      current.current = inspected.data;
-      baselineRaw.current = JSON.stringify(inspected.data);
-      localStorage.setItem(STORAGE_KEY, baselineRaw.current);
-      setData(inspected.data);
-      setRemoteSyncStatus('synced');
-      return { success: true, count: inspected.data.students?.length || 0, classroom: inspected.data };
-    } catch (err) {
-      setRemoteSyncStatus('error');
-      throw err;
-    }
-  }
-
-  async function forcePushToCloud() {
-    if (typeof window === 'undefined') return { success: false, error: 'No browser.' };
-    setRemoteSyncStatus('syncing');
-    try {
-      const res = await saveRemoteClassroom(current.current, current.current?.updatedAt, true);
-      if (!res) throw new Error('Please sign in to your educator account to push classroom data.');
-      setRemoteSyncStatus('synced');
-      return { success: true, count: current.current.students?.length || 0 };
-    } catch (err) {
-      setRemoteSyncStatus('error');
-      throw err;
-    }
+    if (!isSyncCapable(classroomData)) { setRemoteSyncStatus('local'); return; }
+    clearTimeout(syncTimeoutRef.current);
+    setRemoteSyncStatus(navigator.onLine ? 'syncing' : 'offline');
+    syncTimeoutRef.current = setTimeout(performRemoteSync, 500);
   }
 
   function reconcileRaw(raw) {
@@ -190,10 +158,15 @@ export function ClassroomProvider({ children }) {
     return true;
   }
 
-  function commit(next, restore = false) {
+  function commit(next, restore = false, changesDocument = true) {
     try {
       if (blocked.current && !restore) throw new Error('Restore a valid backup in Settings before saving new work.');
-      const normalized = validateClassroom(next);
+      let normalized = validateClassroom(next);
+      if (isSyncCapable(normalized) && changesDocument) {
+        const scope = getCloudScope();
+        if (current.current.cloudSave?.scope !== scope) throw new Error('Open your cloud classroom before editing.');
+        normalized = { ...normalized, updatedAt: current.current.updatedAt, cloudSave: { scope, pendingId: newId(), writer: normalized.session } };
+      }
       const raw = JSON.stringify(normalized);
       const result = writeSnapshotIfUnchanged(localStorage, STORAGE_KEY, baselineRaw.current, raw);
       if (result.status === 'conflict') {
@@ -213,7 +186,7 @@ export function ClassroomProvider({ children }) {
       setCanExportCurrentBackup(true);
       setRecoveryRaw(null);
       setError('');
-      if (removedFileIds.length) deleteLocalFiles(removedFileIds).catch(() => { /* Unreferenced blobs can be removed when browser storage is cleared. */ });
+      if (removedFileIds.length && normalized.settings?.school?.joinCode !== 'DEMO-2026') deleteLocalFiles(removedFileIds).catch(() => { /* Unreferenced blobs can be removed when browser storage is cleared. */ });
       triggerRemoteSync(normalized);
       return true;
     } catch (e) {
@@ -223,13 +196,18 @@ export function ClassroomProvider({ children }) {
   }
 
   function dispatch(action) {
-    try { return commit(reduceClassroom(current.current, action)); }
+    try { return commit(reduceClassroom(current.current, action), false, !['select', 'session'].includes(action.type)); }
     catch (e) { setError(e.message); return false; }
   }
 
   function restore(value) { return commit(value, true); }
   function loadDemoClassroom() {
-    try { return commit(createDemoClassroom(), true); }
+    try {
+      if (baselineRaw.current && current.current.settings?.school?.joinCode !== 'DEMO-2026') {
+        localStorage.setItem(STORAGE_KEY + '.cache.' + (current.current.cloudSave?.scope || 'legacy'), baselineRaw.current);
+      }
+      return commit(createDemoClassroom(), true);
+    }
     catch (e) { setError(e.message); return false; }
   }
   function importLocalClassroom() {
@@ -305,21 +283,6 @@ export function ClassroomProvider({ children }) {
         event.stopImmediatePropagation();
       }
     }
-    function performRemoteSync() {
-      if (typeof window === 'undefined' || !navigator.onLine || !isSyncCapable(current.current)) return;
-      if (pendingWork.current.size > 0) return;
-      setRemoteSyncStatus('syncing');
-      const snapshot = current.current;
-      syncRemoteClassroom(snapshot, snapshot.updatedAt)
-        .then(res => {
-          applyBackgroundPull(res, snapshot);
-          setRemoteSyncStatus('synced');
-        })
-        .catch(err => {
-          setRemoteSyncStatus(err?.isOffline || !navigator.onLine ? 'offline' : 'error');
-        });
-    }
-
     function onFocusOrVisible() {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         performRemoteSync();
@@ -348,6 +311,7 @@ export function ClassroomProvider({ children }) {
     document.addEventListener('click', onDocumentClick, true);
     return () => {
       clearInterval(heartbeatTimer);
+      clearTimeout(syncTimeoutRef.current);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('beforeunload', onBeforeUnload);
       window.removeEventListener('online', onOnline);
@@ -358,7 +322,7 @@ export function ClassroomProvider({ children }) {
   }, []);
 
   const student = data.students.find(s => s.id === data.activeStudentId);
-  return <Context.Provider value={{ data, student, dispatch, error, recoveryRaw, blocked: blocked.current, canExportCurrentBackup, restore, loadDemoClassroom, importLocalClassroom, markUnsaved, pendingEdits, updatePendingText, retryPendingEdit, discardPendingEdit, dispatchWithPendingGuard, remoteSyncStatus, triggerRemoteSync, forcePullFromCloud, forcePushToCloud }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ data, student, dispatch, error, recoveryRaw, blocked: blocked.current, canExportCurrentBackup, restore, loadDemoClassroom, importLocalClassroom, markUnsaved, pendingEdits, updatePendingText, retryPendingEdit, discardPendingEdit, dispatchWithPendingGuard, remoteSyncStatus, performRemoteSync, useCloudVersion }}>{children}</Context.Provider>;
 }
 
 export const useClassroom = () => useContext(Context);

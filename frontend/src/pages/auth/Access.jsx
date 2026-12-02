@@ -4,9 +4,8 @@ import { useClassroom } from '../../state/Classroom.jsx';
 import { PageHeader, Card, Button, Select } from '../../components/AppUI.jsx';
 import { Avatar } from '../../components/Avatar.jsx';
 import { CloudSyncPanel } from '../../components/CloudSyncPanel.jsx';
-import { joinClassroomWithCode, isAuthenticated, setActiveJoinCode } from '../../lib/api.js';
-import { inspectSnapshot } from '../../state/persistence.js';
-import { validateClassroom, STORAGE_KEY } from '../../state/model.js';
+import { joinClassroomWithCode, getActiveJoinCode, isAuthenticated, logout, setActiveJoinCode } from '../../lib/api.js';
+import { switchCloudClassroom } from '../../state/cloudCache.js';
 
 function extractJoinCodeFromUrl() {
   if (typeof window === 'undefined') return '';
@@ -30,11 +29,6 @@ export default function Access({ studentMode = false }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Educator state
-  const [name, setName] = useState(data.educator || '');
-  const [educatorTab, setEducatorTab] = useState(() =>
-    import.meta.env.DEV && !isAuthenticated() && data.students.length ? 'local' : 'cloud');
-
   // Learner state
   const [selected, setSelected] = useState(data.activeStudentId || data.students[0]?.id || '');
   const [pin, setPin] = useState('');
@@ -51,7 +45,7 @@ export default function Access({ studentMode = false }) {
     if (!studentMode) return;
     if (new URLSearchParams(location.search).get('join') === '1') setShowCodeInput(true);
     const codeFromUrl = extractJoinCodeFromUrl();
-    if (codeFromUrl && (!data.students.length || codeFromUrl !== data.settings?.school?.joinCode)) {
+    if (codeFromUrl && (!data.students.length || codeFromUrl !== getActiveJoinCode())) {
       setJoinCodeInput(codeFromUrl);
       handleJoin(codeFromUrl);
     }
@@ -68,20 +62,19 @@ export default function Access({ studentMode = false }) {
     try {
       const res = await joinClassroomWithCode(code);
       if (res?.classroom) {
-        const inspected = inspectSnapshot(JSON.stringify(res.classroom), validateClassroom);
-        if (inspected.status === 'valid') {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(inspected.data));
-          setActiveJoinCode(res.joinCode || code);
-          setJoinMessage(`Connected to ${res.schoolName || 'School'}! Loading...`);
-          setTimeout(() => {
-            const url = new URL(window.location.href);
-            url.searchParams.delete('code');
-            url.hash = '/student-login';
-            window.history.replaceState(window.history.state, '', url);
-            window.location.reload();
-          }, 400);
-          return;
-        }
+        const joined = res.joinCode || code;
+        switchCloudClassroom(localStorage, res.classroom, 'school/' + joined, null);
+        if (isAuthenticated()) logout();
+        setActiveJoinCode(joined);
+        setJoinMessage(`Connected to ${res.schoolName || 'School'}! Loading...`);
+        setTimeout(() => {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('code');
+          url.hash = '/student-login';
+          window.history.replaceState(window.history.state, '', url);
+          window.location.reload();
+        }, 400);
+        return;
       }
       throw new Error('Classroom data received from cloud is invalid.');
     } catch (err) {
@@ -102,13 +95,10 @@ export default function Access({ studentMode = false }) {
       if (dispatch({ type: 'session', session: { role: 'student', studentId: profile.id } })) {
         navigate('/student/today');
       }
-    } else if (name.trim() && dispatch({ type: 'educator', name: name.trim() })) {
-      navigate(data.students.length ? '/' : '/onboarding');
     }
   }
 
   const school = data.settings?.school || {};
-  const currentBannerId = school.bannerId || 'academy';
   const schoolEmblem = school.emblem || '🏛️';
   const schoolName = school.name || (data.educator ? `${data.educator} Academy` : 'Homeschool Academy');
 
@@ -124,7 +114,7 @@ export default function Access({ studentMode = false }) {
 
       {studentMode ? (
         <div className="page-stack" style={{ maxWidth: '540px', margin: '0 auto', width: '100%' }}>
-          {data.students.length > 0 && !showCodeInput ? (
+          {data.students.length > 0 && (getActiveJoinCode() || isAuthenticated() || data.settings?.school?.joinCode === 'DEMO-2026') && !showCodeInput ? (
             <Card as="form" className="page-stack" onSubmit={enter}>
               <div className="profile-summary">
                 <span style={{ fontSize: '2rem' }}>{schoolEmblem}</span>
@@ -244,70 +234,7 @@ export default function Access({ studentMode = false }) {
         </div>
       ) : (
         <div className="page-stack" style={{ maxWidth: '640px', margin: '0 auto', width: '100%' }}>
-          {/* Educator Mode Switcher */}
-          <div style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid var(--line, #e2e8f0)', paddingBottom: '0.75rem' }}>
-            <button
-              type="button"
-              onClick={() => setEducatorTab('cloud')}
-              style={{
-                padding: '0.5rem 1rem',
-                borderRadius: '8px',
-                border: 'none',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: educatorTab === 'cloud' ? 'var(--accent, #4f46e5)' : 'transparent',
-                color: educatorTab === 'cloud' ? '#ffffff' : 'inherit',
-              }}
-            >
-              ☁️ Cloud Account (Sync Multi-Device)
-            </button>
-            <button
-              type="button"
-              onClick={() => setEducatorTab('local')}
-              style={{
-                padding: '0.5rem 1rem',
-                borderRadius: '8px',
-                border: 'none',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: educatorTab === 'local' ? 'var(--accent, #4f46e5)' : 'transparent',
-                color: educatorTab === 'local' ? '#ffffff' : 'inherit',
-              }}
-            >
-              💻 Local Workspace Only
-            </button>
-          </div>
-
-          {educatorTab === 'cloud' ? (
-            <CloudSyncPanel id="access-cloud-sync" openSchedule />
-          ) : (
-            <Card as="form" className="page-stack" onSubmit={enter}>
-              <div className="profile-summary">
-                <span style={{ fontSize: '2rem' }}>💻</span>
-                <div>
-                  <h3 style={{ margin: 0 }}>Local Offline Workspace</h3>
-                  <p className="text-xs text-ink/70" style={{ margin: 0 }}>
-                    Work is saved only inside this browser on this computer.
-                  </p>
-                </div>
-              </div>
-
-              <label>
-                What should we call you?
-                <input
-                  required
-                  maxLength={30}
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  placeholder="Your first name or nickname"
-                  autoComplete="nickname"
-                />
-              </label>
-
-              {error && <p className="notice" role="alert">{error}</p>}
-              <Button variant="primary">Open local workspace →</Button>
-            </Card>
-          )}
+          <CloudSyncPanel id="access-cloud-sync" openSchedule />
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
             <button

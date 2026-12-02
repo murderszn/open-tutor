@@ -225,15 +225,13 @@ export default function Today() {
     if (remainingTasks.length === 0) {
       return `You finished all ${shown.length} assignments in ${weekScopeLabel}.${unreadFeedback.length ? ` You also have ${unreadFeedback.length} feedback note${unreadFeedback.length === 1 ? '' : 's'} waiting.` : ' Read a daily Primer passage or study ahead below.'}`;
     }
-    const leadStep = nextSteps[0];
-    return `${remainingTasks.length} of ${shown.length} assignments remain in ${weekScopeLabel} (~${formatDuration(remainingMinutes)} estimated). Start with "${leadStep?.title}" and keep your daily Primer reading current.`;
-  }, [nextSteps, remainingMinutes, remainingTasks.length, shown.length, student, unreadFeedback.length, weekScopeLabel]);
+    return `${remainingTasks.length} of ${shown.length} assignments remain in ${weekScopeLabel}. About ${formatDuration(remainingMinutes)} left.`;
+  }, [remainingMinutes, remainingTasks.length, shown.length, student, unreadFeedback.length, weekScopeLabel]);
 
   return (
     <div className="page-stack today-page">
       <PageHeader
-        eyebrow={student ? `Daily Briefing · ${week === 'All' ? 'All Weeks' : formatWeekLabel(week)}` : 'Learning Briefing'}
-        title={student ? `Welcome back, ${student.nickname}.` : 'Your learning briefing'}
+        title={student ? `Welcome back, ${student.nickname}.` : 'Today'}
         description={briefingLead}
         actions={<LearnerSelect />}
       />

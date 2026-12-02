@@ -20,7 +20,6 @@ import { downloadFile, EmptyState, NeedsLearner, PageHeader, Stat, Button, Card,
 import { MatriculationModal } from '../../components/MatriculationModal.jsx';
 import { CloudSyncModal } from '../../components/CloudSyncModal.jsx';
 import ScheduleConnectionNotice from '../../components/ScheduleConnectionNotice.jsx';
-import { isAuthenticated } from '../../lib/api.js';
 import '../../styles/schedule.css';
 
 const blank = { title: '', subject: 'Math', week: 'Week 1', due: '', minutes: 25, instructions: '' };
@@ -150,7 +149,7 @@ function ScheduleTaskRow({
 }
 
 export default function Schedule() {
-  const { data, student, dispatch, forcePullFromCloud, forcePushToCloud } = useClassroom();
+  const { data, student, dispatch } = useClassroom();
   const students = data.students || [];
   const todayIso = localDate();
 
@@ -176,7 +175,6 @@ export default function Schedule() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [remove, setRemove] = useState(null);
-  const [syncLoading, setSyncLoading] = useState(false);
   const [showSyncModal, setShowSyncModal] = useState(false);
   const [matriculatingStudent, setMatriculatingStudent] = useState(null);
 
@@ -262,42 +260,6 @@ export default function Schedule() {
     const nextIdx = weekIndex + delta;
     if (nextIdx >= 0 && nextIdx < allWeeks.length) {
       setFilterWeek(allWeeks[nextIdx]);
-    }
-  }
-
-  async function handlePull() {
-    if (!isAuthenticated()) {
-      setShowSyncModal(true);
-      return;
-    }
-    setSyncLoading(true);
-    setError('');
-    setMessage('Pulling latest classroom from Cloudflare D1…');
-    try {
-      const res = await forcePullFromCloud();
-      setMessage(`Classroom updated — pulled ${res.count} learner${res.count === 1 ? '' : 's'} from cloud.`);
-    } catch (err) {
-      setError(err.message || 'Failed to pull from cloud.');
-    } finally {
-      setSyncLoading(false);
-    }
-  }
-
-  async function handlePush() {
-    if (!isAuthenticated()) {
-      setShowSyncModal(true);
-      return;
-    }
-    setSyncLoading(true);
-    setError('');
-    setMessage('Uploading classroom to Cloudflare D1…');
-    try {
-      const res = await forcePushToCloud();
-      setMessage(`Cloud sync complete — uploaded ${res.count} learner${res.count === 1 ? '' : 's'}.`);
-    } catch (err) {
-      setError(err.message || 'Failed to push to cloud.');
-    } finally {
-      setSyncLoading(false);
     }
   }
 
@@ -454,9 +416,6 @@ export default function Schedule() {
           description="Coordinate daily lessons across every learner in one calm view."
           actions={
             <div className="button-row">
-              <Button type="button" variant="brand" onClick={handlePull} disabled={syncLoading}>
-                {syncLoading ? 'Syncing…' : '☁️ Pull Cloud'}
-              </Button>
               <Button type="button" variant="secondary" onClick={() => setShowSyncModal(true)}>
                 Cloud Sync
               </Button>
@@ -527,8 +486,7 @@ export default function Schedule() {
         />
       </div>
 
-      {/* 3. Unified Learner + Week + Filter Card */}
-      <div className="sched-control-card">
+      <section aria-label="Schedule filters and actions">
         <div className="sched-control-row">
           <div className="sched-learner-pills" role="group" aria-label="Filter by learner">
             <button
@@ -658,12 +616,6 @@ export default function Schedule() {
                 Change grade 🎓
               </button>
             )}
-            <button type="button" className="sched-utility-btn" onClick={handlePull} disabled={syncLoading} title="Pull latest from Cloudflare">
-              {syncLoading ? 'Syncing…' : '↓ Pull'}
-            </button>
-            <button type="button" className="sched-utility-btn" onClick={handlePush} disabled={syncLoading} title="Push local changes to Cloudflare">
-              ↑ Push
-            </button>
             <button type="button" className="sched-utility-btn" onClick={() => input.current.click()}>
               Import CSV
             </button>
@@ -673,7 +625,7 @@ export default function Schedule() {
             <input ref={input} type="file" accept=".csv" hidden onChange={e => importCsv(e.target.files?.[0])} />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Interactive Day Pills */}
       {dayOptions.length > 0 && (

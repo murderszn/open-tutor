@@ -20,18 +20,33 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preload" href="assets/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/academy-of-knowledge-stipple.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="manifesto.css?v=20261129-classroom-preview">
+<link rel="stylesheet" href="manifesto.css?v=20261201-navigation">
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#thesis">Skip to manifesto</a>
-<header class="site-header"><div class="w header-inner">
+<header class="site-header splash-header"><div class="w header-inner">
 <a class="wordmark" href="./" aria-label="OpenTutor home"><img class="micro" src="assets/micro/m16-ot-mark.png" alt="" width="144" height="144">OpenTutor</a>
 <nav class="header-links" aria-label="Main navigation">
+<div class="header-chapters">
+<a href="#thesis">Our story</a>
+<a href="#vibe">AI tutor</a>
+<a href="#curriculum">Curriculum</a>
+<a href="faq.html">Parent FAQ</a>
+</div>
+<details class="header-menu">
+<summary>Explore <span aria-hidden="true">↓</span></summary>
+<div class="header-menu-links">
+<a href="#thesis">Our story</a>
+<a href="#vibe">AI tutor</a>
+<a href="#curriculum">Curriculum</a>
+<a href="faq.html">Parent FAQ</a>
+</div>
+</details>
 <button class="app-entry" type="button" data-open-app aria-haspopup="dialog" aria-controls="app-access">Open app <span aria-hidden="true">↗</span></button>
 </nav>
 </div></header>
 
-<main id="top">
+<main class="splash">
 <div class="hero"><div class="w">
 <div class="hero-composition">
 <span class="hero-vertical" aria-hidden="true"><img class="micro" src="assets/micro/m16-ot-mark.png" alt="" width="144" height="144">OpenTutor</span>
@@ -65,22 +80,25 @@
 </div>
 </div>
 <div class="hero-welcome">
-<p><strong>Git repos. Discord bots. Disconnected AI chats.</strong><br> OpenTutor brings assignments, schedules, and AI tutoring into one offline-first workspace.</p>
+<p><strong>Git repos. Discord bots. Disconnected AI chats.</strong><br> OpenTutor brings assignments, schedules, and AI tutoring into one classroom.</p>
 <div class="hero-actions">
-<a class="app-entry" href="https://open-tutor.pages.dev/app/#/primer?demo=1" data-open-primer-demo>Try live Primer demo <span aria-hidden="true">↗</span></a>
-<button class="hero-preview" type="button" data-open-app aria-haspopup="dialog" aria-controls="app-access">Open classroom app <span aria-hidden="true">↗</span></button>
+<button class="app-entry" type="button" data-open-app aria-haspopup="dialog" aria-controls="app-access">Open classroom app <span aria-hidden="true">↗</span></button>
 <a class="hero-story" href="#thesis">Read the story</a>
 </div>
 </div>
 </div></div>
 
-<section id="thesis"><div class="section-art" aria-hidden="true"></div><div class="w">
+<section id="thesis" class="illustrated-chapter">
+<div class="chapter-opening">
+<div class="chapter-title"><div class="w">
 <p class="mono section-kicker"><img class="micro" src="assets/micro/m17-num-01.png" alt="" width="144" height="144">THE STORY</p>
 <h2>Your child's learning,<br> in plain sight.</h2>
-<div class="cols academy-intro"><div class="col">
+</div></div>
+<img class="chapter-image" src="assets/academy-of-knowledge-stipple.webp" alt="A detailed engraved academy panorama connecting classrooms, science, and the arts." width="1536" height="1024" loading="lazy" decoding="async">
+</div>
+<div class="w chapter-body">
 <p class="big">Not just the answer. <strong>The thinking behind it.</strong></p>
-<p>Every lesson, question, and draft lives in one place you can open and read. You choose what to learn and how fast. The tutor asks questions instead of handing over answers, so you can follow your child from the first attempt to the final revision.</p>
-</div><figure class="academy-figure"><div class="academy-crop academy-botany"><img src="assets/academy-of-knowledge-stipple.webp" alt="A stippled botanical greenhouse with students tending plants and roots visible beneath the garden." width="1536" height="1024" loading="lazy" decoding="async"></div><figcaption class="mono">A place to explore</figcaption></figure></div>
+<div class="col section-lede"><p>Every lesson, question, and draft lives in one place you can open and read. You choose what to learn and how fast. The tutor asks questions instead of handing over answers, so you can follow your child from the first attempt to the final revision.</p></div>
 <div class="three">
 <div><div class="principle-mark" aria-hidden="true"><span>OVERSIGHT</span></div><h3>You set the direction</h3><p>You set the pace and learning goals. AI coaches your child; it never makes decisions for them.</p></div>
 <div><div class="principle-mark" aria-hidden="true"><span>VISIBILITY</span></div><h3>You can see the work</h3><p>Read the assignment, check the draft, and review the feedback in files you can open and verify.</p></div>
@@ -89,33 +107,35 @@
 <div class="col section-bridge"><a href="#compare">See the 3-to-1 evolution<img class="micro" src="assets/micro/m12-arrow-right.png" alt="" width="144" height="144"></a></div>
 </div></section>
 
-<section id="compare"><div class="w">
+<section id="compare" class="illustrated-chapter">
+<div class="chapter-opening on-night">
+<div class="chapter-title"><div class="w">
 <p class="mono section-kicker"><img class="micro" src="assets/micro/m18-num-02.png" alt="" width="144" height="144">THE EVOLUTION</p>
 <h2>Three disconnected tools.<br> One unified studio.</h2>
-<div class="chapter-spread">
-<figure class="night-plate">
-<img src="assets/evolution-night.webp" alt="Three paths lead from file folders, a calendar, and chat bubbles into one laptop workspace." width="1440" height="960" loading="lazy" decoding="async">
-</figure>
+</div></div>
+<img class="chapter-image" src="assets/evolution-night.webp" alt="Three paths lead from file folders, a calendar, and chat bubbles into one laptop workspace." width="1440" height="960" loading="lazy" decoding="async">
+</div>
+<div class="w chapter-body">
 <dl class="evolution-paths">
 <div><dt>Git repositories <span aria-hidden="true">→</span></dt><dd><h3>Learning portfolio</h3><p>Keep drafts, revisions, and backups together.</p></dd></div>
 <div><dt>Discord channels <span aria-hidden="true">→</span></dt><dd><h3>Family schedule</h3><p>See each learner’s assignments and progress on one board.</p></dd></div>
 <div><dt>Separate AI chats <span aria-hidden="true">→</span></dt><dd><h3>In-lesson tutor</h3><p>Get Gemini hints beside the assignment and draft.</p></dd></div>
 </dl>
-</div>
 <div class="comparison-tradeoff">
 <a href="#vibe">Meet the AI tutor<span aria-hidden="true">↓</span></a>
 </div>
 </div></section>
 
-<section id="vibe"><div class="section-art" aria-hidden="true"></div><div class="w">
+<section id="vibe" class="illustrated-chapter">
+<div class="chapter-opening">
+<div class="chapter-title"><div class="w">
 <p class="mono section-kicker"><img class="micro" src="assets/micro/m19-num-03.png" alt="" width="144" height="144">THE AI TUTOR</p>
 <h2>Socratic coaching,<br> right where class happens.</h2>
-<div class="cols academy-tutor">
-<figure class="academy-figure"><div class="academy-crop academy-astronomy"><img src="assets/academy-of-knowledge-stipple.webp" alt="Students studying planetary models and looking through a telescope in an illustrated observatory." width="1536" height="1024" loading="lazy" decoding="async"></div><figcaption class="mono">Make room for questions</figcaption></figure>
-<div class="col reading-surface">
-<p>With the assignment and draft in view, the Gemini tutor asks guiding questions and offers hints suited to the learner’s grade. Their work gives you something concrete to review.</p>
+</div></div>
+<img class="chapter-image" src="assets/tutor-owl-engraving.webp" alt="In a stippled academy illustration, the OpenTutor owl watches a learner sketch fractions in an open notebook." width="1440" height="811" loading="lazy" decoding="async">
 </div>
-</div>
+<div class="w chapter-body">
+<div class="col section-lede"><p>With the assignment and draft in view, the Gemini tutor asks guiding questions and offers hints suited to the learner’s grade. Their work gives you something concrete to review.</p></div>
 <details class="chapter-details" open>
 <summary>See three tutor examples</summary>
 <div class="chapter-details-body" role="group" aria-label="Illustrative classroom examples">
@@ -157,10 +177,16 @@
 <div class="col section-bridge"><a href="#repo">See how records are organized<img class="micro" src="assets/micro/m12-arrow-right.png" alt="" width="144" height="144"></a></div>
 </div></section>
 
-<section id="repo"><div class="section-art" aria-hidden="true"></div><div class="w">
+<section id="repo" class="illustrated-chapter">
+<div class="chapter-opening">
+<div class="chapter-title"><div class="w">
 <p class="mono section-kicker"><img class="micro" src="assets/micro/m20-num-04.png" alt="" width="144" height="144">THE RECORD</p>
 <h2>Clear places.<br> Zero searching.</h2>
-<div class="col section-lede"><p>Switch between learner portfolios or see the whole family’s schedule. Download a backup anytime or sync across devices with Cloudflare D1.</p></div>
+</div></div>
+<img class="chapter-image" src="assets/solar-stipple-atlas.webp" alt="" width="1672" height="941" loading="lazy" decoding="async">
+</div>
+<div class="w chapter-body">
+<div class="col section-lede"><p>Switch between learner portfolios or see the whole family’s schedule. Classroom changes save automatically across devices. You can download a backup anytime.</p></div>
 <details class="chapter-details" open>
 <summary>Explore the classroom workspace</summary>
 <div class="chapter-details-body" role="group" aria-label="How an organized classroom helps everyone">
@@ -196,13 +222,16 @@
 <div class="col section-bridge"><a href="#curriculum">Explore the K–12 teaching library<img class="micro" src="assets/micro/m12-arrow-right.png" alt="" width="144" height="144"></a></div>
 </div></section>
 
-<section id="curriculum"><div class="w">
+<section id="curriculum" class="illustrated-chapter">
+<div class="chapter-opening on-night">
+<div class="chapter-title"><div class="w">
 <p class="mono section-kicker"><img class="micro" src="assets/micro/m21-num-05.png" alt="" width="144" height="144">K–12 TEACHING LIBRARY</p>
 <h2>Kindergarten through Grade 12.</h2>
+</div></div>
+<img class="chapter-image" src="assets/curriculum-night.webp" alt="Counting blocks, a magnifying glass, geometry tools, and a telescope mark four stages of study across a night atlas." width="1440" height="960" loading="lazy" decoding="async">
+</div>
+<div class="w chapter-body">
 <div class="col section-lede"><p>Choose a grade to explore its math, science, language arts, and social studies materials.</p></div>
-<figure class="night-plate curriculum-plate">
-<img src="assets/curriculum-night.webp" alt="Counting blocks, a magnifying glass, geometry tools, and a telescope mark four stages of study across a night atlas." width="1440" height="960" loading="lazy" decoding="async">
-</figure>
 <div class="pathway-grid" role="group" aria-label="Grade-specific teaching library">
 <div class="pathway-card">
 <h3>Early foundations</h3><p>Phonics, counting, measurement</p>
@@ -274,22 +303,21 @@
 <div class="col section-bridge"><a href="#setup">See how setup works<img class="micro" src="assets/micro/m12-arrow-right.png" alt="" width="144" height="144"></a></div>
 </div></section>
 
-<section id="setup"><div class="w">
+<section id="setup" class="illustrated-chapter">
+<div class="chapter-opening on-night">
+<div class="chapter-title"><div class="w">
 <p class="mono section-kicker"><img class="micro" src="assets/micro/m22-num-06.png" alt="" width="144" height="144">GETTING STARTED</p>
 <h2>Set up your classroom.</h2>
-<div class="chapter-spread">
-<figure class="night-plate">
-<img src="assets/setup-night.webp" alt="An open laptop, learner badges, and a weekly planner on a midnight study desk." width="1440" height="960" loading="lazy" decoding="async">
-</figure>
-<div class="setup-guide">
+</div></div>
+<img class="chapter-image" src="assets/setup-night.webp" alt="An open laptop, learner badges, and a weekly planner on a midnight study desk." width="1440" height="960" loading="lazy" decoding="async">
+</div>
+<div class="w chapter-body">
 <ol class="setup-steps" role="list">
 <li><div><h3>Open the app</h3><p>Set up your classroom with an educator nickname.</p></div></li>
 <li><div><h3>Add a learner</h3><p>Choose a grade, an avatar, and a 4-digit PIN.</p></div></li>
 <li><div><h3>Plan the first lesson</h3><p>Pick an assignment from the library or write your own. Enable Gemini hints or cloud sync whenever you need them.</p></div></li>
 </ol>
-<div class="setup-actions"><a class="app-entry" href="https://open-tutor.pages.dev/app/#/primer?demo=1" data-open-primer-demo>Try live Primer demo <span aria-hidden="true">↗</span></a><button class="hero-preview" type="button" data-open-app aria-haspopup="dialog" aria-controls="app-access">Open app <span aria-hidden="true">↗</span></button><a href="faq.html">Read the Parent FAQ</a></div>
-</div>
-</div>
+<div class="setup-actions"><button class="app-entry" type="button" data-open-app aria-haspopup="dialog" aria-controls="app-access">Open app <span aria-hidden="true">↗</span></button><a href="faq.html">Read the Parent FAQ</a></div>
 <details class="chapter-details" id="schedule-example">
 <summary>See an example school-day schedule</summary>
 <ol class="example-schedule" role="list">
@@ -378,7 +406,7 @@
 </dialog>
 <noscript><p class="w">Enable JavaScript to use the email form and open the app.</p></noscript>
 <script src="app-access-config.js?v=20261009-cloudflare" defer></script>
-<script src="app-access.js?v=20261009" defer></script>
-<script src="manifesto.js?v=20261129-classroom-preview" defer></script>
+<script src="app-access.js?v=20261201" defer></script>
+<script src="manifesto.js?v=20261201-navigation" defer></script>
 </body>
 </html>

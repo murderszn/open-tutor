@@ -296,12 +296,11 @@ export default function ResourceHub() {
   return (
     <div className="page-stack library-page">
       <PageHeader
-        eyebrow="Open Reference Library"
         title="Reference Library"
         description="Interactive explorers, data tables, and offline guides to look things up anytime — nothing to turn in."
       />
 
-      <Card as="div">
+      <section className="catalog-controls" aria-label="Library filters and view options">
         <div className="filter-panel-top">
           <label className="search-field">
             Search resources
@@ -390,7 +389,7 @@ export default function ResourceHub() {
             </button>
           )}
         </div>
-      </Card>
+      </section>
 
       {!results.length ? (
         <EmptyState

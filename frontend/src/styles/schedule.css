@@ -4,16 +4,7 @@
   gap: 20px;
 }
 
-/* Unified Control Bar (replaces stacked double-bordered toolbars) */
-.sched-control-card {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 18px;
-  border: 1px solid var(--border-panel);
-  border-radius: var(--radius-card);
-  background: var(--surface-panel);
-}
-
+/* Schedule filters and actions */
 .sched-control-row {
   display: flex;
   flex-wrap: wrap;
@@ -25,7 +16,7 @@
 .sched-control-row + .sched-control-row {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--border-panel);
 }
 
 .sched-learner-pills {
@@ -747,9 +738,6 @@
 }
 
 @media (max-width: 767px) {
-  .sched-control-card {
-    padding: 12px;
-  }
   .sched-utility-actions {
     margin-left: 0;
   }

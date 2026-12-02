@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useClassroom } from '../state/Classroom.jsx';
-import { PageHeader, Card, Button, Select } from '../components/AppUI.jsx';
+import { TutorMascot, Card, Button, Select } from '../components/AppUI.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { MatriculationModal } from '../components/MatriculationModal.jsx';
 import { createApiKey, generateMcpConfigSnippet } from '../lib/mcpKeys.js';
@@ -209,7 +209,8 @@ export default function SchoolPortal() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.5rem', alignSelf: 'flex-start' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
+              <TutorMascot className="page-header-mascot" />
               <Button
                 type="button"
                 variant={editing ? 'primary' : 'secondary'}

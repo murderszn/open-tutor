@@ -14,16 +14,6 @@
     email.disabled = false;
   }
 
-  document.querySelectorAll('[data-open-primer-demo]').forEach(function (link) {
-    link.addEventListener('click', function (event) {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-        event.preventDefault();
-        window.location.assign(window.location.origin + '/app/#/primer?demo=1');
-      }
-    });
-  });
-
   document.querySelectorAll('[data-open-app]').forEach(function (button) {
     button.addEventListener('click', function () {
       status.textContent = '';

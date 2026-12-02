@@ -1,5 +1,9 @@
 (function () {
   'use strict';
+  var chapterMenu = document.querySelector('.header-menu');
+  chapterMenu.addEventListener('click', function (event) {
+    if (event.target.closest('a')) chapterMenu.open = false;
+  });
   var header = document.querySelector('.site-header');
   var hero = document.querySelector('.hero');
   var specimens = document.querySelector('.hero-specimens');
@@ -25,7 +29,7 @@
     window.addEventListener('resize', fitHero);
   }
 
-  document.querySelector('.hero-preview').addEventListener('click', function () {
+  document.querySelector('.hero-actions [data-open-app]').addEventListener('click', function () {
     document.querySelector('#repo details').open = true;
   });
 

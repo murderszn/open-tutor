@@ -230,7 +230,6 @@ export default function Catalog({ planning = false }) {
   return (
     <div className="page-stack assignments-page">
       <PageHeader
-        eyebrow={planning ? 'Teaching / Curriculum Workbench' : 'Coursework / Assignable Lessons'}
         title={isStudent ? 'Study ahead' : planning ? 'Build the next chapter.' : 'Assignments & Lessons'}
         description={
           isStudent
@@ -262,7 +261,7 @@ export default function Catalog({ planning = false }) {
         </div>
       )}
 
-      <Card as="div">
+      <section className="catalog-controls" aria-label="Assignment filters and view options">
         <div className="filter-panel-top">
           <label className="search-field">
             Search assignments
@@ -363,7 +362,7 @@ export default function Catalog({ planning = false }) {
             </button>
           )}
         </div>
-      </Card>
+      </section>
 
       {results.length ? (
         <>

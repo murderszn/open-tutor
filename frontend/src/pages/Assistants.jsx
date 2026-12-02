@@ -105,7 +105,6 @@ export default function Assistants() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Tools / Multi-Agent Studio"
         title="Orchestrate your AI Teaching Team."
         description="Chain specialist agents — Primer Coach, Curriculum Architect, Resource Curator, Lesson Planner, Rubric Grader, and Report Summarizer — with full educator visibility."
         actions={<LearnerSelect />}

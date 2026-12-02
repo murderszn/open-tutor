@@ -4,7 +4,7 @@ import { useClassroom } from '../state/Classroom.jsx';
 import { upcomingTasks } from '../lib/scheduleDates.js';
 import { bandForLevel, defaultLevelForGrade } from '../lib/primerEngine.js';
 import { stripTitleEmojis } from '../lib/displayTitle.js';
-import { EmptyState, LearnerSelect, PageHeader, Stat, Status, Button, Card, BrandArt, BrandMark } from '../components/AppUI.jsx';
+import { EmptyState, LearnerSelect, PageHeader, Stat, Status, Button, Card, BrandArt } from '../components/AppUI.jsx';
 
 export default function Dashboard() {
   const { data, student, loadDemoClassroom } = useClassroom();
@@ -31,7 +31,7 @@ export default function Dashboard() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow={getClassroomSettings(data).name || 'A little progress, every day'}
+        eyebrow={getClassroomSettings(data).name}
         title={data.educator ? `Welcome back, ${data.educator}.` : 'Your teaching day, together.'}
         description="Adaptive Primer reading, parent-visible K–12 coursework, and an orchestrated AI teaching team in one workspace."
         actions={<LearnerSelect />}
@@ -39,7 +39,6 @@ export default function Dashboard() {
 
       <section className="dashboard-hero">
         <div>
-          <span className="section-kicker"><BrandMark name="m08-bolt" />{student ? 'The Primer + Weekly Plan' : 'Start in 10 seconds'}</span>
           <h2>{student ? `${student.nickname} is reading at Grade ${readingProfile.level}.` : 'Build a classroom — or launch the live Primer demo.'}</h2>
           <p>
             {student
@@ -63,7 +62,6 @@ export default function Dashboard() {
         </div>
         <div className="dashboard-art">
           <BrandArt kind="campus" loading="eager" />
-          <span className="art-caption"><BrandMark name="m07-star" /> The Primer to Grade 12</span>
         </div>
       </section>
 

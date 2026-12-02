@@ -8,13 +8,13 @@ A ResizeObserver measures header height, welcome text, and microdiagrams to fit 
 
 ## Print and illustration system
 
-The quality-88 WebP academy panorama sits inside the centered hero width at 12% opacity (8% on phones). CSS crops do not modify the source image; black ink uses multiply blending on light fills and inverted ink uses screen blending in dark chapters. The 4.5 MB original PNG is retained; the visually compared WebP delivery copy is about 743 KB. Backgrounds stay sharp without blur, synthetic dot overlays, or parallax.
+The quality-88 WebP academy panorama covers the hero at 11% opacity (8% on phones). The visually compared WebP delivery copy is about 743 KB, and the original PNG is retained. Artwork stays sharp without blur or parallax.
 
-The tutor section uses a foreground subject crop. Parent Oversight uses a stippled atlas crop. The Record folder map links the canonical `curriculum/` tree and highlights the folders relevant to each example.
+The tutor chapter opens with an engraving of a learner and the OpenTutor owl. Parent Oversight uses a stippled atlas crop. The Record folder map links the canonical `curriculum/` tree and highlights the folders relevant to each example.
 
-Other chapters retain their distinct compositions: Manifesto and In the Open end with the transparent campus panorama, Difference has an enlarged antique-map fragment, and Record uses the abstract atlas's contours. Decorative backgrounds stay anchored to the centered 1,440px content area. On desktop introductory columns balance left-side art by moving right; mobile headings return to the left. Cobalt ink remains at 8% opacity to preserve body-text contrast, and comparison points sit directly on the blue chapter. The footer map uses 8% inverted ink.
+Illustrated chapters open with edge-to-edge art that covers at least one viewport. A gradient behind each title preserves contrast, and the body of the chapter uses the centered reading width. The Story places its title above the campus avenue, and the night illustrations use light lettering. Portrait crops keep the subject near the center of the available frame.
 
-The hero panorama stays still. The line graph traces a thought, the fraction bar fills three cells, and the branch endpoints pulse in sequence. Each motion plays twice and settles within four seconds. The diagrams stay still when reduced motion is enabled.
+The hero panorama stays still. The line graph traces a thought, the fraction bar fills three cells, and the branch endpoints pulse in sequence. The diagrams replay every five seconds and stay still when reduced motion is enabled.
 
 ## Classroom showcase
 
@@ -26,7 +26,7 @@ Phone layouts stack the conversation and its work illustration, stack the compar
 
 Body copy uses 17–18px type; navigation and actions use 16px, and small labels and notes have a 14px minimum. The layout uses open columns, spacing, short line lengths, and thin rules instead of cream or white containers. Reading copy inherits the chapter's ink: dark on lime and white, light on cobalt and near-black. The original large type and shorter first read remain. White text over cobalt retains at least 5.66:1 even beneath the brightest 8% white artwork; ink over lime retains at least 9.78:1 beneath 18% black artwork.
 
-Evolution places a single convergence diagram beside three short comparisons. The library matches four illustrated stages to four groups of grade links. Three featured resources stay visible, with the larger collection in a native disclosure. Getting Started uses a desk illustration beside an ordered list and Open app action. The image and text stack on smaller screens. The story, tutor, and record chapters use shorter introductions and transitions.
+Evolution follows the convergence illustration with three short comparisons. The library follows its four illustrated stages with four groups of grade links. Three featured resources stay visible, with the larger collection in a native disclosure. Getting Started follows the desk illustration with an ordered list and Open app action. Both the comparisons and setup steps stack on smaller screens.
 
 Checked the containerless layouts at 320px, 360px, 768px, and 1440px. No page overflow or reading text below the 14px floor was found. Native disclosures work by keyboard, all source-file links resolve to existing repository paths, and the automated WCAG scan reported no violations. The scan cannot fully assess artwork-backed contrast, so the palette and maximum artwork opacity were checked separately.
 
@@ -47,6 +47,16 @@ The example shares the showcase headings, fine rules, and lime accents used in s
 Checked the ten setup destinations on 2026-10-01. The existing links resolved, but some redirected; those now use their destination URLs. The install step previously linked to the curriculum repo and now correctly points to the [Vibe tutor repository](https://github.com/murderszn/vibe). GitHub account creation uses the [current account-management guide](https://docs.github.com/en/account-and-profile/how-tos/account-management/creating-an-account-on-github). Discord references use its [OAuth2](https://docs.discord.com/developers/topics/oauth2) and [permissions](https://docs.discord.com/developers/topics/permissions) docs. The older Codex URL redirected to the [official cloud documentation](https://learn.chatgpt.com/docs/cloud), which is now linked directly.
 
 ## Artwork provenance
+
+### Tutor engraving
+
+[Tutor illustration](assets/tutor-owl-engraving.webp)
+
+Generated with the built-in image tool using the [owl sprite](../frontend/public/assets/tutor-owl-idle.webp) for the character and the [academy panorama](assets/academy-of-knowledge-stipple.webp) for the setting and ink style.
+
+> Create one wide landscape editorial illustration for OpenTutor’s AI tutor introduction. Reference image 1 defines the owl character; keep its distinctive ear tufts, large rounded eye patches, scalloped breast, small beak, and lime V-shaped forehead mark clearly recognizable. Reference image 2 defines the visual style and the academy setting. Redraw the owl in crisp black ink stippling and fine engraving on nearly white paper, with a restrained #b2f522 accent on the forehead mark. Show an intimate tutoring scene inside the academy: the owl is perched on the edge of a wooden study table beside a young learner working through an unlabeled fraction sketch in an open notebook. The owl is a small attentive companion, clearly visible, and looks toward the learner and their work. Put the learner on the left and the owl just right of center in a single coherent scene with realistic contact shadows built from dots. Suggest a quiet library or observatory alcove with an understated arched window and a few shelves, keeping the figures and notebook legible at small sizes. Match the engraved linework and textured dot density of the existing academy engraving. Wide 16:9-feeling horizontal framing, with all focal elements inside the central 80% for cropping. Leave paper-white highlights. No typography, captions, letters, figures, brand names, external borders, 3D rendering, floating stickers, or smooth gradients.
+
+### Night illustrations
 
 The three night illustrations use pale stippled ink, lime accents, and a midnight background. They were generated with the built-in image generation tool and saved as quality-88 WebP files. The page loads them lazily and keeps essential labels, directions, and links in HTML.
 

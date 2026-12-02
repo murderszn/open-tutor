@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { TutorMascot } from './AppUI.jsx';
 import { useClassroom } from '../state/Classroom.jsx';
 import { catalog } from '../data/content.js';
 import {
@@ -37,11 +38,13 @@ const STARTER_PROMPTS = [
     id: 'explain',
     title: 'Explain this page',
     prompt: 'Can you explain what is on this page and what the core learning goal is?',
+    welcome: true,
   },
   {
     id: 'hint',
     title: 'Give me a hint',
     prompt: 'Can you give me a gentle hint for this assignment without giving away the direct answer?',
+    welcome: true,
   },
   {
     id: 'steps',
@@ -671,6 +674,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
   const modelLabel = GEMINI_MODELS.find(option => option.id === model)?.label || model;
   const isConnected = Boolean(schoolConfig?.configured || hasLocalKey);
   const lastAssistantId = [...messages].reverse().find(m => m.role === 'assistant')?.id;
+  const quickPrompts = STARTER_PROMPTS.filter(item => messages.length > 0 || !item.welcome);
 
   return (
     <>
@@ -684,13 +688,18 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
 
       <aside
         id="gemini-tutor-drawer"
-        aria-label="OpenTutor AI Sidebar"
+        aria-labelledby="tutor-drawer-title"
         aria-hidden={!isOpen}
         inert={!isOpen}
         className={`app-tutor-sidebar ${isOpen ? 'is-open' : 'is-closed'}`}
       >
         <div className="tutor-drawer-header">
-          <h3>AI Tutor</h3>
+          <h3 id="tutor-drawer-title">
+            <span className="app-brand-mark">
+              <img src={`${import.meta.env.BASE_URL}assets/micro/m16-ot-mark.png`} alt="" />
+            </span>
+            <span className="tutor-drawer-wordmark">OpenTutor <small>AI Tutor</small></span>
+          </h3>
 
           <div className="tutor-drawer-actions">
             <button
@@ -863,7 +872,16 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
           <div className="tutor-message-list">
             {messages.length === 0 ? (
               <div className="tutor-welcome">
-                <h4>What are you working on?</h4>
+                <TutorMascot className="tutor-welcome-mascot" />
+                <h4>Let’s work it out.</h4>
+                <p>Bring a question from your lesson or tell me where you got stuck. We can work through it one step at a time.</p>
+                <div className="tutor-welcome-actions">
+                  {STARTER_PROMPTS.filter(item => item.welcome).map(item => (
+                    <button key={item.id} type="button" onClick={() => sendTurn(item.prompt)}>
+                      {item.title}
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
               messages.map(msg => {
@@ -1038,7 +1056,7 @@ export function GeminiTutorSidebar({ isOpen: propIsOpen, onToggle, onClose }) {
 
                   {showPrompts && (
                     <div id="tutor-prompts" className="tutor-prompts-popover">
-                      {STARTER_PROMPTS.map(item => (
+                      {quickPrompts.map(item => (
                         <button
                           key={item.id}
                           type="button"

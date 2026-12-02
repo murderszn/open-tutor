@@ -4,7 +4,8 @@ import { Button } from './AppUI.jsx';
 
 export default function ScheduleConnectionNotice({ learner = false }) {
   const { data, remoteSyncStatus } = useClassroom();
-  if (!import.meta.env.PROD || data.settings?.school?.joinCode === 'DEMO-2026') return null;
+  if (data.settings?.school?.joinCode === 'DEMO-2026') return null;
+  if (remoteSyncStatus === 'conflict') return <p className="notice" role="alert">Another device changed this classroom. Your edits are preserved here. Open recovery tools to export your copy and review the cloud version.</p>;
   if (isSyncCapable(data) && remoteSyncStatus !== 'error' && remoteSyncStatus !== 'offline') return null;
   if (remoteSyncStatus === 'offline') {
     return <p className="notice" role="status">You’re offline. Showing the schedule saved on this device.</p>;

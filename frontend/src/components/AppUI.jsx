@@ -1,6 +1,5 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useClassroom } from '../state/Classroom.jsx';
-import { Avatar } from './Avatar.jsx';
 
 const buttonStyles = { primary: 'btn-brand', secondary: 'btn-outline', dark: 'btn-dark', ghost: 'text-button', danger: 'text-button danger-text' };
 
@@ -32,19 +31,32 @@ export function BrandMark({ name = 'm07-star', className = '' }) {
   return <img className={`micro brand-mark ${className}`} src={`${import.meta.env.BASE_URL}assets/micro/${name}.png`} alt="" aria-hidden="true" width="20" height="20" />;
 }
 
+export function TutorMascot({ className }) {
+  return <img className={className} src={`${import.meta.env.BASE_URL}assets/tutor-owl-idle.webp`} alt="" width="512" height="512" />;
+}
+
 export function PageHeader({ eyebrow, title, description, actions }) {
-  const { pathname } = useLocation();
-  const art = pathname.includes('login') || pathname === '/onboarding' ? 'campus' : 'atlas';
-  return <header className={`page-header page-header-${art}`}><BrandArt kind={art} className="page-header-art" /><div className="page-header-copy"><p className="section-kicker"><BrandMark name="m02-crosshair" />{eyebrow || 'Your classroom'}</p><h1>{title}</h1>{description && <p className="page-description">{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</header>;
+  return (
+    <header className="page-header">
+      <div className="page-header-copy">
+        <div className="page-header-title">
+          {eyebrow && <p className="section-kicker">{eyebrow}</p>}
+          <h1>{title}</h1>
+        </div>
+        {description && <p className="page-description">{description}</p>}
+        {actions && <div className="page-actions">{actions}</div>}
+      </div>
+      <TutorMascot className="page-header-mascot" />
+    </header>
+  );
 }
 export function EmptyState({ title, description, to, action }) {
   return <div className="empty-state"><span className="empty-state-mark"><BrandMark name="m01-plus" /></span><h2>{title}</h2><p>{description}</p>{to && <Button to={to}>{action}</Button>}</div>;
 }
 export function LearnerSelect() {
-  const { data, student, dispatchWithPendingGuard } = useClassroom();
-  if (!data.students.length) return null;
-  if (data.session?.role === 'student') return <span className="learner-chip"><Avatar value={student?.avatar} />{student?.nickname}</span>;
-  return <label className="learner-select"><span>Learner</span><Avatar value={student?.avatar} /><Select aria-label="Active learner" value={data.activeStudentId} onChange={e => dispatchWithPendingGuard({ type: 'select', id: e.target.value }, 'Some work could not be saved. Switch learners and discard its preserved text?')}>{data.students.map(s => <option key={s.id} value={s.id}>{s.nickname} · Grade {s.grade}</option>)}</Select></label>;
+  const { data, dispatchWithPendingGuard } = useClassroom();
+  if (!data.students.length || data.session?.role === 'student') return null;
+  return <label className="learner-select"><span>Learner</span><Select aria-label="Active learner" value={data.activeStudentId} onChange={e => dispatchWithPendingGuard({ type: 'select', id: e.target.value }, 'Some work could not be saved. Switch learners and discard its preserved text?')}>{data.students.map(s => <option key={s.id} value={s.id}>{s.nickname} · Grade {s.grade}</option>)}</Select></label>;
 }
 export function Status({ value }) { return <span className={`status-pill status-${value.toLowerCase().replaceAll(' ', '-')}`}><i aria-hidden="true" />{value}</span>; }
 export function Stat({ label, value, detail }) { return <Card as="div" className="stat-card"><span>{label}</span><strong>{value}</strong>{detail && <small>{detail}</small>}</Card>; }

@@ -1,3 +1,4 @@
+import { validateClassroom } from '../../../../../frontend/src/state/model.js';
 import { authenticateRequest } from '../../lib/auth.js';
 
 function parseDocument(rawJson, fallbackName) {
@@ -162,6 +163,58 @@ function mergeRecentReviews(serverDoc, clientDoc) {
   return changed ? { ...serverDoc, tasks, submissions } : null;
 }
 
+function mergeLearnerEdit(server, client, id) {
+  const assigned = new Map(server.tasks.map(task => [task.id, task.studentId]));
+  const tasks = client.tasks.filter(task => task.studentId === id && (!assigned.has(task.id) || assigned.get(task.id) === id));
+  const ids = new Set(tasks.map(task => task.id));
+  const ownTasks = records => Object.fromEntries(Object.entries(records || {}).filter(([key]) => ids.has(key)));
+  const merged = mergeStudentClassroom(server, {
+    tasks, drafts: ownTasks(client.drafts), submissions: ownTasks(client.submissions),
+    notes: Object.hasOwn(client.notes, id) ? { [id]: client.notes[id] } : {},
+  });
+  for (const field of ['preferences', 'readingProfiles']) {
+    if (Object.hasOwn(client[field] || {}, id)) merged[field] = { ...server[field], [id]: client[field][id] };
+  }
+  merged.attachments = { ...server.attachments, ...ownTasks(client.attachments) };
+  merged.bookmarks = client.bookmarks;
+  const profile = client.students.find(student => student.id === id);
+  merged.students = server.students.map(student => student.id === id && profile?.avatar ? { ...student, avatar: profile.avatar } : student);
+  return merged;
+}
+
+async function savePendingEdit({ env, current, account, clientClassroom, body, headers }) {
+  const conflict = () => Response.json({ error: 'Another device saved changes. Your edits are still on this device.' }, { status: 409, headers });
+  if (!current) return conflict();
+  const server = parseDocument(current.document_json, account?.display_name);
+  const receipt = classroom => Response.json({ status: 'pushed', mutationId: body.mutationId, classroom }, { headers });
+  if (server.lastMutationId === body.mutationId) return receipt({ ...server, updatedAt: current.updated_at });
+  if (current.updated_at !== body.baseUpdatedAt || (server.scheduleRevision && server.scheduleRevision !== clientClassroom.scheduleRevision)) return conflict();
+  let document;
+  try {
+    const client = validateClassroom(clientClassroom);
+    if (account) {
+      document = client;
+    } else {
+      const id = client.session?.studentId;
+      if (!id || client.session?.role !== 'student' || !server.students.some(student => student.id === id)) {
+        return Response.json({ error: 'Choose your learner profile before editing.' }, { status: 403, headers });
+      }
+      document = mergeLearnerEdit(server, client, id);
+    }
+    const joinCode = current.join_code || server.settings?.school?.joinCode || 'OT-' + crypto.randomUUID().replaceAll('-', '').toUpperCase();
+    const updatedAt = new Date(Math.max(Date.now(), Date.parse(current.updated_at) + 1)).toISOString();
+    document = validateClassroom({ ...document, session: null, lastMutationId: body.mutationId, updatedAt,
+      settings: { ...document.settings, school: { ...document.settings?.school, joinCode } } });
+  } catch (error) {
+    return Response.json({ error: error.message || 'Invalid classroom edit.' }, { status: 400, headers });
+  }
+  const result = await env.DB.prepare(
+    'UPDATE classrooms SET document_json = ?, version = ?, join_code = ?, updated_at = ? WHERE id = ? AND version = ?'
+  ).bind(JSON.stringify(document), current.version + 1, document.settings.school.joinCode, document.updatedAt, current.id, current.version).run();
+  if (result.meta?.changes === 0) return conflict();
+  return receipt(document);
+}
+
 export async function onRequestPost({ request, env }, attempt = 0) {
   const headers = {
     'Content-Type': 'application/json',
@@ -176,6 +229,13 @@ export async function onRequestPost({ request, env }, attempt = 0) {
     return Response.json({ error: 'Classroom data is required for sync.' }, { status: 400, headers });
   }
 
+  const autosave = Object.hasOwn(body, 'mutationId');
+  if (autosave && (typeof body.mutationId !== 'string' || !body.mutationId || body.mutationId.length > 100 || !body.baseUpdatedAt)) {
+    return Response.json({ error: 'Open your classroom before saving edits.' }, { status: 400, headers });
+  }
+  if (autosave && !account && (request.headers.has('Authorization') || !request.headers.get('X-Classroom-Code'))) {
+    return Response.json({ error: 'Sign in or join your school again.' }, { status: 401, headers });
+  }
   const joinCodeHeader = (
     request.headers.get('X-Classroom-Code') ||
     body?.joinCode ||
@@ -206,6 +266,7 @@ export async function onRequestPost({ request, env }, attempt = 0) {
       }
     }
 
+    if (autosave) return await savePendingEdit({ env, current, account, clientClassroom, body, headers });
     const clientTime = clientUpdatedAt ? new Date(clientUpdatedAt).getTime() : 0;
     const serverTime = current?.updated_at ? new Date(current.updated_at).getTime() : 0;
 

@@ -15,7 +15,7 @@ const TOOLS = [
   { id: 'convert', title: 'Unit converter', subtitle: 'Convert measurements', mark: 'm14-arrow-return', tip: 'Move between metric and US units, or compare time and temperature.', component: UnitConverter },
   { id: 'flashcards', title: 'Flashcards & trivia', subtitle: 'Play or build a deck', mark: 'm07-star', tip: 'Pick a topic, mix them up, or make your own cards. Play recall or multiple-choice trivia.', component: RecallGame },
   { id: 'practice', title: 'Math practice', subtitle: 'Try a skill at your pace', mark: 'm08-bolt', tip: 'Choose a skill and try a few questions. There’s no time limit, and you can use a hint if you get stuck.', component: MathPractice },
-  { id: 'notes', title: 'Scratchpad', subtitle: 'Save ideas and questions', mark: 'm31-dashes', tip: 'Make a plan, show your thinking, or save a question for later. Notes save on this device.' },
+  { id: 'notes', title: 'Scratchpad', subtitle: 'Save ideas and questions', mark: 'm31-dashes', tip: 'Make a plan, show your thinking, or save a question for later. Notes save as you type.' },
 ];
 export default function StudyTools() {
   const { data, student, dispatch, markUnsaved } = useClassroom();
@@ -62,7 +62,7 @@ export default function StudyTools() {
     setSaveState(saved ? 'saved' : 'failed');
     markUnsaved(`note:${id}`, !saved, { kind: 'note', noteId: id, ownerId: id, text });
     if (saved) setConflict(false);
-    setMessage(saved ? 'Notes saved on this device.' : 'Notes could not be saved. Your text is still here; retry before leaving.');
+    setMessage(saved ? '' : 'Notes could not be saved. Your text is still here; retry before leaving.');
   }
   function useLatestNote() {
     setNote(persistedNote);
@@ -82,15 +82,14 @@ export default function StudyTools() {
     const saved = dispatch({ type: 'note', id, text });
     setSaveState(saved ? 'saved' : 'failed');
     markUnsaved(`note:${id}`, !saved, { kind: 'note', noteId: id, ownerId: id, text });
-    setMessage(saved ? 'Saved on this device.' : 'Could not save. Your notes are still here.');
+    setMessage(saved ? '' : 'Could not save. Your notes are still here.');
   }
   return <div className="page-stack study-tools-page">
-    <PageHeader eyebrow="Learning workshop" title="Study tools" description="Set a timer, work through a problem, practice what you know, or save an idea for later." actions={<LearnerSelect />} />
+    <PageHeader title="Study tools" description="Set a timer, work through a problem, practice what you know, or save an idea for later." actions={<LearnerSelect />} />
     <div className="toolkit-layout">
       <nav className="toolkit-rail" aria-labelledby="toolkit-title">
         <div className="toolkit-rail-heading">
           <h2 id="toolkit-title">Your toolkit</h2>
-          <span className="tool-counter">{TOOLS.length} tools</span>
         </div>
         <div className="toolkit-choices">
           {TOOLS.map(tool => (
@@ -115,7 +114,6 @@ export default function StudyTools() {
             <li><span aria-hidden="true">3</span>Finish with a quick recap in the scratchpad.</li>
           </ul>
         </div>
-        <p className="toolkit-rail-note">The timer keeps running while you use other tools.</p>
       </nav>
       <section className="toolkit-workspace" aria-labelledby="workbench-title">
         <header className="workbench-heading">
@@ -148,7 +146,7 @@ export default function StudyTools() {
               </div>
             )}
             <div className="button-row">
-              <Button type="button" onClick={() => saveNotes()}>Save notes</Button>
+              {saveState === 'failed' && <Button type="button" onClick={() => saveNotes()}>Save notes</Button>}
               <span role="status" className="muted">{message}</span>
             </div>
           </Card>

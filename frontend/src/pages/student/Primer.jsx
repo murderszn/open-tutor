@@ -555,9 +555,8 @@ export default function Primer() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="The Primer / Adaptive Voice Reading"
-        title={student ? `Read & level up, ${student.nickname}.` : 'The Primer — Adaptive AI Reading Studio'}
-        description="Interactive leveled stories with sentence-by-sentence voice read-aloud, tappable phonics cards, speech fluency checks, and parent-visible reading growth."
+        title="The Primer"
+        description="Read at your level, listen sentence by sentence, and practice the words that trip you up."
         actions={<LearnerSelect />}
       />
 
@@ -623,7 +622,7 @@ export default function Primer() {
             </div>
 
             {/* Grade-band & category filters + passage dropdown + live search */}
-            <div className="p-4 border border-[#d6dce5] bg-[#f8fafc] rounded space-y-3">
+            <section className="space-y-3" aria-label="Find a reading passage">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label="Reading grade band">
                   {GRADE_BANDS.map(b => (
@@ -696,7 +695,7 @@ export default function Primer() {
                   ))}
                 </div>
               )}
-            </div>
+            </section>
 
             {loadingPassage && (
               <div className="notice" role="status">

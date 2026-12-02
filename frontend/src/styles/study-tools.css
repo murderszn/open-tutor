@@ -1,35 +1,24 @@
-/* The toolkit and each active tool share the same paper frame and inset. */
+/* Study tools share the page canvas. */
 .study-tools-page {
   container: study-tools / inline-size;
-  --toolkit-inset: clamp(16px, 2.2vw, 32px);
   --toolkit-tile-gap: 8px;
   --toolkit-rail-width: clamp(228px, 15vw, 296px);
 }
-.study-tools-page .page-header { min-height: 0; }
 .toolkit-layout {
   display: grid; grid-template-columns: var(--toolkit-rail-width) minmax(0, 1fr);
-  gap: clamp(14px, 1.8vw, 26px); align-items: stretch;
+  gap: clamp(20px, 2.4vw, 34px); align-items: start;
 }
 .toolkit-rail, .toolkit-workspace {
-  min-width: 0; border: 1px solid var(--border-panel);
-  border-radius: var(--radius-control); background: var(--surface-panel);
+  min-width: 0;
 }
 .toolkit-rail {
-  display: flex; flex-direction: column; padding: 12px;
-  align-self: stretch; min-height: 0;
-}
-.toolkit-rail-heading {
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: 8px; padding: 4px 4px 12px;
+  display: flex; flex-direction: column; gap: 14px;
 }
 .toolkit-rail-heading h2 { font-size: 15px; font-weight: 700; }
 .tool-counter { font: 11px/1.5 var(--font-mono); color: var(--text-muted); }
 .toolkit-choices {
   display: grid; grid-auto-rows: 1fr; gap: var(--toolkit-tile-gap);
-  min-height: 0; overflow-y: auto; padding-right: 2px;
 }
-.toolkit-choices::-webkit-scrollbar { width: 6px; }
-.toolkit-choices::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 .tool-choice {
   display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center;
   gap: 10px; min-height: 58px; padding: 8px; text-align: left; cursor: pointer;
@@ -47,9 +36,8 @@
 .tool-choice-text { display: grid; gap: 2px; min-width: 0; }
 .tool-choice strong { font-size: 13px; line-height: 1.35; font-weight: 700; }
 .tool-choice small { font-size: 11px; line-height: 1.35; color: var(--text-muted); }
-.toolkit-rail-note { margin: 12px 4px 2px; font-size: 11px; color: var(--text-muted); }
 .toolkit-rail-tips {
-  margin-top: auto; padding: 14px; border: 1px solid var(--border-panel);
+  padding: 14px; border: 1px solid var(--border-panel);
   border-radius: var(--radius-control); background: var(--surface-muted);
   display: grid; gap: 10px;
 }
@@ -68,19 +56,17 @@
   font: 600 10px var(--font-mono); color: var(--color-cobalt);
 }
 
-/* Workspace: tools size to their content so the frame never outlines empty space. */
+/* Active tool */
 .toolkit-workspace {
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; gap: 16px;
 }
 .workbench-heading {
   display: flex; align-items: center; gap: 14px;
-  padding: var(--toolkit-inset); border-bottom: 1px solid var(--border-panel);
-  background: linear-gradient(180deg, var(--surface-muted) 0%, var(--surface-panel) 100%);
-  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  padding-bottom: 14px; border-bottom: 1px solid var(--border-panel);
 }
 .workbench-heading h2 { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.12; font-weight: 750; }
 .workbench-heading p { max-width: 76ch; margin-top: 5px; font-size: 13px; line-height: 1.55; color: var(--text-muted); }
-.tool-panel { min-width: 0; padding: var(--toolkit-inset); flex: 1; display: flex; flex-direction: column; }
+.tool-panel { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .tool-panel[hidden] { display: none; }
 .tool-panel > .tool-body { flex: 1; border: 0; border-radius: 0; padding: 0; background: transparent; }
 .tool-body { display: flex; flex-direction: column; gap: 18px; }
@@ -282,9 +268,7 @@
 /* Tablet: the rail becomes a horizontal chooser. */
 @container study-tools (max-width: 60rem) {
   .toolkit-layout { grid-template-columns: minmax(0, 1fr); }
-  .toolkit-rail { position: static; max-height: none; }
-  .toolkit-choices { grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); overflow: visible; }
-  .toolkit-workspace { min-height: 0; }
+  .toolkit-choices { grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); }
 }
 @container study-tools (max-width: 45rem) {
   .toolkit-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#2146e0" />
+  <meta name="theme-color" content="#b2f522" />
   <title>OpenTutor Focus Timer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +18,7 @@
        Tokens. Aligned with OpenTutor architectural paper & cobalt tokens.
        ===================================================================== */
     :root {
-      color-scheme: light;
+      color-scheme: only light;
       --bg: #f8fafc;
       --ink: #090d18;
       --muted: #596273;
@@ -45,31 +45,6 @@
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --bg: #090d18; --ink: #eaf0fb; --muted: #a7b4cc;
-        --card: #111b34; --card-2: #16223f; --line: #24324f;
-        --dot: transparent; --wash: 0;
-        --c-focus: #60a5fa;
-        --c-short: #2dd4bf;
-        --c-long: #f59e0b;
-        --face3-a: #1b2749; --face3-b: #111b34; --face3-ink: #eaf0fb; --face3-dot: transparent;
-        --top-a: #2a3860; --top-b: #1a2546;
-      }
-    }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #090d18; --ink: #eaf0fb; --muted: #a7b4cc;
-      --card: #111b34; --card-2: #16223f; --line: #24324f;
-      --dot: transparent; --wash: 0;
-      --c-focus: #60a5fa;
-      --c-short: #2dd4bf;
-      --c-long: #f59e0b;
-      --face3-a: #1b2749; --face3-b: #111b34; --face3-ink: #eaf0fb; --face3-dot: transparent;
-      --top-a: #2a3860; --top-b: #1a2546;
-    }
-
     body[data-mode="work"]  { --mode: var(--c-focus); }
     body[data-mode="short"] { --mode: var(--c-short); }
     body[data-mode="long"]  { --mode: var(--c-long); }
@@ -327,8 +302,9 @@
     html[data-embedded] body, html[data-embedded] .app { min-height: 0; }
     html[data-embedded] .app { padding: clamp(10px, 2.25vw, 22px); gap: 12px; }
     html[data-embedded] .app:fullscreen { min-height: 100%; }
-    html[data-layout="toolkit"][data-theme="light"] { --bg: #ffffff; }
-    html[data-layout="toolkit"][data-theme="light"] .app:not(:fullscreen) { padding: 0; }
+    html[data-layout="toolkit"] { --bg: #ffffff; }
+    html[data-layout="toolkit"] :is(body, .app:not(:fullscreen)) { background: transparent; }
+    html[data-layout="toolkit"] .app:not(:fullscreen) { padding: 0; }
     html[data-embedded] .bar { justify-content: flex-start; min-height: 0; }
     html[data-embedded] :is(.brand, .site-link, .intro) { display: none; }
     html[data-embedded] .layout { grid-template-areas: "studio" "side"; gap: 16px; }
@@ -388,9 +364,6 @@
             <g class="on-icon"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g>
             <g class="off-icon"><path d="M17 9l5 6M22 9l-5 6"/></g>
           </svg>
-        </button>
-        <button class="icon-btn" id="themeBtn" aria-label="Switch between day and night theme" title="Day or night">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
         </button>
         <button class="icon-btn" id="fullscreenBtn" aria-label="Toggle full screen" title="Full screen (F)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -518,7 +491,7 @@
         reset: $("#resetBtn"), next: $("#nextBtn"), live: $("#live"),
         modes: $$("#modes button"), faces: $$(".face[data-face]"),
         dots: $$("#dots i"), roundText: $("#roundText"),
-        sound: $("#soundBtn"), theme: $("#themeBtn"), fs: $("#fullscreenBtn"),
+        sound: $("#soundBtn"), fs: $("#fullscreenBtn"),
         todayCount: $("#todayCount"), todayLine1: $("#todayLine1"), todayLine2: $("#todayLine2"),
         statSessions: $("#statSessions"), statMinutes: $("#statMinutes")
       };
@@ -538,7 +511,6 @@
         running: false,
         endAt: 0,
         sound: true,
-        theme: null,                            // Standalone follows system, embedded follows OpenTutor
         date: todayKey(),
         sessions: 0,
         minutes: 0,
@@ -559,7 +531,6 @@
             }
           }
           if (typeof saved.sound === "boolean") state.sound = saved.sound;
-          if (saved.theme === "light" || saved.theme === "dark") state.theme = saved.theme;
           if (saved.date === todayKey()) {
             state.sessions = Number(saved.sessions) || 0;
             state.minutes = Number(saved.minutes) || 0;
@@ -571,7 +542,7 @@
       function save() {
         try {
           localStorage.setItem(STORE_KEY, JSON.stringify({
-            durations: state.durations, focusCustomized: state.focusCustomized, sound: state.sound, theme: state.theme,
+            durations: state.durations, focusCustomized: state.focusCustomized, sound: state.sound,
             date: state.date, sessions: state.sessions, minutes: state.minutes, round: state.round
           }));
         } catch (err) { /* ignore write failures */ }
@@ -838,24 +809,9 @@
         render();
       }));
 
-      // Sound, theme, full screen
+      // Sound and full screen
       const paintSound = () => els.sound.setAttribute("aria-pressed", String(state.sound));
       els.sound.addEventListener("click", () => { state.sound = !state.sound; paintSound(); save(); if (state.sound) chime("tick"); });
-
-      const defaultTheme = () => embedded || !window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark";
-      function applyTheme() {
-        const theme = state.theme || defaultTheme();
-        if (state.theme || embedded) document.documentElement.dataset.theme = theme;
-        else delete document.documentElement.dataset.theme;
-        $('meta[name="theme-color"]').content = theme === "dark" ? "#090d18" : "#b2f522";
-        els.theme.setAttribute("aria-pressed", String(theme === "dark"));
-      }
-      els.theme.addEventListener("click", () => {
-        const current = state.theme || defaultTheme();
-        state.theme = current === "dark" ? "light" : "dark";
-        applyTheme();
-        save();
-      });
 
       async function toggleFullscreen() {
         try {
@@ -892,7 +848,6 @@
 
       // ---------- Boot ----------
       load();
-      applyTheme();
       paintSound();
       setAngle(0, false);
       render();

@@ -19,10 +19,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
 }
 
-/* Upgraded Filter & Sort Workbench */
+/* Search, filters, and view options */
+.catalog-controls {
+  display: grid;
+  gap: 14px;
+}
+
 .filter-panel-top {
   display: flex;
   flex-wrap: wrap;
@@ -92,7 +96,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
-  margin-top: 14px;
 }
 
 .filter-select-row.is-3col {
@@ -109,9 +112,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid #eef2f6;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-panel);
 }
 
 .filter-reset-btn {
@@ -131,20 +133,11 @@
   background: #f8fafc;
 }
 
-/* List View containers (Assignments & Library) */
+/* List views share the page background and use separators between rows. */
 .assignments-list,
 .library-list {
   display: flex;
   flex-direction: column;
-  border: 1px solid #d6dce5;
-  border-radius: var(--radius-control, 4px);
-  background: #ffffff;
-  overflow: hidden;
-}
-
-.library-list {
-  background: #fafaf8;
-  border-color: #dfddd6;
 }
 
 .assignment-list-row,
@@ -153,8 +146,8 @@
   grid-template-columns: 28px minmax(0, 1.8fr) minmax(150px, 0.85fr) auto;
   align-items: center;
   gap: 12px 18px;
-  padding: 14px 20px;
-  border-bottom: 1px solid #eef2f6;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-panel);
   color: inherit;
   text-decoration: none;
   min-width: 0;
@@ -163,7 +156,6 @@
 
 .library-list-row {
   grid-template-columns: 28px minmax(0, 1.8fr) minmax(140px, 0.75fr) auto auto;
-  border-bottom-color: #e9e7df;
 }
 
 .assignment-list-row:last-child,
@@ -276,10 +268,6 @@
   --assignments-accent: #2146e0;
   --assignments-tint: #eef2ff;
   --assignments-ink: #1734b3;
-}
-
-.assignments-page .page-header {
-  border-left: 1px solid var(--border-panel, #d6dce5);
 }
 
 .assignments-page .subject-chip.active,
@@ -442,12 +430,6 @@
   --library-accent: #0f766e;
   --library-tint: #f0fdfa;
   --library-border-soft: #99f6e4;
-  --library-paper: #fcfcfa;
-}
-
-.library-page .page-header {
-  border-left: 1px solid var(--border-panel, #d6dce5);
-  background: var(--library-paper);
 }
 
 .library-page .catalog-filters {
@@ -469,11 +451,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 0 0 28px;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid #e2e8f0;
-  border-radius: 0;
+  padding-bottom: var(--space-section);
+  border-bottom: 1px solid var(--border-panel);
 }
 
 .library-shelf-header {
@@ -1381,7 +1360,6 @@
   .assignment-list-row,
   .library-list-row {
     grid-template-columns: 24px minmax(0, 1fr);
-    padding: 14px 16px;
   }
 
   .list-row-cta {
@@ -1394,10 +1372,6 @@
   .library-shelf-card,
   .library-page .library-explorer-card,
   .library-explorer-card {
-    padding: 16px;
-  }
-
-  .library-interactive-shelf {
     padding: 16px;
   }
 

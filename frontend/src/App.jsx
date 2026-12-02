@@ -1,3 +1,6 @@
+import { createClassroomBackup } from './lib/classroomBackup.js';
+import { downloadFile } from './components/AppUI.jsx';
+import { getCloudScope, isAuthenticated } from './lib/api.js';
 import { Component, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ClassroomProvider, useClassroom } from "./state/Classroom.jsx";
@@ -93,7 +96,7 @@ function WorkspaceMenu({ studentView, data, syncStatus, onCloud, onLeave }) {
       document.removeEventListener('keydown', escape);
     };
   }, [open]);
-  const syncLabel = { synced: 'Up to date', syncing: 'Syncing…', offline: 'Offline · saved on device', error: 'Sync needs attention', local: 'Saved on this device', idle: 'Check connection and settings' }[syncStatus] || 'Check connection and settings';
+  const syncLabel = { synced: 'Up to date', syncing: 'Syncing…', offline: 'Offline · saved on device', conflict: 'Cloud changes need review', error: 'Save pending', local: 'Saved on this device', idle: 'Check connection and settings' }[syncStatus] || 'Check connection and settings';
   return <div className="nav-workspace-menu" ref={root} onBlur={event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }}>
@@ -141,7 +144,16 @@ function PendingWorkRecovery({ edits, tasks, updateText, retry, discard }) {
 }
 
 function Shell({ children }) {
-  const { data, error, dispatchWithPendingGuard, pendingEdits, updatePendingText, retryPendingEdit, discardPendingEdit, remoteSyncStatus } = useClassroom();
+  const { data, error, dispatchWithPendingGuard, pendingEdits, updatePendingText, retryPendingEdit, discardPendingEdit, remoteSyncStatus, useCloudVersion } = useClassroom();
+  const [recoveryError, setRecoveryError] = useState('');
+  async function resolveCloudConflict() {
+    try {
+      const backup = await createClassroomBackup(data);
+      downloadFile('opentutor-pending-edits.json', JSON.stringify(backup), 'application/json');
+      await useCloudVersion(data);
+      setRecoveryError('');
+    } catch (err) { setRecoveryError(err.message); }
+  }
   const studentView = data.session?.role === "student";
   const activeLearner = data.students?.find(student => student.id === data.activeStudentId) || data.students?.[0];
   const preferences = getPreferences(data, preferenceOwner(data));
@@ -331,12 +343,18 @@ function Shell({ children }) {
         </div>
 
         <nav className="app-account-links" aria-label="Workspace access">
+          {data.cloudSave && <small aria-live="polite">{{ synced: 'Saved to cloud', syncing: 'Saving…', offline: 'Offline · save pending', conflict: 'Save conflict', error: 'Save pending', idle: 'Checking cloud…' }[remoteSyncStatus]}</small>}
           <WorkspaceMenu studentView={studentView} data={data} syncStatus={remoteSyncStatus}
             onCloud={() => setShowCloudModal(true)}
             onLeave={() => dispatchWithPendingGuard({ type: 'session', session: null }, 'Some work could not be saved. Leave this view and discard its preserved text?')} />
         </nav>
       </header>
 
+      {remoteSyncStatus === 'conflict' && <div className="notice" role="alert">
+        Another device saved changes. Your edits are still here.{' '}
+        <button type="button" onClick={resolveCloudConflict}>Download my edits and open the cloud version</button>
+        {recoveryError && <p>{recoveryError}</p>}
+      </div>}
       {modalNavigationOpen && <button type="button" className="sidebar-backdrop" tabIndex={-1} aria-hidden="true" onClick={() => closeMenu()} />}
       <div ref={sidebar} id="app-sidebar" className="app-sidebar" aria-label="App navigation"
         role={modalNavigationOpen ? "dialog" : "complementary"} aria-modal={modalNavigationOpen ? true : undefined}
@@ -492,6 +510,14 @@ class RouteErrorBoundary extends Component {
 function AppRoutes() {
   const { data } = useClassroom();
   const location = useLocation();
+  const demo = data.settings?.school?.joinCode === 'DEMO-2026';
+  const access = ['/auth/login', '/auth/register', '/student-login', '/recovery'].includes(location.pathname);
+  if (!access && !demo) {
+    const scope = getCloudScope();
+    if (!scope) return <Navigate to={location.pathname.startsWith('/student/') ? '/student-login' : '/auth/login'} replace />;
+    if (scope.startsWith('school/') && data.session?.role !== 'student') return <Navigate to="/student-login" replace />;
+    if (data.cloudSave?.scope && scope !== data.cloudSave.scope) return <Navigate to={isAuthenticated() ? '/auth/login' : '/student-login'} replace />;
+  }
   const educator = page => data.session?.role === 'student' ? <Navigate to="/student/today" replace /> : page;
   return <Shell><RouteErrorBoundary key={location.pathname}><Suspense fallback={<p className="loading-state" role="status">Opening your workspace…</p>}><Routes>
     <Route path="/" element={data.session?.role === 'student' ? <Navigate to="/student/today" replace/> : <Dashboard/>}/>

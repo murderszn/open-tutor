@@ -60,7 +60,7 @@ export function setCurrentUser(user) {
 
 export function isConfigured() {
   const baseUrl = getApiBaseUrl();
-  return Boolean(baseUrl || import.meta.env.PROD);
+  return Boolean(baseUrl || import.meta.env.PROD || import.meta.env.DEV);
 }
 
 export function isAuthenticated() {
@@ -90,7 +90,7 @@ async function request(endpoint, options = {}) {
       headers,
     });
 
-    if (res.status === 401) {
+    if (res.status === 401 && token && getAuthToken() === token) {
       // Token invalid or expired
       setAuthToken(null);
       setCurrentUser(null);
@@ -181,8 +181,14 @@ export function setActiveJoinCode(code) {
   }
 }
 
+export function getCloudScope() {
+  if (isAuthenticated() && getCurrentUser()?.id) return 'account/' + getCurrentUser().id;
+  const code = getActiveJoinCode();
+  return code ? 'school/' + code : '';
+}
+
 export function isSyncCapable(classroom) {
-  return Boolean(isAuthenticated() || getActiveJoinCode() || classroom?.settings?.school?.joinCode);
+  return Boolean(getCloudScope()) && classroom?.settings?.school?.joinCode !== 'DEMO-2026';
 }
 
 /* ================== Classroom Endpoints ================== */
@@ -219,31 +225,32 @@ export async function fetchClassroomMaterial(path, classroomCode, signal) {
   });
 }
 
-export async function syncRemoteClassroom(classroom, clientUpdatedAt) {
-  const joinCode = classroom?.settings?.school?.joinCode || getActiveJoinCode();
-  if (!isAuthenticated() && !joinCode) return null;
-
-  const headers = {};
-  if (joinCode) {
-    headers['X-Classroom-Code'] = joinCode;
+export async function syncRemoteClassroom(classroom, mutationId) {
+  const scope = getCloudScope();
+  if (!scope) throw new Error('Sign in or join your school to save.');
+  const headers = scope.startsWith('school/') ? { 'X-Classroom-Code': getActiveJoinCode() } : {};
+  const { cloudSave, ...document } = classroom;
+  if (cloudSave?.writer?.role === 'student') {
+    document.session = cloudSave.writer;
+    document.activeStudentId = cloudSave.writer.studentId;
   }
-
   return request('/api/classroom/sync', {
     method: 'POST',
     headers,
-    body: JSON.stringify({ classroom, clientUpdatedAt, joinCode }),
+    body: JSON.stringify({ classroom: document, baseUpdatedAt: document.updatedAt, mutationId }),
   });
 }
 
 /* ================== File endpoints ================== */
 
 export async function uploadRemoteFile(fileBlob, metadata) {
-  if (!isAuthenticated()) return null;
+  if (!getCloudScope()) throw new Error('Join your classroom to upload files.');
   const formData = new FormData();
   formData.append('file', fileBlob, metadata.name);
   if (metadata.id) formData.append('id', metadata.id);
 
   return request('/api/files/upload', {
+    headers: isAuthenticated() ? {} : { 'X-Classroom-Code': getActiveJoinCode() },
     method: 'POST',
     body: formData,
   });
@@ -259,6 +266,7 @@ export async function fetchRemoteFileBlob(fileIdOrGridFsId) {
   const token = getAuthToken();
   const headers = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
+  else headers['X-Classroom-Code'] = getActiveJoinCode();
 
   const res = await fetch(`${baseUrl}/api/files/${encodeURIComponent(fileIdOrGridFsId)}`, {
     headers,

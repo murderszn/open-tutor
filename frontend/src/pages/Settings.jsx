@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { STORAGE_KEY } from '../state/model.js';
 import { useClassroom } from '../state/Classroom.jsx';
 import { createClassroomBackup, parseClassroomBackup, restoreBackupFiles } from '../lib/classroomBackup.js';
 import { MAX_BACKUP_BYTES } from '../lib/attachmentMetadata.js';
@@ -117,6 +118,13 @@ function ClassroomSettings({ recoveryOnly }) {
     } catch (e) { setBackupError(e.message); }
     finally { setExportingBackup(false); }
   }
+  async function exportEarlierClassroom() {
+    try {
+      const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY + '.cache.legacy'));
+      const backup = await createClassroomBackup(legacy);
+      downloadFile('opentutor-earlier-classroom.json', JSON.stringify(backup), 'application/json');
+    } catch (err) { setBackupError(err.message); }
+  }
   async function restoreBackup() {
     setRestoringBackup(true); setBackupError('');
     try {
@@ -156,6 +164,11 @@ function ClassroomSettings({ recoveryOnly }) {
 
   return <div className="page-stack settings-page">
     <PageHeader eyebrow={recoveryOnly ? 'Classroom / Recovery' : 'Classroom / Settings'} title={recoveryOnly ? 'Recover this classroom.' : 'A classroom that fits.'} description={recoveryOnly ? 'Preserve a copy of saved work or restore a valid classroom backup.' : 'Manage AI tutoring, natural narrator voices, educator defaults, learner access, and backups.'} />
+    {recoveryOnly && localStorage.getItem(STORAGE_KEY + '.cache.legacy') && <Card>
+      <h2>Earlier classroom on this device</h2>
+      <p>Download the classroom you used before signing in. You can restore it using the backup tools below.</p>
+      <Button onClick={exportEarlierClassroom}>Download earlier classroom</Button>
+    </Card>}
     {!recoveryOnly && localClassroom && <Card as="section" className="page-stack"><h2>Local learning-center import</h2><p>{localClassroom.students.map(s => `${s.nickname} · ${s.grade === 'K' ? 'Kindergarten' : `Grade ${s.grade}`}`).join(' / ')}</p><p>{localClassroom.tasks.length} schedule entries · {localImportReport.masterRows} original master entries · {localImportReport.enrichment.length} optional extensions.</p><p className="muted">Add missing profiles and tasks while keeping existing work, PINs, and feedback. Repeating the import skips entries already present.</p><div><Button onClick={() => { if (importLocalClassroom()) { setMessage('Learning-center plans imported. Existing work was kept.'); setError(''); } }}>Add missing learning-center content</Button></div><Feedback message={message} error={error} /></Card>}
     {!recoveryOnly && <>
       <div className="settings-tabs" role="tablist" aria-label="Settings categories">

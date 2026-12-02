@@ -1,5 +1,5 @@
-import { MAX_FILE_BYTES } from './attachmentMetadata.js';
-import { isAuthenticated, uploadRemoteFile, fetchRemoteFileBlob } from './api.js';
+import { classroomFiles, MAX_FILE_BYTES } from './attachmentMetadata.js';
+import { getCloudScope, uploadRemoteFile, fetchRemoteFileBlob } from './api.js';
 
 let database;
 function openDatabase() {
@@ -38,11 +38,17 @@ export async function saveLocalFile(metadata, blob) {
   if (existing && existing.sha256 !== metadata.sha256) throw new Error('A different saved file has this identifier. The existing file was kept.');
   await transaction('readwrite', store => store.put({ id:metadata.id, sha256:metadata.sha256, blob }));
 
-  // Asynchronously back up to Cloudflare file storage if remote sync is active
-  if (typeof window !== 'undefined' && isAuthenticated()) {
-    uploadRemoteFile(blob, metadata).catch(err => {
-      console.warn('[Remote File Sync] Background upload failed:', err);
-    });
+}
+
+// A classroom receipt covers its newly attached bytes as well as its document.
+export async function uploadPendingFiles(classroom, scope) {
+  for (const metadata of classroomFiles(classroom)) {
+    const record = await transaction('readonly', store => store.get(metadata.id));
+    if (!record || record.uploadedTo === scope) continue;
+    if (getCloudScope() !== scope) throw new Error('Classroom changed during upload.');
+    const saved = await uploadRemoteFile(record.blob, metadata);
+    if (saved?.sha256 !== metadata.sha256 || saved.id !== metadata.id) throw new Error('Could not verify the uploaded file.');
+    await transaction('readwrite', store => store.put({ ...record, uploadedTo: scope }));
   }
 }
 
@@ -53,12 +59,12 @@ export async function readLocalFile(metadata) {
   }
 
   // If file is not present locally, attempt to fetch it from Cloudflare file storage
-  if (typeof window !== 'undefined' && isAuthenticated()) {
+  if (typeof window !== 'undefined' && getCloudScope()) {
     try {
       const blob = await fetchRemoteFileBlob(metadata.gridFsId || metadata.id);
-      if (blob && blob.size === metadata.size) {
+      if (blob && blob.size === metadata.size && await fileDigest(blob) === metadata.sha256) {
         // Cache locally in IndexedDB for subsequent offline use
-        await transaction('readwrite', store => store.put({ id: metadata.id, sha256: metadata.sha256, blob }));
+        await transaction('readwrite', store => store.put({ id: metadata.id, sha256: metadata.sha256, blob, uploadedTo: getCloudScope() }));
         return blob;
       }
     } catch (err) {

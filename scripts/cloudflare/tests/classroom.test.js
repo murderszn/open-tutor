@@ -72,6 +72,25 @@ describe('Cloudflare Classroom API & D1 Sync Engine', () => {
     };
   }
 
+  test('autosave acknowledges the edit, accepts a retry and rejects a stale second device', async () => {
+    const updatedAt = new Date().toISOString();
+    const doc = { version: 1, students: [], tasks: [], activeStudentId: '', drafts: {}, notes: {}, bookmarks: [], submissions: {}, updatedAt };
+    const db = createMockClassroomDb({ id: 'cls_save', document_json: JSON.stringify(doc), version: 1, updated_at: updatedAt });
+    const env = { DB: db, JWT_SECRET: secret };
+    const headers = await createAuthHeaders();
+    const send = (mutationId, text) => syncEndpoint({ env, request: new Request('https://example.com/api/classroom/sync', {
+      method: 'POST', headers, body: JSON.stringify({ mutationId, baseUpdatedAt: updatedAt, classroom: { ...doc, notes: { educator: text } } }),
+    }) });
+    const first = await (await send('first', 'Saved from the scratchpad')).json();
+    assert.equal(first.mutationId, 'first');
+    assert.equal(first.classroom.notes.educator, 'Saved from the scratchpad');
+    assert.notEqual(first.classroom.updatedAt, updatedAt);
+    assert.deepEqual(await (await send('first', 'Saved from the scratchpad')).json(), first);
+    assert.equal((await send('second', 'Conflicting change')).status, 409);
+    const stored = await (await onRequestGet({ env, request: new Request('https://example.com/api/classroom', { headers }) })).json();
+    assert.equal(stored.notes.educator, first.classroom.notes.educator);
+  });
+
   test('GET /api/classroom returns existing classroom document', async () => {
     const headers = await createAuthHeaders();
     const storedDoc = {

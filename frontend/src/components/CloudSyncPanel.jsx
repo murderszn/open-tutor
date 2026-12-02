@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useClassroom } from '../state/Classroom.jsx';
-import { login, register, logout, getCurrentUser, isAuthenticated, syncRemoteClassroom } from '../lib/api.js';
+import { login, register, logout, getCurrentUser, isAuthenticated, fetchRemoteClassroom, getCloudScope, setActiveJoinCode } from '../lib/api.js';
 import { Card, Button } from './AppUI.jsx';
-import { inspectSnapshot } from '../state/persistence.js';
-import { validateClassroom, STORAGE_KEY } from '../state/model.js';
+import { STORAGE_KEY } from '../state/model.js';
+import { switchCloudClassroom } from '../state/cloudCache.js';
+
 
 export function CloudSyncPanel({ id = 'cloud-sync', openSchedule = false }) {
-  const { data, remoteSyncStatus, triggerRemoteSync, forcePullFromCloud, forcePushToCloud } = useClassroom();
+  const { data, remoteSyncStatus, performRemoteSync } = useClassroom();
   const [currentUser, setCurrentUserState] = useState(getCurrentUser);
   const [authed, setAuthed] = useState(isAuthenticated);
   const [isRegisterMode, setIsRegisterMode] = useState(false);
@@ -55,30 +56,7 @@ export function CloudSyncPanel({ id = 'cloud-sync', openSchedule = false }) {
       setAuthed(true);
       setCurrentUserState(res.user);
 
-      // Perform bidirectional sync immediately
-      const syncResult = await syncRemoteClassroom(data, data?.updatedAt);
-      if (openSchedule && syncResult?.classroom) {
-        const classroom = { ...syncResult.classroom, version: 1, session: { role: 'educator' } };
-        const inspected = inspectSnapshot(JSON.stringify(classroom), validateClassroom);
-        if (inspected.status !== 'valid') throw new Error(inspected.error);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(inspected.data));
-        window.location.hash = inspected.data.students.length ? '#/parent/schedule' : '#/onboarding';
-        window.location.reload();
-        return;
-      }
-      if (syncResult?.status === 'pulled' && syncResult?.classroom) {
-        const normalized = { ...syncResult.classroom, version: 1 };
-        const inspected = inspectSnapshot(JSON.stringify(normalized), validateClassroom);
-        if (inspected.status === 'valid') {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(inspected.data));
-          window.location.reload(); // Reload to refresh all state cleanly
-          return;
-        }
-      } else if (syncResult?.status === 'pushed') {
-        setMessage('Local classroom successfully uploaded to cloud! Available on all your devices.');
-      } else {
-        setMessage('Connected! Classroom is fully synchronized across devices.');
-      }
+      await openClassroom();
     } catch (err) {
       setError(err.message || 'Authentication failed. Please check your credentials.');
     } finally {
@@ -86,67 +64,35 @@ export function CloudSyncPanel({ id = 'cloud-sync', openSchedule = false }) {
     }
   }
 
-  async function handleManualSync() {
-    setError('');
-    setMessage('Syncing with Cloudflare D1...');
-    setLoading(true);
-    try {
-      const syncResult = await syncRemoteClassroom(data, data?.updatedAt);
-      if (syncResult?.status === 'pulled' && syncResult?.classroom) {
-        const normalized = { ...syncResult.classroom, version: 1 };
-        const inspected = inspectSnapshot(JSON.stringify(normalized), validateClassroom);
-        if (inspected.status === 'valid') {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(inspected.data));
-          window.location.reload();
-          return;
-        }
-      }
-      setMessage('Classroom is synchronized with Cloudflare!');
-    } catch (err) {
-      setError(err.message || 'Sync failed. Check your internet connection.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleForcePull() {
-    setError('');
-    setMessage('Pulling latest classroom from Cloudflare D1...');
-    setLoading(true);
-    try {
-      const res = await forcePullFromCloud();
-      setMessage(`Successfully pulled ${res.count} learner${res.count === 1 ? '' : 's'} from cloud! Reloading...`);
-      setTimeout(() => window.location.reload(), 600);
-    } catch (err) {
-      setError(err.message || 'Failed to pull from cloud.');
-      setLoading(false);
-    }
-  }
-
-  async function handleForcePush() {
-    setError('');
-    setMessage('Uploading local classroom to Cloudflare D1...');
-    setLoading(true);
-    try {
-      const res = await forcePushToCloud();
-      setMessage(`Successfully uploaded ${res.count} learner${res.count === 1 ? '' : 's'} to Cloudflare D1!`);
-    } catch (err) {
-      setError(err.message || 'Failed to push to cloud.');
-    } finally {
-      setLoading(false);
-    }
+  async function openClassroom() {
+    const scope = getCloudScope();
+    const remote = await fetchRemoteClassroom();
+    if (!remote || scope !== getCloudScope()) throw new Error('Sign in again to open your classroom.');
+    const classroom = switchCloudClassroom(localStorage, remote, scope, { role: 'educator' });
+    setActiveJoinCode('');
+    if (openSchedule) window.location.hash = classroom.students.length ? '#/parent/schedule' : '#/onboarding';
+    window.location.reload();
   }
 
   function handleSignOut() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw && data.cloudSave?.scope === getCloudScope()) {
+        localStorage.setItem(STORAGE_KEY + '.cache.' + data.cloudSave.scope, raw);
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch { setError('Could not preserve this classroom on this device. Check browser storage before signing out.'); return; }
+    setActiveJoinCode('');
     logout();
-    setMessage('Signed out of cloud account. Your data is still saved locally.');
+    window.location.hash = '#/auth/login';
+    window.location.reload();
   }
 
   return (
     <Card as="section" className="page-stack settings-section" id={id}>
       <div className="panel-heading">
         <div>
-          <h2>Cloud & Cross-Device Sync</h2>
+          <h2>{authed ? 'Your classroom account' : 'Educator sign-in'}</h2>
           <p className="muted">
             {authed
               ? 'Automatically synchronizes learners, tasks, and progress across all your laptops and tablets via Cloudflare D1.'
@@ -154,7 +100,7 @@ export function CloudSyncPanel({ id = 'cloud-sync', openSchedule = false }) {
           </p>
         </div>
         <span className={`settings-tag ${authed ? 'tag-active' : ''}`}>
-          {authed ? 'Cloud Connected' : 'Local Only'}
+          {authed ? 'Cloud Connected' : 'Signed out'}
         </span>
       </div>
 
@@ -177,22 +123,16 @@ export function CloudSyncPanel({ id = 'cloud-sync', openSchedule = false }) {
                 fontWeight: 600,
               }}
             >
-              {remoteSyncStatus === 'syncing' ? 'Syncing…' : remoteSyncStatus === 'offline' ? 'Offline' : '✓ Synced'}
+              {{ syncing: 'Syncing…', offline: 'Offline', conflict: 'Cloud changes need review', error: 'Save pending', synced: '✓ Synced', idle: 'Waiting to sync', local: 'Sign in to sync' }[remoteSyncStatus] || 'Waiting to sync'}
             </span>
           </div>
 
           <div className="button-row">
-            <Button type="button" disabled={loading} onClick={handleManualSync}>
-              {loading ? 'Syncing…' : 'Sync now ⟳'}
-            </Button>
-            <Button type="button" variant="secondary" disabled={loading} onClick={handleForcePull}>
-              ⬇️ Pull from Cloud
-            </Button>
-            <Button type="button" variant="secondary" disabled={loading} onClick={handleForcePush}>
-              ⬆️ Push to Cloud
-            </Button>
+            {openSchedule
+              ? <Button type="button" onClick={() => openClassroom().catch(err => setError(err.message))}>Open classroom</Button>
+              : <Button type="button" onClick={performRemoteSync}>Check save status</Button>}
             <Button type="button" variant="ghost" onClick={handleSignOut}>
-              Disconnect cloud account
+              Sign out
             </Button>
           </div>
         </div>
@@ -217,7 +157,7 @@ export function CloudSyncPanel({ id = 'cloud-sync', openSchedule = false }) {
 
           <p className="text-sm text-ink/80">
             {isRegisterMode
-              ? 'Create your free educator cloud account. Your existing local learners and progress will be securely uploaded to Cloudflare D1.'
+              ? 'Create your educator account to start a classroom with automatic saves.'
               : 'Sign in with your educator email to load your learners and progress on this device.'}
           </p>
 
@@ -265,8 +205,8 @@ export function CloudSyncPanel({ id = 'cloud-sync', openSchedule = false }) {
               {loading
                 ? 'Connecting…'
                 : isRegisterMode
-                ? 'Create account & upload classroom'
-                : 'Sign in & sync classroom'}
+                ? 'Create classroom'
+                : 'Open my classroom'}
             </Button>
           </div>
         </form>

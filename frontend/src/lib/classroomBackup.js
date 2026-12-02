@@ -16,7 +16,8 @@ export async function createClassroomBackup(data, readFile = readLocalFile) {
     const blob = await readFile(metadata);
     filePayloads.push({ id:metadata.id, base64:await encodeBlob(blob) });
   }
-  return { ...data, ...(filePayloads.length ? { filePayloads } : {}) };
+  const { cloudSave, lastMutationId, ...document } = data;
+  return { ...document, ...(filePayloads.length ? { filePayloads } : {}) };
 }
 
 export async function parseClassroomBackup(raw) {
